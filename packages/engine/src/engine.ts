@@ -1,9 +1,13 @@
 import type {
   Action,
+  Achievement,
   AttrKey,
+  CareerLevel,
   ChoiceRecord,
   Condition,
   ContentBundle,
+  CustomFamilyMember,
+  CustomStartConfig,
   Ending,
   LifeCard,
   LifeInput,
@@ -24,6 +28,7 @@ import { familyInitialAttrs, generateFamilyBackground, getProfileForYear } from 
 import { buildFiveAttribution, computeModifiers } from "./attribution.js";
 import { tagLabel } from "./tags.js";
 import { stableStringify } from "./serialize.js";
+import { createCustomLife } from "./custom-life.js";
 
 export const MAX_SIM_AGE = 105;
 export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 22;
@@ -68,12 +73,23 @@ export function syncWorldAndLocation(session: LifeSession, content: ContentBundl
   const profile = getProfileForYear(loc, year);
   state.archiveName = profile.archiveName;
   state.costIndex = profile.costIndex;
-  state.regionMods = { ...profile.regionMods };
-  const activeEvents = content.worldEvents.filter(
-    (ev) =>
-      eventActiveAtMonth(ev, state.currentMonthIndex) &&
-      (ev.scope === "national" || ev.scope.includes(state.locationId)),
-  );
+  state.regionMods = {
+    ...profile.regionMods,
+  };
+  for (const key of ATTR_KEYS) {
+    state.regionMods[key] = (state.regionMods[key] ?? 0) + (state.customRegionMods?.[key] ?? 0);
+  }
+  const activeEvents =
+    state.historyModeOff || state.worldRules?.historyMode === "off"
+      ? []
+      : content.worldEvents.filter(
+          (ev) =>
+            eventActiveAtMonth(ev, state.currentMonthIndex) &&
+            (state.worldRules?.projectionsEnabled !== false || !ev.isProjection) &&
+            (ev.scope === "national" ||
+              ev.scope.includes(state.locationId) ||
+              Boolean(state.baseLocationId && ev.scope.includes(state.baseLocationId))),
+        );
   state.activeEventIds = activeEvents.map((e) => e.id);
   state.eraTags = Array.from(new Set(activeEvents.flatMap((e) => e.eraTags))).sort();
   for (const ev of activeEvents) {
@@ -156,6 +172,7 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
     costIndex: profile.costIndex,
     regionMods: { ...profile.regionMods },
     attributionTotals: { era: 0, region: 0, family: 0, accumulation: 0, luck: 0 },
+    careerMilestones: [],
   };
   syncWorldAndLocation(session, content);
   return session;
@@ -390,7 +407,8 @@ export function settleChoiceInternal(
   const finalDelta: Partial<Record<AttrKey, number>> = {};
   for (const key of effectAttrs) {
     const luck = jitter > 0 ? nextInt(session, -jitter, jitter) : 0;
-    luckByAttr[key] = luck;
+    const bias = state.luckBias === "hardship" ? -1 : state.luckBias === "smooth" ? 1 : 0;
+    luckByAttr[key] = luck + bias;
     // 正向基础收益只受正向时代/地域/家庭修正加成，负向代价只被负向环境放大（不被减负放大伤害）
     const rawBase = combinedBase[key] ?? 0;
     const scaleMod = (m: number) => {
@@ -481,6 +499,9 @@ export function settleChoiceInternal(
     state.ended = true;
     state.causeOfDeath = "健康耗尽，因病离世";
   }
+  if (session.lifeMode === "career" && session.careerLevelId) {
+    trackCareerMilestones(session, content, session.careerLevelId);
+  }
   const result: ResolutionResult = {
     situationId: situation.id,
     situationTitle: situation.title,
@@ -524,8 +545,59 @@ function pickRandomSituation(session: LifeSession, candidates: Situation[]): Sit
   return pickWeighted(session, candidates, (s) => {
     // 提高未见过的处境权重，减少单局重复感
     const seen = (session.state.triggeredCounts[s.id] ?? 0) > 0 ? 0.35 : 1;
-    return s.weight * seen * (s.bypassGap ? 12 : 1);
+    const densityMul =
+      s.kind !== "choice"
+        ? 1
+        : session.state.eventDensity === "sparse"
+          ? 0.75
+          : session.state.eventDensity === "dense"
+            ? 1.3
+            : 1;
+    return s.weight * seen * densityMul * (s.bypassGap ? 12 : 1);
   });
+}
+
+export function trackCareerMilestones(
+  session: LifeSession,
+  content: ContentBundle,
+  levelId: string,
+): { objectiveIds: string[]; achievementIds: string[] } {
+  const level = content.careerLevels.find((l) => l.id === levelId);
+  if (!level) return { objectiveIds: [], achievementIds: [] };
+  const reached = new Set(session.state.careerMilestones);
+  for (const obj of level.objectives) {
+    if (!reached.has(obj.id) && evaluateAll(obj.conditions, session.state)) {
+      reached.add(obj.id);
+    }
+  }
+  for (const obj of level.objectives) {
+    if (reached.has(obj.id) && !session.state.flags.includes(`milestone_${obj.id}`)) {
+      session.state.flags.push(`milestone_${obj.id}`);
+      session.state.flags.sort();
+    }
+  }
+  session.state.careerMilestones = Array.from(reached).sort();
+  if (!session.state.ended && !session.lifeCard) {
+    return { objectiveIds: level.objectives.filter((o) => reached.has(o.id)).map((o) => o.id), achievementIds: [] };
+  }
+  const objectiveIds = level.objectives
+    .filter((o) => reached.has(o.id))
+    .map((o) => o.id);
+  const achievementIds = level.achievements
+    .filter((a) => {
+      if (a.type === "clear") return session.state.ended || Boolean(session.lifeCard);
+      return a.conditions.every((c) =>
+        c.op === "flagSet" && c.flag.startsWith("milestone_")
+          ? reached.has(c.flag.slice("milestone_".length))
+          : evaluateAll([c], session.state),
+      );
+    })
+    .map((a) => a.id);
+  for (const id of achievementIds) {
+    if (!reached.has(id)) reached.add(id);
+  }
+  session.state.careerMilestones = Array.from(reached).sort();
+  return { objectiveIds, achievementIds };
 }
 
 export function advanceToNextChoice(session: LifeSession, content: ContentBundle): AdvanceOutput {
@@ -620,6 +692,9 @@ export function choose(
 }
 
 export function finishLife(session: LifeSession, content: ContentBundle): LifeCard {
+  if (session.lifeMode === "career" && session.careerLevelId) {
+    trackCareerMilestones(session, content, session.careerLevelId);
+  }
   if (session.lifeCard) return session.lifeCard;
   const state = session.state;
   state.ended = true;
@@ -694,6 +769,10 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
     seed: session.seed,
     choiceCount: state.choiceCount,
     causeOfDeath: state.causeOfDeath,
+    lifeMode: session.lifeMode,
+    displayLocationName: state.displayLocationName ?? loc.name,
+    priorLifeSummary:
+      session.history.find((h) => h.title === "此前人生摘要")?.text ?? undefined,
   };
   session.lifeCard = card;
   return card;
@@ -712,14 +791,25 @@ export function toLifeRecord(session: LifeSession): LifeRecord {
     currentMonth: session.state.currentMonth,
     choices: session.choices.map((c) => ({ ...c })),
     lifeCard: session.lifeCard ? { ...session.lifeCard } : undefined,
+    lifeMode: session.lifeMode,
+    careerLevelId: session.careerLevelId,
+    customConfig: session.customConfig,
   };
 }
 
 export function replay(
   content: ContentBundle,
-  source: Pick<LifeSession, "initialInput" | "seed" | "choices" | "state">,
+  source: Pick<
+    LifeSession,
+    "initialInput" | "seed" | "choices" | "state" | "customConfig" | "lifeMode" | "careerLevelId"
+  >,
 ): LifeSession {
-  const replaySession = createLife(content, source.initialInput, source.seed);
+  const replaySession = source.customConfig
+    ? createCustomLife(content, source.customConfig, {
+        lifeMode: source.lifeMode ?? "custom",
+        careerLevelId: source.careerLevelId,
+      })
+    : createLife(content, source.initialInput, source.seed);
   for (const record of source.choices) {
     if (record.isFateCard) continue;
     const out = advanceToNextChoice(replaySession, content);

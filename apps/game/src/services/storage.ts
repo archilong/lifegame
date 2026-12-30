@@ -1,4 +1,4 @@
-import { CollectionDataSchema, LifeSessionSchema } from "@lifegame/schema";
+import { CollectionDataSchema, LifeSessionSchema, type LifeMode } from "@lifegame/schema";
 import type { CollectionData as Collection, LifeSession as Session } from "@lifegame/schema";
 export interface StorageAdapter {
   getItem(key: string): string | null;
@@ -52,6 +52,9 @@ export function recordFinishedLife(storage: StorageAdapter, session: Session): C
     id: `${session.seed}-${col.records.length}-${card.birthDate}`,
     createdAt: new Date().toISOString(),
     record: {
+        lifeMode: session.lifeMode,
+        careerLevelId: session.careerLevelId,
+        customConfig: session.customConfig,
       contentVersion: session.contentVersion,
       seed: session.seed,
       rngState: session.rngState,
@@ -83,4 +86,125 @@ export function recordFinishedLife(storage: StorageAdapter, session: Session): C
   else col.startCards.push(nextSc);
   storage.setItem(COLLECTION_KEY, JSON.stringify(col));
   return col;
+}
+
+export interface SavedPreset {
+  id: string;
+  name: string;
+  updatedAt: string;
+  config: unknown;
+}
+
+const PRESETS_KEY = "lifegame:custom-presets:v1";
+
+export function loadPresets(storage: StorageAdapter): SavedPreset[] {
+  try {
+    const raw = storage.getItem(PRESETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SavedPreset[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePresets(storage: StorageAdapter, list: SavedPreset[]): void {
+  storage.setItem(PRESETS_KEY, JSON.stringify(list));
+}
+
+export function savePreset(storage: StorageAdapter, name: string, config: unknown): SavedPreset[] {
+  const list = loadPresets(storage);
+  const seq = list.reduce((max, p) => {
+    const n = Number(p.id.split("_")[1]);
+    return Number.isFinite(n) ? Math.max(max, n) : max;
+  }, Date.now());
+  const item: SavedPreset = {
+    id: `preset_${seq + 1}_local`,
+    name: name.trim() || "未命名起点",
+    updatedAt: new Date().toISOString(),
+    config,
+  };
+  writePresets(storage, [item, ...list]);
+  return loadPresets(storage);
+}
+
+export function renamePreset(storage: StorageAdapter, id: string, name: string): SavedPreset[] {
+  writePresets(
+    storage,
+    loadPresets(storage).map((p) => (p.id === id ? { ...p, name: name.trim() || p.name } : p)),
+  );
+  return loadPresets(storage);
+}
+
+export function copyPreset(storage: StorageAdapter, id: string): SavedPreset[] {
+  const list = loadPresets(storage);
+  const src = list.find((p) => p.id === id);
+  if (!src) return list;
+  writePresets(storage, [
+    {
+      ...src,
+      id: `preset_${Date.now()}_copy_${list.length}`,
+      name: `${src.name}（副本）`,
+      updatedAt: new Date().toISOString(),
+      config: structuredClone(src.config),
+    },
+    ...list,
+  ]);
+  return loadPresets(storage);
+}
+
+export function deletePreset(storage: StorageAdapter, id: string): SavedPreset[] {
+  writePresets(
+    storage,
+    loadPresets(storage).filter((p) => p.id !== id),
+  );
+  return loadPresets(storage);
+}
+
+export interface CampaignProgress {
+  completedLevelIds: string[];
+  unlockedLevelIds: string[];
+  unlockedAchievementIds: string[];
+  achievementUnlockedAt: Record<string, string>;
+  bestEndingByLevel: Record<string, string>;
+}
+
+const CAMPAIGN_KEY = "lifegame:campaign-progress:v1";
+
+export function initialCampaignProgress(firstLevelId: string): CampaignProgress {
+  return {
+    completedLevelIds: [],
+    unlockedLevelIds: [firstLevelId],
+    unlockedAchievementIds: [],
+    achievementUnlockedAt: {},
+    bestEndingByLevel: {},
+  };
+}
+
+export function loadCampaignProgress(
+  storage: StorageAdapter,
+  firstLevelId: string,
+): CampaignProgress {
+  try {
+    const raw = storage.getItem(CAMPAIGN_KEY);
+    if (!raw) return initialCampaignProgress(firstLevelId);
+    const p = JSON.parse(raw) as Partial<CampaignProgress>;
+    return {
+      completedLevelIds: p.completedLevelIds ?? [],
+      unlockedLevelIds: Array.from(new Set([firstLevelId, ...(p.unlockedLevelIds ?? [])])),
+      unlockedAchievementIds: p.unlockedAchievementIds ?? [],
+      achievementUnlockedAt: p.achievementUnlockedAt ?? {},
+      bestEndingByLevel: p.bestEndingByLevel ?? {},
+    };
+  } catch {
+    return initialCampaignProgress(firstLevelId);
+  }
+}
+
+export function saveCampaignProgress(storage: StorageAdapter, progress: CampaignProgress): void {
+  storage.setItem(CAMPAIGN_KEY, JSON.stringify(progress));
+}
+
+export function normalizeLifeMode(value?: string): LifeMode {
+  return value === "career" ? "career" : "custom";
 }
