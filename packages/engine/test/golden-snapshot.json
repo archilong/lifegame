@@ -2,52 +2,52 @@
   "1978-shanghai-male": {
     "seed": 1001,
     "birthDate": "1978年9月",
-    "deathDate": "2062年3月",
-    "age": 83,
+    "deathDate": "2069年1月",
+    "age": 90,
     "choiceCount": 32,
     "fateCardCount": 4,
-    "endingId": "end_wanderer_return",
+    "endingId": "end_religious_cultural_keeper",
     "finalAttrs": {
-      "health": 0,
-      "knowledge": 48,
-      "network": 100,
-      "spirit": 100,
-      "wealth": 0,
-      "family": 100
+      "health": 16,
+      "knowledge": 31,
+      "network": 71,
+      "spirit": 77,
+      "wealth": 17,
+      "family": 77
     }
   },
   "1978-lanzhou-female": {
     "seed": 2002,
     "birthDate": "1978年2月",
-    "deathDate": "2069年2月",
-    "age": 91,
-    "choiceCount": 35,
+    "deathDate": "2065年1月",
+    "age": 86,
+    "choiceCount": 31,
     "fateCardCount": 5,
-    "endingId": "end_late_life_illness",
+    "endingId": "end_lanzhou_noodle_master",
     "finalAttrs": {
-      "health": 0,
-      "knowledge": 65,
-      "network": 78,
-      "spirit": 98,
-      "wealth": 10,
-      "family": 98
+      "health": 51,
+      "knowledge": 18,
+      "network": 72,
+      "spirit": 73,
+      "wealth": 9,
+      "family": 72
     }
   },
   "2008-shanghai-male": {
     "seed": 3003,
     "birthDate": "2008年11月",
-    "deathDate": "2101年1月",
-    "age": 92,
-    "choiceCount": 35,
+    "deathDate": "2100年1月",
+    "age": 91,
+    "choiceCount": 32,
     "fateCardCount": 3,
-    "endingId": "end_long_life_ordinary",
+    "endingId": "end_ai_era_builder",
     "finalAttrs": {
-      "health": 28,
-      "knowledge": 90,
-      "network": 79,
-      "spirit": 67,
-      "wealth": 21,
-      "family": 78
+      "health": 31,
+      "knowledge": 77,
+      "network": 71,
+      "spirit": 77,
+      "wealth": 0,
+      "family": 77
     }
   },
   "2008-lanzhou-female": {
@@ -55,16 +55,16 @@
     "birthDate": "2008年7月",
     "deathDate": "2101年1月",
     "age": 92,
-    "choiceCount": 35,
+    "choiceCount": 33,
     "fateCardCount": 5,
-    "endingId": "end_long_life_ordinary",
+    "endingId": "end_lanzhou_noodle_master",
     "finalAttrs": {
-      "health": 23,
-      "knowledge": 57,
-      "network": 100,
-      "spirit": 93,
-      "wealth": 53,
-      "family": 100
+      "health": 33,
+      "knowledge": 30,
+      "network": 77,
+      "spirit": 77,
+      "wealth": 11,
+      "family": 78
     }
   }
 }

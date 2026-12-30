@@ -1,29 +1,60 @@
-- id: end_academic_pillar
-  title: 书香传家·治学一生
-  priority: 92
+- id: end_tragic_youth_war
+  title: 乱世早逝·时代洪流中的一粒沙
+  priority: 210
   conditions:
-    - op: attrGte
-      attr: knowledge
-      value: 66
-    - op: any
-      args:
-        - op: hasTag
-          tag: edu:college
-        - op: flagSet
-          flag: gaokao_winner
-        - op: flagSet
-          flag: college_grad
-    - op: ageGte
-      value: 60
-  summary: 你从书本里找到了走出时代局限的路，靠着学识与韧性建立了自己的天地，晚年精神富足。
-  epitaph: 读书未必让人大富大贵，却让你在最黑的夜里也看得清方向。
+    - op: causeOfDeathIs
+      value: health
+    - op: eraTagIn
+      values:
+        - war
+        - occupation
+    - op: ageLte
+      value: 40
+  summary: 在战火纷飞的年代，疾病与动荡过早地结束了你年轻的生命。
+  epitaph: 大时代的尘沙落下，压在普通人身上就是一座山。
+- id: end_overwork_middle_fall
+  title: 中年折翼·未走完的半程路
+  priority: 206
+  conditions:
+    - op: causeOfDeathIs
+      value: health
+    - op: ageLte
+      value: 44
+    - op: flagNotSet
+      flag: had_big_dream
+  summary: 命运在最折腾的年纪夺走了你的健康，留下未竟的事业与亲人的牵挂。
+  epitaph: 行到半山风正急，最是人间留不住。
+- id: end_youth_dream_unfinished
+  title: 壮志未酬·带着遗憾远行
+  priority: 202
+  conditions:
+    - op: causeOfDeathIs
+      value: health
+    - op: flagSet
+      flag: had_big_dream
+    - op: ageLte
+      value: 55
+  summary: 你心里装着未完成的梦想，却被疾病或意外骤然打断了脚步。
+  epitaph: 梦未做完人先远，留与世人一声叹。
+- id: end_early_strife_broken
+  title: 积劳成疾·燃尽的中年
+  priority: 198
+  conditions:
+    - op: causeOfDeathIs
+      value: health
+    - op: ageLte
+      value: 59
+    - op: flagNotSet
+      flag: had_big_dream
+  summary: 长期的操劳与硬扛透支了你的身体，你没能等到退休后的清闲日子。
+  epitaph: 人总以为来日方长，却忘了身体从不讨价还价。
 - id: end_business_magnate
   title: 弄潮儿·商海沉浮后的一方人物
-  priority: 88
+  priority: 194
   conditions:
     - op: attrGte
       attr: wealth
-      value: 65
+      value: 72
     - op: any
       args:
         - op: flagSet
@@ -32,71 +63,561 @@
           flag: self_employed_pioneer
         - op: flagSet
           flag: internet_pioneer
+    - op: flagNotSet
+      flag: startup_failed
     - op: ageGte
       value: 50
   summary: 你敢于在时代转弯处押注自己，经历了起起伏伏后积累了殷实家底，成了亲友口中的能人。
   epitaph: 时代的浪推着你往前走，但真正让你站稳的是敢下水的勇气。
+- id: end_shanghai_sea_return
+  title: 归雁下海·见过世界的上海人
+  priority: 190
+  conditions:
+    - op: flagSet
+      flag: overseas_return
+    - op: ageGte
+      value: 55
+  summary: 你年轻时走出国门求学或工作，兜兜转转又回到熟悉的城市，把所见所学留在了故土。
+  epitaph: 走得再远，梧桐树下的乡音总听得格外清楚。
+- id: end_reform_college_teacher
+  title: 恢复高考受益人·三尺讲台育英才
+  priority: 186
+  conditions:
+    - op: flagSet
+      flag: gaokao_winner
+    - op: flagSet
+      flag: became_teacher
+    - op: ageGte
+      value: 60
+  summary: 恢复高考改变了你的命运，大学毕业后你又站上讲台，把知识和机会传给了更多年轻人。
+  epitaph: 自己被光照亮过，便也想做一盏灯。
+- id: end_cultural_revival_scholar
+  title: 迟开的大学梦·晚岁圆学问
+  priority: 182
+  conditions:
+    - op: flagSet
+      flag: late_degree
+    - op: flagNotSet
+      flag: overseas_return
+    - op: ageGte
+      value: 60
+  summary: 年轻时错过了升学机会，人到中年甚至退休后才重返课堂，你用后半生圆了自己的读书梦。
+  epitaph: 只要想出发，什么时候都不算晚。
+- id: end_medical_guardian
+  title: 白衣执甲·护佑一方安康
+  priority: 178
+  conditions:
+    - op: flagSet
+      flag: healthcare_life
+    - op: ageGte
+      value: 60
+  summary: 你选择了救死扶伤的职业，见过深夜急诊室的奔波，也在无数病人康复的笑容里找到了意义。
+  epitaph: 有时治愈，常常帮助，总是安慰。
+- id: end_academic_pillar
+  title: 书香传家·治学一生
+  priority: 174
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 72
+    - op: any
+      args:
+        - op: hasTag
+          tag: edu:college
+        - op: flagSet
+          flag: gaokao_winner
+        - op: flagSet
+          flag: college_grad
+    - op: not
+      arg:
+        op: flagSet
+        flag: overseas_return
+    - op: ageGte
+      value: 60
+  summary: 你从书本里找到了走出时代局限的路，靠着学识与韧性建立了自己的天地，晚年精神富足。
+  epitaph: 读书未必让人大富大贵，却让你在最黑的夜里也看得清方向。
+- id: end_diaspora_bridge
+  title: 跨洋家书·连接两岸三地的人
+  priority: 170
+  conditions:
+    - op: flagSet
+      flag: cross_border_biz
+    - op: ageGte
+      value: 58
+  summary: 你的生意横跨境内外与多个口岸，习惯了在不同的时差里谈合同、和家人通电话。
+  epitaph: 山海阻隔不了生意，也阻隔不了乡愁。
+- id: end_ai_era_builder
+  title: 智潮冲浪者·未来时代的新匠人
+  priority: 166
+  conditions:
+    - op: flagSet
+      flag: ai_era_builder
+    - op: flagNotSet
+      flag: healthcare_life
+    - op: ageGte
+      value: 50
+  summary: 在人工智能重塑一切的时代，你没有被技术淘汰，而是驾驭新工具开创了自己的一片天地（未来推演人生）。
+  epitaph: 机器学会了聪明，人守住了创造与温度。
+- id: end_lanzhou_noodle_master
+  title: 一碗牛大·黄河边的烟火掌门人
+  priority: 162
+  conditions:
+    - op: locationIn
+      values:
+        - lanzhou
+    - op: flagSet
+      flag: food_craft_master
+    - op: ageGte
+      value: 60
+  summary: 你在兰州做了一辈子面点生意，小店养大了一家人，也暖了无数早起赶路人的胃。
+  epitaph: 一清二白三红四绿，盛满的就是滚烫的人间。
+- id: end_tech_engineer_backbone
+  title: 大国工匠·精密图纸里的坚守
+  priority: 158
+  conditions:
+    - op: flagSet
+      flag: master_engineer
+    - op: flagNotSet
+      flag: published_writer
+    - op: ageGte
+      value: 60
+  summary: 从车间的老车床到智能化产线，你靠过硬的技术与图纸较劲了一辈子，成为单位离不开的骨干。
+  epitaph: 毫厘之间见真章，平凡岗位也有匠心。
+- id: end_literary_writer_life
+  title: 纸上春秋·用文字对抗遗忘
+  priority: 154
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 76
+    - op: flagSet
+      flag: published_writer
+    - op: flagNotSet
+      flag: cross_border_biz
+    - op: flagNotSet
+      flag: ai_era_builder
+    - op: ageGte
+      value: 60
+  summary: 你在工作之余坚持写作，笔下的市井冷暖与时代记忆打动了无数陌生读者。
+  epitaph: 普通人写普通人的故事，纸页便比岁月更长久。
+- id: end_religious_cultural_keeper
+  title: 非遗守艺人·指尖上的老功夫
+  priority: 150
+  conditions:
+    - op: flagSet
+      flag: craftsman_intangible
+    - op: attrLte
+      attr: knowledge
+      value: 66
+    - op: ageGte
+      value: 65
+  summary: 你守住了一门古老的手艺——刺绣、木雕、剪纸或泥塑，让老手艺在新世纪找到了知音。
+  epitaph: 手艺人守的不只是绝活，更是一方水土的记忆。
+- id: end_child_prodigy_to_plain
+  title: 早慧少年·归于平凡从容
+  priority: 146
+  conditions:
+    - op: flagSet
+      flag: child_prodigy
+    - op: attrLte
+      attr: wealth
+      value: 65
+    - op: ageGte
+      value: 55
+  summary: 你幼年聪慧过人被寄予厚望，后来虽没走成传奇剧本，却在平凡岗位上活出了自在与通透。
+  epitaph: 天才的光环会褪色，普通生活的温度才长久。
+- id: end_reunion_hometown_after_50
+  title: 落叶归根·出走半生的归乡人
+  priority: 142
+  conditions:
+    - op: flagSet
+      flag: returned_hometown
+    - op: hasTag
+      tag: loc:returned
+    - op: ageGte
+      value: 58
+  summary: 在外面闯荡了大半辈子后，你选择回到出发的老城，在老邻居的招呼声里安度晚年。
+  epitaph: 绕了一大圈才明白，来路就是归途。
+- id: end_west_dev_pioneer
+  title: 戈壁建设者·把青春留在黄河以西
+  priority: 138
+  conditions:
+    - op: flagSet
+      flag: west_dev_builder
+    - op: ageGte
+      value: 60
+  summary: 你在西部大开发的工地上挥洒汗水，看着公路、风机和厂房在大漠边拔地而起。
+  epitaph: 戈壁的风沙吹老了容颜，却吹不散建设者的豪情。
+- id: end_green_new_energy_worker
+  title: 追风逐日·新能源时代的建设者
+  priority: 134
+  conditions:
+    - op: flagSet
+      flag: green_energy_job
+    - op: ageGte
+      value: 58
+  summary: 在能源转型的浪潮中你进入了风电、光伏或储能行业，把绿色事业做成了后半生的依靠。
+  epitaph: 追着太阳和风走，日子也跟着亮堂起来。
+- id: end_teacher_village_candle
+  title: 山村烛火·桃李满塬的先生
+  priority: 130
+  conditions:
+    - op: flagSet
+      flag: village_teacher
+    - op: flagNotSet
+      flag: gaokao_winner
+    - op: ageGte
+      value: 62
+  summary: 你在乡村讲台上一站就是几十年，粉笔灰染白了头发，送出了一茬又一茬学生。
+  epitaph: 一支粉笔两袖清风，三尺讲台四季晴雨。
+- id: end_military_discipline
+  title: 戎马半生·守土归乡皆坦然
+  priority: 126
+  conditions:
+    - op: flagSet
+      flag: military_veteran
+    - op: notTag
+      tag: job:retired
+    - op: ageGte
+      value: 60
+  summary: 你年轻时参军入伍，在军营里锤炼了筋骨与担当，退伍后也把这份严谨带回了地方。
+  epitaph: 穿过军装的人，脊梁骨一辈子都是直的。
+- id: end_midlife_transplant_success
+  title: 候鸟南飞·在异乡扎下深根
+  priority: 122
+  conditions:
+    - op: flagSet
+      flag: settled_in_new_city
+    - op: ageGte
+      value: 58
+  summary: 你离开出生的城市去新地方打拼，历经磨合买房安家，把异乡真正过成了故乡。
+  epitaph: 此心安处是吾乡，扎根的地方就是家。
+- id: end_remittance_family_pillar
+  title: 汇款单上的牵挂·异乡打工人之父
+  priority: 118
+  conditions:
+    - op: flagSet
+      flag: remittance_worker
+    - op: flagNotSet
+      flag: settled_in_new_city
+    - op: flagNotSet
+      flag: returned_hometown
+    - op: ageGte
+      value: 60
+  summary: 你常年在外省工地与流水线上奔波，一张张汇款单把老家的房子盖了起来，把孩子的学费凑齐。
+  epitaph: 你的背影不在全家福里，却撑起了一家几口的日常。
 - id: end_reform_survivor
   title: 风雨下岗人·重新撑起一个家
-  priority: 80
+  priority: 114
   conditions:
     - op: flagSet
       flag: laid_off_scar
     - op: ageGte
       value: 58
-    - op: attrGte
-      attr: spirit
-      value: 32
   summary: 你曾被大时代的车轮甩下过，却凭着一口气咬牙重新站起，把一家人平平安安拉扯到了今天。
   epitaph: 命运关过你的门，你硬是用双手推开了一扇窗。
+- id: end_single_parent_tough
+  title: 为母则刚/为父则刚·独自撑起家
+  priority: 110
+  conditions:
+    - op: hasTag
+      tag: mar:divorced
+    - op: any
+      args:
+        - op: hasTag
+          tag: care:children
+        - op: flagSet
+          flag: has_child
+    - op: ageGte
+      value: 62
+  summary: 生活的变故没有让你倒下，你一个人拉扯孩子长大，把最好的爱都留给了下一代。
+  epitaph: 只有一副肩膀，也扛起了孩子的整片天空。
+- id: end_gentle_divorce_rebirth
+  title: 断舍离之后·重新为自己活一次
+  priority: 106
+  conditions:
+    - op: hasAnyTag
+      tags:
+        - mar:divorced
+        - mar:widowed
+    - op: flagSet
+      flag: rebirth_after_loss
+    - op: attrLte
+      attr: family
+      value: 52
+    - op: ageGte
+      value: 60
+  summary: 中年经历了婚姻的离散或伴侣的离去，你没有沉在悲伤里，而是重新拾起了自己的生活。
+  epitaph: 告别错的人或旧的日子，后半程的晨光依然温柔。
+- id: end_early_fortune_lost
+  title: 起高楼又塌楼·大起大落后平淡
+  priority: 102
+  conditions:
+    - op: flagSet
+      flag: startup_failed
+    - op: flagSet
+      flag: entrepreneur
+    - op: ageGte
+      value: 55
+  summary: 你曾经风光无限地赚过大钱，也经历过投资失败的谷底，晚年的你更愿意在小院里喝茶看报。
+  epitaph: 见过巅峰也走过谷底，才知道平安二字值千金。
+- id: end_second_half_hero
+  title: 人生下半场黑马·五十岁后爆发
+  priority: 98
+  conditions:
+    - op: flagSet
+      flag: late_bloom_career
+    - op: flagNotSet
+      flag: rebirth_after_loss
+    - op: ageGte
+      value: 60
+  summary: 前半生的你默默无闻甚至有些坎坷，却在知天命的年纪靠积累与眼光迎来了事业的第二春。
+  epitaph: 莫道桑榆晚，为霞尚满天。
+- id: end_long_separation_love
+  title: 两地分居·书信与车票连起的婚姻
+  priority: 94
+  conditions:
+    - op: flagSet
+      flag: long_distance_marriage
+    - op: hasTag
+      tag: mar:married
+    - op: ageGte
+      value: 62
+  summary: 因为工作调动或生计，你们夫妻聚少离多几十年，靠着一封封信和一张张车票把感情守到了白头。
+  epitaph: 千山万水隔不断，一纸车票抵万金。
+- id: end_war_orphan_survived
+  title: 乱世幸存者·劫后余生的坚韧
+  priority: 90
+  conditions:
+    - op: flagSet
+      flag: wartime_child
+    - op: attrLte
+      attr: wealth
+      value: 40
+    - op: notTag
+      tag: mar:married
+    - op: ageGte
+      value: 80
+  summary: 你在战火与饥馑中侥幸活了下来，亲眼见证国家从满目疮痍走向安宁，格外珍惜晚年的每一顿热饭。
+  epitaph: 见过最深的黑夜，才最懂一盏灯亮的珍贵。
+- id: end_cadre_retired_clean
+  title: 两袖清风·单位大院里的老科长
+  priority: 86
+  conditions:
+    - op: hasTag
+      tag: job:retired
+    - op: flagSet
+      flag: in_system
+    - op: ageGte
+      value: 65
+  summary: 你在体制内的岗位上兢兢业业干了一辈子，没发大财，也没惹大麻烦，退休后受街坊敬重。
+  epitaph: 清清白白做事，本本分分做人。
+- id: end_factory_master_retire
+  title: 老厂最后的荣光·退休老师傅
+  priority: 82
+  conditions:
+    - op: hasTag
+      tag: job:retired
+    - op: hasAnyTag
+      tags:
+        - job:factory
+        - career:factory
+    - op: ageGte
+      value: 65
+  summary: 你把最好的年华献给了轰鸣的车间，虽然厂子后来改了名字，但老徒弟们见了你仍喊一声师傅。
+  epitaph: 铁打的机器流水的年，老工人的手艺不会过时。
+- id: end_small_business_longevity
+  title: 百年老铺的守店人
+  priority: 78
+  conditions:
+    - op: flagSet
+      flag: shop_inherited
+    - op: notTag
+      tag: job:retired
+    - op: ageGte
+      value: 65
+  summary: 街坊四邻熟悉的招牌在你手里传了下来，一寸柜台量尽了几十年的市井烟火。
+  epitaph: 生意做的是买卖，守的是几代人的情分与信誉。
+- id: end_wanderer_return
+  title: 异乡漂泊客·出走半生仍怀热忱
+  priority: 74
+  conditions:
+    - op: flagSet
+      flag: migrant_experience
+    - op: flagNotSet
+      flag: settled_in_new_city
+    - op: flagNotSet
+      flag: returned_hometown
+    - op: ageGte
+      value: 60
+  summary: 你早早离开故土外出闯荡，在异乡结识了五湖四海的朋友，见过世面也扛过孤独。
+  epitaph: 故乡装不下年轻时的梦，远方装得下你一辈子的故事。
+- id: end_farming_land
+  title: 大地之子·面朝黄土踏实一生
+  priority: 70
+  conditions:
+    - op: hasTag
+      tag: job:farming
+    - op: attrGte
+      attr: family
+      value: 55
+    - op: ageGte
+      value: 65
+  summary: 你大半辈子与土地打交道，春种秋收、供儿育女，守着家宅安安稳稳过完了人生。
+  epitaph: 脚踩黄土，心里不慌；汗水落地，日子生香。
 - id: end_warm_family_anchor
   title: 家的顶梁柱·四世同堂的牵挂
-  priority: 75
+  priority: 66
   conditions:
     - op: attrGte
       attr: family
-      value: 68
+      value: 75
     - op: flagSet
       flag: filial_piety
     - op: ageGte
       value: 65
   summary: 你的一生没有惊天动地的财富传奇，但上有老下有小都离不开你，家里永远是热乎的灯火。
   epitaph: 人这一辈子，能让身边的人觉得踏实，就是了不起的成就。
-- id: end_wanderer_return
-  title: 异乡漂泊客·出走半生仍怀热忱
-  priority: 70
+- id: end_reunited_siblings
+  title: 手足情深·兄弟姐妹互相搀扶到老
+  priority: 62
   conditions:
     - op: flagSet
-      flag: migrant_experience
+      flag: sibling_bond
+    - op: attrGte
+      attr: family
+      value: 62
+    - op: notTag
+      tag: job:retired
+    - op: ageGte
+      value: 68
+  summary: 你和兄弟姐妹一辈子有商有量、互相帮衬，逢年过节一大家子聚在一起就是最暖的事。
+  epitaph: 半生父母恩，一世手足情。
+- id: end_self_taught_craftsman
+  title: 自学成才·手艺人活到老学到老
+  priority: 58
+  conditions:
+    - op: flagSet
+      flag: self_taught
+    - op: attrGte
+      attr: knowledge
+      value: 64
+    - op: notTag
+      tag: edu:college
+    - op: ageGte
+      value: 62
+  summary: 没有名校文凭的你靠一双手和刻苦自学吃饭，从学徒做到行家，晚年仍爱琢磨新玩意儿。
+  epitaph: 最好的大学是社会，最好的课本是生活。
+- id: end_solitude_free_spirit
+  title: 自在独行·不被定义的独行侠
+  priority: 54
+  conditions:
+    - op: notTag
+      tag: mar:married
+    - op: attrGte
+      attr: spirit
+      value: 76
+    - op: ageGte
+      value: 70
+  summary: 你选择了一条少有人走的路，没有世俗定义的婚姻家庭模板，却活得精神丰盈、无拘无束。
+  epitaph: 人生不必活成标准答案，自在也是一种圆满。
+- id: end_frugal_saver_stable
+  title: 精打细算·安稳攒下养老本
+  priority: 50
+  conditions:
+    - op: attrGte
+      attr: wealth
+      value: 48
+    - op: attrGte
+      attr: health
+      value: 38
+    - op: flagNotSet
+      flag: chronic_managed
+    - op: ageGte
+      value: 78
+  summary: 你一辈子省吃俭用但不亏待身体，虽没大富大贵，却攒下了体面的养老钱，活得安心。
+  epitaph: 细水长流过日子，手里有粮心里不慌。
+- id: end_community_elder_leader
+  title: 小区主心骨·热心业委会的大忙人
+  priority: 46
+  conditions:
+    - op: hasTag
+      tag: job:retired
     - op: attrGte
       attr: network
-      value: 48
+      value: 68
+    - op: notTag
+      tag: mar:married
     - op: ageGte
-      value: 60
-  summary: 你早早离开故土外出闯荡，在异乡结识了五湖四海的朋友，见过世面也扛过孤独。
-  epitaph: 故乡装不下年轻时的梦，远方装得下你一辈子的故事。
-- id: end_early_strife_broken
-  title: 积劳成疾·燃尽的中年
-  priority: 200
+      value: 68
+  summary: 退休后的你比上班还忙，帮邻居协调物业、组织社区活动，日子过得热热闹闹。
+  epitaph: 闲不住的人，在哪儿都能发光发热。
+- id: end_faith_community_helper
+  title: 热心肠的老街坊·社区里的活雷锋
+  priority: 45
   conditions:
+    - op: attrGte
+      attr: network
+      value: 72
+    - op: attrLte
+      attr: wealth
+      value: 58
+    - op: ageGte
+      value: 70
+  summary: 谁家水管坏了、老人缺药了都找你帮忙，你在这条街上住了大半辈子，人缘好到人人竖大拇指。
+  epitaph: 老街坊的一声招呼，就是一辈子的交情。
+- id: end_family_feud_burden
+  title: 负重独行·被琐事磨平的半生
+  priority: 43
+  conditions:
+    - op: causeOfDeathIs
+      value: natural
+    - op: hasAnyTag
+      tags:
+        - care:both
+        - care:elderly
+    - op: attrLte
+      attr: wealth
+      value: 55
+    - op: flagNotSet
+      flag: chronic_managed
+    - op: ageGte
+      value: 62
+  summary: 家庭的重担与人情纠葛消耗了你太多的心气，你依然把责任尽到了最后，只是少了些笑容。
+  epitaph: 一辈子都在替别人撑伞，愿来生也有人为你撑伞。
+- id: end_chronic_frail_longevity
+  title: 带病延年·与慢病共处的智者
+  priority: 38
+  conditions:
+    - op: flagSet
+      flag: chronic_managed
     - op: attrLte
       attr: health
-      value: 0
-    - op: ageLte
-      value: 59
-  summary: 长期的操劳与硬扛透支了你的身体，你没能等到退休后的清闲日子。
-  epitaph: 人总以为来日方长，却忘了身体从不讨价还价。
+      value: 32
+    - op: ageGte
+      value: 80
+  summary: 你和慢性病打了几十年交道，把吃药、饮食和运动调理成了日常功课，硬是保养到了高寿。
+  epitaph: 身体是台旧机器，精细保养照样转得久远。
 - id: end_late_life_illness
-  title: 寿终正寝·归于尘土
-  priority: 10
+  title: 油尽灯枯·归于尘土
+  priority: 30
   conditions:
-    - op: attrLte
-      attr: health
-      value: 0
-    - op: ageGte
-      value: 60
+    - op: causeOfDeathIs
+      value: health
   summary: 年迈的身体最终到了极限，你在家人或医护的照护下走完了最后一段路。
   epitaph: 落叶归根，尘归尘，土归土。
+- id: end_neutral_passing_life
+  title: 静水深流·不声不响的一生
+  priority: 6
+  conditions:
+    - op: causeOfDeathIs
+      value: natural
+    - op: notTag
+      tag: mar:married
+    - op: ageGte
+      value: 65
+  summary: 你的一生波澜不大，没有留名青史，也没有大起大落，像一条安静的小河流向了大海。
+  epitaph: 平凡不是平庸，是大多数人的岁月静好。
 - id: end_long_life_ordinary
   title: 平凡长寿人·把日子过成了诗
   priority: 0

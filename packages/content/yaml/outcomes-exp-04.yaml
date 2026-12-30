@@ -1,0 +1,2404 @@
+- id: act_retire_mentor_go_mentor_good
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      network: 6
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_career
+      - retire_mentor_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你不用打卡坐班，一周去两三天帮着解决难题，老徒弟们恭恭敬敬喊你一声师傅，心里别提多舒坦了。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_retire_mentor_go_mentor_tired
+  weight: 1
+  conditions:
+    - op: attrLte
+      attr: health
+      value: 45
+  effects:
+    add:
+      health: -5
+      wealth: 7
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_career
+      - retire_mentor_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 年轻人的节奏太快，跟了半年项目你觉得有些吃不消，拿了顾问费又退了回来。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_retire_enjoy_leisure_retire_leisure_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 5
+      spirit: 7
+      family: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - retire_mentor_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 早晨去公园遛弯打拳，下午睡个午觉，你把年轻时欠自己的休息都补了回来。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_retire_enjoy_leisure_retire_leisure_garden
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 5
+      health: 4
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - retire_mentor_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 阳台和楼顶被你种满了葱蒜月季，看着绿油油的叶子日子过得很慢。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_senior_univ_enroll_senior_univ_learn
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      spirit: 8
+      network: 6
+      health: 1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - senior_univ_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 戴上老花镜坐在课桌前，你和一帮银发同学比谁字写得好、谁先学会手机修图，仿佛又回到了少年时代。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_senior_univ_enroll_senior_univ_friend
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      network: 8
+    setTags: []
+    removeTags: []
+    setFlags:
+      - senior_univ_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 课上到一半大家聊起了家长里短，下课又约着去公园喝茶，你的社交圈子一下子热闹起来。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_senior_stay_home_rest_senior_home_tv
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 3
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - senior_univ_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 下午的电视剧、手里的紫砂壶，一个人的清静日子也很安稳。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_senior_stay_home_rest_senior_home_radio
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 2
+      spirit: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - senior_univ_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 半导体收音机里放着评书和戏曲，陪你度过了一个个慢悠悠的下午。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_join_square_dance_team_dance_fit
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      health: 8
+      spirit: 9
+      network: 8
+    setTags: []
+    removeTags: []
+    setFlags:
+      - community_group_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 从跟不上拍子到成了领舞前排，你腰板挺直了、气色红润了，广场舞队也成了你离不开的大家庭。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_join_square_dance_team_dance_social
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      network: 9
+      health: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - community_group_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 跳舞以外你们还组团去周边短途游、互相帮着买菜带药，邻里情比亲人还热乎。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_join_chess_cards_group_chess_group_win
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 3
+      spirit: 7
+      network: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - community_group_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 楚河汉界杀得难解难分，赢了棋的老头们比年轻人还高兴，输了的也哈哈一笑再摆一局。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_join_chess_cards_group_chess_group_gossip
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      network: 7
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - community_group_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你成了小区里的“消息通”，谁家添丁、谁家娶媳妇你头一个知道，人缘好得不得了。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_grandkid_listen_parents_grandkid_harmony
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 40
+  effects:
+    add:
+      family: 10
+      spirit: 4
+      health: 1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grandkid_dispute_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你退后一步不当“总指挥”，小两口反而更感激你的付出，周末常带着孩子来跟你亲热。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_grandkid_listen_parents_grandkid_boundary
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 6
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grandkid_dispute_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 把边界划清楚后，你白天帮把手、晚上回自己家睡安稳觉，皆大欢喜。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_grandkid_insist_old_way_grandkid_old_works
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 3
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grandkid_dispute_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 孩子身体壮实没闹毛病，年轻父母嘴上不说，心里也慢慢认了老人的经验。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_grandkid_insist_old_way_grandkid_old_fight
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      family: -9
+      spirit: -6
+      health: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grandkid_dispute_done
+      - family_feud
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 孩子一场积食发烧让矛盾彻底爆发，儿子夹在中间两头受气，家里冷战了好几天。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_house_renewal_support_house_renewal_win
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: wealth
+      value: 35
+  effects:
+    add:
+      wealth: 14
+      health: 4
+      spirit: 8
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_house_renewal_done
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 动迁还建的新房采光敞亮，或者电梯装好后上下楼再也不喘了，老街坊们都替你高兴。
+  attributionNote: 城市更新政策改善居住条件
+  milestoneScore: 32
+- id: act_house_renewal_support_house_renewal_move
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 3
+      spirit: 5
+      family: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_house_renewal_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 搬进了过渡房，虽然离开老邻居有些舍不得，但新环境干净卫生，生活方便多了。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_house_renewal_hesitate_house_renewal_drift
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -3
+      wealth: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_house_renewal_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 邻居家陆续签了字搬走，老楼越来越空，楼道里的灯坏了都没人修，你心里五味杂陈。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_house_renewal_hesitate_house_renewal_keep
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 3
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_house_renewal_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 守着熟悉的老房子和老物件，虽然楼梯陡一点，但每一寸地方都有回忆。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_choose_elder_care_home_care_home_good
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: wealth
+      value: 35
+  effects:
+    add:
+      health: 9
+      spirit: 7
+      network: 6
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一日三餐有营养师搭配，头疼脑热有护士盯着，还交了一帮打牌唱戏的老朋友，儿女周末来看你时一家人有说有笑。
+  attributionNote: 经济条件支撑专业养老照护
+  milestoneScore: 24
+- id: act_choose_elder_care_home_care_home_plain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 5
+      spirit: 2
+      family: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 集体生活总有不适应的地方，想家的时候只能翻翻全家福，好在生活上有人照料。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_stay_home_with_carer_home_carer_good
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      health: 7
+      spirit: 8
+      family: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 保姆手脚麻利又贴心，你住在熟悉的屋里哪儿也不用挪，儿女下班顺路就能来看你。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_stay_home_with_carer_home_carer_cost
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 4
+      wealth: -5
+      spirit: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 请保姆的花销不小，好在把几十年的老底拿出来能撑得住，住家里你心情舒坦。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_stay_home_self_rely_home_self_ok
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: health
+      value: 40
+  effects:
+    add:
+      spirit: 6
+      family: 3
+      health: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 拄着拐杖慢慢买菜做饭，你把日子过得清清白白，孩子们心里既佩服又心疼。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_stay_home_self_rely_home_self_fall
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -8
+      family: 3
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_care_facility_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 独自在家摔了一跤躺了两天才被发现，儿女后怕得直掉泪，赶紧轮流排班回来照看。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_elder_fraud_hand_over_elder_fraud_lose
+  weight: 1.4
+  conditions: []
+  effects:
+    add:
+      wealth: -16
+      spirit: -10
+      health: -4
+      family: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_fraud_test_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 前两个月准时返了点利息，等你追加了大头之后公司突然人去楼空，那可是你攒了半辈子的养老钱啊。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_elder_fraud_hand_over_elder_fraud_small
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -5
+      spirit: -5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_fraud_test_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 投的小一万块打了水漂，儿女知道后没怪你，只是你自己气得好几宿没睡好。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_elder_fraud_refuse_consult_elder_fraud_avoid
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      family: 8
+      knowledge: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_fraud_test_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 儿子在电话里直夸你警惕性高，后来新闻里曝光那个公司暴雷，邻居大妈追着问你怎么这么清醒。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_elder_fraud_refuse_consult_elder_fraud_community
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      network: 6
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - elder_fraud_test_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你把这事告诉了社区民警和街坊，帮几位老姐妹也避免了上当，成了小区里的反诈宣传员。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_banquet_joy_all_banquet_joy
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      spirit: 12
+      family: 12
+      health: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grand_family_banquet_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 望着满屋子满堂红的寿字和一张张笑脸，你端起酒杯的手很稳，这辈子最幸福的时刻莫过于此。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_banquet_joy_all_banquet_photo
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 10
+      family: 10
+      network: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grand_family_banquet_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 拍全家福时大家把你簇拥在最中间，快门按下的瞬间，四代人的血脉亲情定格成了一幅画。
+  attributionNote: ""
+  milestoneScore: 26
+- id: act_banquet_simple_meal_banquet_simple_warm
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 8
+      spirit: 8
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grand_family_banquet_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一碗长寿面、几个拿手的家常菜，儿孙围在桌边拉家常，这份朴素的热闹更合你的心意。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_banquet_simple_meal_banquet_red_packet
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      family: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - grand_family_banquet_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你悄悄给每个重孙辈塞了个小红包，听着一声声清脆的“谢谢太爷/太奶”，心里比蜜还甜。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_will_clear_fair_will_clear_peace
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      family: 8
+      health: 1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - will_legacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 交代清楚的那天你心里一块大石头落了地，孩子们也都表态：“爸妈的意愿我们都听，绝不为这点东西红脸”。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_will_clear_fair_will_clear_tidy
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      network: 2
+      family: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - will_legacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 老照片、书信和老物件你都分门别类贴上了字条，每一件背后都有你想留给他们的故事。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_will_donate_books_money_will_donate_meaning
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      spirit: 12
+      network: 6
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - will_legacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 社区图书室挂起了写着名字的捐赠牌，看着孩子们捧着你捐的书读得入迷，你觉得这辈子最后一点光也照到了别人身上。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_will_donate_books_money_will_donate_family
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      family: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - will_legacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 家里人都支持你的善心，儿孙们以你为榜样，家风也跟着端正了许多。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_revisit_old_place_go_revisit_old_tears
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      spirit: 11
+      family: 6
+      health: 2
+      network: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - revisit_old_place_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 老槐树还在，墙根晒太阳的老人竟还能叫出你的小名，你们坐在门槛上聊起六七十年前的事，笑着笑着眼泪就下来了。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_revisit_old_place_go_revisit_old_new
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      knowledge: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - revisit_old_place_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 当年的泥巴路变成了宽阔的柏油马路，老屋早已不在，但城市的新模样让你感慨时代真的变了。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_revisit_old_in_mind_revisit_mind_photo
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      family: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - revisit_old_place_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你戴上老花镜翻着发黄的相册，跟孙辈讲每一张合影背后的故事，一讲就是一个下午。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_revisit_old_in_mind_revisit_mind_quiet
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 5
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - revisit_old_place_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 窗外的梧桐叶落了一茬又一茬，往事像老电影一样在脑海里安静放映。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_polypharm_geriatric_clinic_polypharm_simplify
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      health: 11
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - polypharmacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 医生把重复的药停了、改成了长效制剂，又配了一个七天分装药盒，你头晕乏力的毛病好了大半。
+  attributionNote: 规范医疗管理减少了药物冲突
+  milestoneScore: 22
+- id: act_polypharm_geriatric_clinic_polypharm_stabilize
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 7
+      wealth: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - polypharmacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 调整方案后指标重新稳了下来，女儿给你买了带语音提醒的电子药盒。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_polypharm_cut_pills_self_polypharm_cut_bad
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      health: -11
+      wealth: -4
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - polypharmacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 停药不到一个月指标反弹进了急诊，医生严厉批评了你，说慢病药一口都不能随便停。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_polypharm_cut_pills_self_polypharm_cut_neutral
+  weight: 0.8
+  conditions:
+    - op: attrGte
+      attr: health
+      value: 50
+  effects:
+    add:
+      health: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - polypharmacy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 减量后暂时没有大碍，但复查指标确实比原来差了一些，你只好又恢复了原量。
+  attributionNote: ""
+  milestoneScore: 8
+- id: act_solitude_keep_free_solitude_free_glow
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: spirit
+      value: 55
+  effects:
+    add:
+      spirit: 11
+      health: 3
+      network: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - solitude_choice_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你把每一天安排得像诗：早茶、散步、养花、读书、会友。不用迁就任何人，晚年反倒活出了少女/少年时没有的舒展。
+  attributionNote: 内心丰盈支撑独居生活
+  milestoneScore: 28
+- id: act_solitude_keep_free_solitude_free_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - solitude_choice_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 请钟点工每周来打扫两次，其余时间随自己心意，你觉得现在的日子刚刚好。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_solitude_try_companion_companion_warm
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      family: 10
+      spirit: 9
+      health: 3
+    setTags:
+      - mar:married
+    removeTags: []
+    setFlags:
+      - solitude_choice_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 两个孤独的灵魂在黄昏里相互取暖，一起吃饭、散步、看病有人陪，屋里又有了笑声。
+  attributionNote: ""
+  milestoneScore: 26
+- id: act_solitude_try_companion_companion_friction
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -4
+      family: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - solitude_choice_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 生活习惯和钱财观念合不来，磨合了半年觉得太累，好聚好散又回到了一个人的节奏。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_customs_embrace_new_customs_new_free
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      knowledge: 6
+      family: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_customs_shift_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 剪掉辫子的那一刻觉得脑袋轻快了许多，虽然族里的长辈气得好几天不搭理你，但你知道时代往前走了。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_customs_embrace_new_customs_new_knowledge
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      spirit: 5
+      health: -1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_customs_shift_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 新式学堂的物理几何课本让你大开眼界，你偷偷把辫子盘进帽子里去听课。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_customs_hold_tradition_customs_trad_safe
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 5
+      spirit: 2
+      knowledge: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_customs_shift_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 跟着族里的长辈把老礼数守得周全，没惹出是非，家里长辈夸你稳当。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_customs_hold_tradition_customs_trad_out
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 3
+      spirit: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - old_customs_shift_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 出门看见满街短头发的新派人物，你心里既觉得新奇又有些格格不入。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_women_work_mill_go_women_mill_earn
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      knowledge: 4
+      spirit: 6
+      family: -3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - women_work_era_done
+      - first_job_settled
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 十二小时的大机器轰鸣震得耳朵发麻，但你第一次把用自己双手挣的工钱拍在桌上时，腰杆子挺直了。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_women_work_mill_go_women_mill_exhaust
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -7
+      wealth: 6
+      family: -2
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - women_work_era_done
+      - hardship_burden
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 车间潮湿嘈杂、工头苛刻，你的身体渐渐有些吃不消，好在身边有一群同是女工的姐妹相互照应。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_women_work_stay_family_women_home_embroidery
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 6
+      wealth: 3
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - women_work_era_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你绣的花样在街坊里出了名，托人拿到绣庄寄卖也能换回一些家用，家里和和气气。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_women_work_stay_family_women_home_quiet
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 5
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - women_work_era_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 遵从了长辈的安排，日子虽然平淡闭塞，却也少受外面的风浪。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_war_move_inland_rear_war_rear_survive
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      knowledge: 4
+      network: 6
+      health: -3
+    setTags:
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - war_refugee_moved
+      - wartime_child
+      - migrant_experience
+    clearFlags: []
+  delayed:
+    - delayMonths: 48
+      conditions: []
+      effects:
+        add:
+          spirit: 5
+          wealth: 3
+        setTags: []
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 大后方的工业与商贸逐渐恢复，你在异乡重新站稳了脚跟。
+  textVariants:
+    - text: 挤在闷罐车或木船上颠沛数千里到了后方，虽然住的是茅草棚、吃的是糙米饭，但总算保住了性命和一份营生。
+  attributionNote: 时代动荡中的迁徙求生
+  milestoneScore: 30
+- id: act_war_move_inland_rear_war_rear_loss
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -9
+      wealth: -12
+      family: -6
+      spirit: -5
+    setTags:
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - war_refugee_moved
+      - wartime_child
+      - migrant_experience
+      - hardship_burden
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 逃难路上炮火、疾病与拥挤夺走了一半盘缠，抵埠后你病了一场，全靠着同乡会接济才活下来。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_war_stay_local_hole_up_war_stay_rough
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      health: -5
+      spirit: -4
+      wealth: -6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - war_refugee_moved
+      - wartime_child
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 炮声在城外响了几天几夜，你躲在防空洞/地窖里抱着粮食袋，熬过心惊胆战的日日夜夜。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_war_stay_local_hole_up_war_stay_lucky
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 2
+      family: 4
+      health: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - war_refugee_moved
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 战线没有推进到家门口，祖屋虽然被流兵翻找过，好歹一家老小平安团聚。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_ration_plan_frugal_ration_frugal_steady
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      family: 7
+      spirit: 4
+      health: 1
+      wealth: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - ration_ticket_life_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 玉米面发糕配咸菜疙瘩也能做出花样，孩子们虽然馋肉，但在你的操持下家里从没人饿肚子。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_ration_plan_frugal_ration_frugal_save
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      health: 2
+      family: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - ration_ticket_life_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你甚至还省下了一点全国粮票压在箱底应急，街坊都夸你会当家。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_ration_barter_coupons_ration_barter_gain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 4
+      family: 5
+      wealth: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - ration_ticket_life_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 换回来的白面让全家好好吃了几顿饺子，饭桌上好久没这么热闹了。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_ration_barter_coupons_ration_barter_bad
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      wealth: -3
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - ration_ticket_life_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 私下换票被市管会的人撞见没收了票证，你既心疼又后怕。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_famine_share_grain_famine_filial_survive
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      family: 12
+      spirit: 5
+      health: -6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - famine_1959_survived
+      - filial_piety
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 野菜团子和树皮粥充饥的日子饿得前胸贴后背，但你硬撑着把家里最小的弟妹护了下来，这份恩情全家记了一辈子。
+  attributionNote: 饥荒岁月中的亲情牺牲
+  milestoneScore: 30
+- id: act_famine_share_grain_famine_filial_weak
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -11
+      family: 8
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - famine_1959_survived
+      - weak_childhood
+      - filial_piety
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 长期饥饿让你得了浮肿病，腿脚按下去一个坑半天弹不起来，好在后来供应慢慢缓了过来。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_famine_forage_work_exchange_famine_forage_find
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -3
+      wealth: 3
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - famine_1959_survived
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你在河滩上挖到了可食的根茎，又在县城工地帮人扛包换回两斤红薯，靠着机灵劲儿一家熬过了青黄不接。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_famine_forage_work_exchange_famine_forage_fail
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -8
+      spirit: -4
+      family: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - famine_1959_survived
+      - hardship_burden
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 到处都缺粮，跑断了腿也只换回一小捧糠麸，饥饿的感觉至今想起胃里还发紧。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_counter_job_take_counter_job_popular
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      network: 9
+      wealth: 6
+      spirit: 5
+    setTags:
+      - job:factory
+      - career:service
+    removeTags: []
+    setFlags:
+      - counter_job_done
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 三尺柜台前你迎来送往嘴甜手快，扯布、称糖、打酱油样样利索，全城熟客都爱来你的柜台买东西。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_counter_job_take_counter_job_plain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      network: 4
+    setTags:
+      - job:factory
+      - career:service
+    removeTags: []
+    setFlags:
+      - counter_job_done
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 站柜台虽然站得腿酸，胜在风吹不着雨淋不着，每月工资按时发，心里踏实。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_counter_job_decline_tech_counter_decline_tech_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      wealth: 4
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags: []
+    setFlags:
+      - counter_job_done
+      - self_taught
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你跟老师傅学了车工/钳工手艺，虽然满手油污，但本事长在自己身上谁都拿不走。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_counter_job_decline_tech_counter_decline_farm
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 2
+      family: 5
+      wealth: 2
+    setTags:
+      - job:farming
+      - career:farming
+    removeTags: []
+    setFlags:
+      - counter_job_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 回了生产队/家里务农，日出而作日落而息，庄稼人不求人。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_tve_contract_workshop_tve_boom
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: network
+      value: 38
+  effects:
+    add:
+      wealth: 18
+      network: 8
+      spirit: 9
+      knowledge: 4
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags:
+      - tve_contract_done
+      - entrepreneur
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 来自大上海和广州外贸公司的订单源源不断，你的小厂机器昼夜轰鸣，头两年就给工人盖起了新宿舍。
+  attributionNote: 乡镇企业浪潮与地方人脉共振
+  milestoneScore: 36
+- id: act_tve_contract_workshop_tve_loss
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -12
+      spirit: -6
+      health: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - tve_contract_done
+      - startup_failed
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 三角债拖垮了资金链，货发出去了钱收不回来，承包合同到期后你倒赔了一笔老本。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_tve_join_as_worker_tve_worker_good
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      network: 4
+      knowledge: 3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - tve_contract_done
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 乡镇企业工资比国营厂还灵活，你干活麻利又懂技术，被提拔成了车间副主任。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_tve_join_as_worker_tve_worker_plain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      family: 4
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - tve_contract_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 离镇上近照顾家里方便，农忙时厂里还放几天假让你回去插秧割麦。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_pudong_seize_development_pudong_gold
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: 16
+      knowledge: 7
+      network: 8
+      spirit: 9
+    setTags:
+      - job:tech
+      - career:tech
+      - loc:urban
+    removeTags:
+      - loc:migrant
+    setFlags:
+      - pudong_opportunity_done
+      - settled_in_new_city
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你进了陆家嘴/张江的外企或合资企业，工资翻了好几番，眼看着烂泥渡路变成了摩天大楼森林，自己的命运也跟着这座城一起拔节生长。
+  attributionNote: 浦东开发的时代风口成就个人跃升
+  milestoneScore: 40
+- id: act_pudong_seize_development_pudong_steady
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      network: 5
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - pudong_opportunity_done
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了开发区的新建工厂做技术骨干，待遇优厚，厂区规划得宽敞明亮。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_pudong_keep_puxi_stable_puxi_stable_warm
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 6
+      spirit: 3
+      wealth: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - pudong_opportunity_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 黄浦江对岸塔吊林立热闹非凡，你在浦西的弄堂里照旧过着自己的安稳小日子。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_pudong_keep_puxi_stable_puxi_stable_regret
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -2
+      wealth: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - pudong_opportunity_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 看着当初一起进厂的同事去浦东挣了大钱，你心里难免泛起点酸意，但转眼也就释然了。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_ne_revival_equipment_upgrade_ne_smart_mfg
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      knowledge: 9
+      wealth: 9
+      spirit: 6
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags: []
+    setFlags:
+      - northeast_revival_done
+      - master_engineer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 数控机床的绿色荧光映着你的脸，你成了操作精密加工中心的高级技师，老工业基地的底蕴在新机器上续上了。
+  attributionNote: ""
+  milestoneScore: 32
+- id: act_ne_revival_equipment_upgrade_ne_skill_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 7
+      knowledge: 5
+      network: 3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - northeast_revival_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了园区新厂，订单稳定、五险一金齐全，你对这片黑土地的感情有了着落。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_ne_revival_local_biz_ne_biz_bbq
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 12
+      network: 8
+      spirit: 7
+      health: -2
+    setTags:
+      - job:merchant
+      - career:service
+    removeTags: []
+    setFlags:
+      - northeast_revival_done
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 烧烤、洗浴周边配套或者汽车配件生意做得热火朝天，东北人的豪爽好客让你攒下了大批回头客。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_ne_revival_local_biz_ne_biz_tough
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -4
+      spirit: -3
+      knowledge: 4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - northeast_revival_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 市场人气不如南方旺，回款慢，你咬牙撑了下来，只求小本生意细水长流。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_tech35_deep_expert_tech35_expert_survive
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 52
+  effects:
+    add:
+      knowledge: 8
+      wealth: 12
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - tech_35_crisis_done
+      - master_engineer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 部门裁员时领导第一个保下了你——复杂系统里的坑只有你最清楚。裁员潮过后你反而涨了薪。
+  attributionNote: 过硬的专业积累抵御年龄焦虑
+  milestoneScore: 32
+- id: act_tech35_deep_expert_tech35_expert_tired
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      knowledge: 4
+      health: -7
+    setTags: []
+    removeTags: []
+    setFlags:
+      - tech_35_crisis_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你保住了位子，但天天救火加班把身体熬得够呛，开始认真考虑退路。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_tech35_layoff_startup_tech35_exit_win
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      spirit: 10
+      health: 4
+      knowledge: 4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - tech_35_crisis_done
+      - second_career
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: N+1赔偿落袋为安后你休息了一个月，随后几家稳定的中厂/传统企业向你抛来技术负责人橄榄枝，反而不用天天内卷了。
+  attributionNote: ""
+  milestoneScore: 32
+- id: act_tech35_layoff_startup_tech35_exit_flounder
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -6
+      spirit: -7
+      knowledge: 3
+    setTags:
+      - job:none
+    removeTags: []
+    setFlags:
+      - tech_35_crisis_done
+      - startup_failed
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 出来后才发现外面的行情比想象冷，高不成低不就空窗了快半年，房贷压力让你整宿失眠。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_gig_delivery_fulltime_gig_rider_good
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 3
+      health: -4
+      spirit: 3
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - gig_economy_done
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 起早贪黑风雨无阻，你对这座城市的每条小巷比本地人还熟，月底过万的流水虽辛苦却实实在在。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_gig_delivery_fulltime_gig_rider_exhaust
+  weight: 1
+  conditions:
+    - op: attrLte
+      attr: health
+      value: 40
+  effects:
+    add:
+      health: -7
+      wealth: 6
+      spirit: -3
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - gig_economy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 闯红灯抢时间差点出了事故，平台算法催单催得紧，你累得腰椎间盘突出住了院。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_gig_delivery_parttime_skill_gig_part_skill_ok
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      knowledge: 5
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - gig_economy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 跑单只赚个生活费，省下的时间你全用来学新技能，两年后顺利转行脱了产。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_gig_delivery_parttime_skill_gig_part_steady
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - gig_economy_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 只挑顺路的单子跑跑，既活动了筋骨又添了买菜钱，不把自己逼太紧。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_demo_take_cash_house_demo_rehouse_win
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: 20
+      family: 8
+      spirit: 10
+    setTags: []
+    removeTags: []
+    setFlags:
+      - urban_village_demo_done
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几年后回迁楼拔地而起，两套亮堂电梯房加上一笔装修款让全家的居住条件彻底翻身。
+  attributionNote: 城市更新中的居住资产重估
+  milestoneScore: 38
+- id: act_demo_take_cash_house_demo_rehouse_delay
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      spirit: -4
+      family: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - urban_village_demo_done
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 过渡租房等了比合同更长的时间回迁房才交付，好在最后房子到手了，悬着的心总算落地。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_demo_take_pure_cash_demo_cash_biz
+  weight: 1.1
+  conditions: []
+  effects:
+    add:
+      wealth: 16
+      spirit: 6
+      network: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - urban_village_demo_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一笔可观的补偿款到手后你在环境更好的小区买了房，剩下的钱做了稳健理财，日子过得滋润。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_demo_take_pure_cash_demo_cash_spent
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      spirit: -4
+      family: -5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - urban_village_demo_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 手里突然有了巨款没守住，借钱的亲戚朋友一拥而上，加上投资不慎，几年就花去了一大半。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_school_house_buy_cramped_school_house_pass
+  weight: 1.2
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 45
+  effects:
+    add:
+      knowledge: 6
+      spirit: 6
+      wealth: 4
+      family: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - school_house_decision_done
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 重点小学的名师和校风确实不一样，孩子学习习惯培养得很好，挤在老破小里的这几年值了。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_school_house_buy_cramped_school_house_cramped
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -5
+      wealth: 2
+      family: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - school_house_decision_done
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一家三代挤在四十平米里天天磕磕碰碰，老人连转身的地方都没有，你的压力大到极点。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_school_house_skip_school_house_home_edu
+  weight: 1.2
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 40
+  effects:
+    add:
+      knowledge: 5
+      family: 9
+      spirit: 6
+      wealth: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - school_house_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 没背上沉重的房贷，你每晚高质量陪孩子阅读、运动，孩子的阳光开朗一点不比名校生差。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_school_house_skip_school_house_regret
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -3
+      family: 4
+      wealth: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - school_house_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 看到别的孩子进了名校，你偶尔也会怀疑自己的决定，但回到温馨宽敞的家里又觉得不亏。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_park_date_open_mind_park_marry_good
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      family: 8
+      spirit: 7
+      wealth: 2
+    setTags:
+      - mar:married
+    removeTags:
+      - mar:single
+    setFlags:
+      - marriage_park_done
+      - stable_spouse
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 两个原本抗拒相亲的人坐在咖啡馆里竟聊得十分投机，三观相合、性格互补，半年后你们领了结婚证。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_park_date_open_mind_park_marry_pragmatic
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 5
+      wealth: 4
+      spirit: 3
+    setTags:
+      - mar:married
+    removeTags:
+      - mar:single
+    setFlags:
+      - marriage_park_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 没有轰轰烈烈的浪漫，但对方工作踏实、待人真诚，你们觉得搭伙过日子舒心最重要。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_park_refuse_arrange_park_refuse_free
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      knowledge: 3
+      family: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - marriage_park_done
+      - married_later
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你在同学会/兴趣活动里自然认识了一个灵魂契合的人，爱情晚点来总比将就强。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_park_refuse_arrange_park_refuse_self
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      wealth: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - marriage_park_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 不凑合让你把一个人的生活经营得有声有色，升职、旅行、健身一样没落下。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_second_child_have_second_child_warm
+  weight: 1.2
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 45
+  effects:
+    add:
+      family: 11
+      spirit: 6
+      wealth: -5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_child_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 老二出生那天老大趴在婴儿床边看了又看，手足情深的画面让全家人的心都软成了一团。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_second_child_have_second_child_tired
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -8
+      health: -5
+      spirit: -3
+      family: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_child_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 半夜冲奶粉、白天送老大上学的双重折腾让你们夫妻俩黑眼圈没消过，花销也蹭蹭往上涨。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_second_child_one_enough_one_child_focus
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      spirit: 5
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_child_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 没有了催生电话的压力，你们的小日子松弛而有序，孩子的教育金也存得更从容了。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_second_child_one_enough_one_child_travel
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      health: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - second_child_decision_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 假期带孩子去了趟海边旅行，不用被家庭琐事捆住，幸福感反而很高。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_inlaw_rent_nearby_inlaw_nearby_peace
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      family: 12
+      spirit: 8
+      wealth: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - inlaw_friction_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 分开住之后关系反而亲了！每天送一碗热汤过去不用三分钟，周末接来吃饭其乐融融，大家都有了私密空间。
+  attributionNote: 适度经济投入换来家庭边界与和睦
+  milestoneScore: 26
+- id: act_inlaw_rent_nearby_inlaw_nearby_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 7
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - inlaw_friction_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 距离产生美，少了锅碗瓢盆的磕碰，见面时只剩嘘寒问暖的温情。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_inlaw_talk_with_spouse_inlaw_talk_win
+  weight: 1.2
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 45
+  effects:
+    add:
+      family: 9
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - inlaw_friction_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 爱人在中间做了很好的桥梁，长辈理解你们的不易主动退让了几步，家里的气氛重新轻松起来。
+  attributionNote: 夫妻同心化解代际矛盾
+  milestoneScore: 24
+- id: act_inlaw_talk_with_spouse_inlaw_talk_still_tense
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -5
+      family: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - inlaw_friction_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 说开了一些但积习难改，你只能尽量早出晚归避开正面冲突，心里盼着孩子大点能有自己的房子。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_civil_exam_serious_try_civil_exam_win
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 50
+  effects:
+    add:
+      knowledge: 4
+      wealth: 5
+      spirit: 7
+      network: 4
+    setTags:
+      - job:cadre
+    removeTags: []
+    setFlags:
+      - civil_exam_attempt_done
+      - in_system
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 笔试面试一路过关斩将，公示名单上看到自己名字的那一刻，全家悬着的心终于放了下来，你捧上了一份稳稳当当的工作。
+  attributionNote: 良好学识基础助力公考突围
+  milestoneScore: 32
+- id: act_civil_exam_serious_try_civil_exam_miss
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - civil_exam_attempt_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几百比一的报录比没能挤过去，申论行测刷了几千题，你决定不再死磕，另找专业对口的路。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_civil_exam_stay_market_civil_stay_market_up
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 6
+      spirit: 4
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 市场里的收入弹性让你找到了适合自己的位置，几年下来收入和见识都远超同级别人。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_civil_exam_stay_market_civil_stay_market_hard
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      spirit: -3
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 外面风吹雨打才知道体制内的好，虽然偶尔羡慕别人稳定，你还是咬着牙往前走。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_new_farmer_scale_plant_new_farmer_boom
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 40
+  effects:
+    add:
+      wealth: 13
+      family: 8
+      spirit: 9
+      network: 5
+    setTags:
+      - job:farming
+      - career:farming
+      - loc:returned
+    removeTags:
+      - loc:migrant
+    setFlags:
+      - new_farmer_done
+      - returned_hometown
+      - entrepreneur
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 无人机打药、滴灌节水加上直播间带货，你种出的优质果蔬发往全国大城市，成了县里远近闻名的致富带头人。
+  attributionNote: 现代农业技术与返乡政策结合
+  milestoneScore: 36
+- id: act_new_farmer_scale_plant_new_farmer_harvest_plain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      family: 8
+      health: 2
+    setTags:
+      - job:farming
+      - career:farming
+      - loc:returned
+    removeTags:
+      - loc:migrant
+    setFlags:
+      - new_farmer_done
+      - returned_hometown
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 靠天吃饭的年景有时风调雨顺有时旱涝，虽然没发大财，守着土地一家人团圆心里踏实。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_new_farmer_decline_stay_decline_farmer_keep_job
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - new_farmer_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 农村创业的辛苦你心里有数，留在城里按月领薪水的日子更让你安心。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_new_farmer_decline_stay_decline_farmer_save
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      family: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - new_farmer_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你继续在城市里稳步攒钱，把回家的票根留到年根底下再取出来。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_health_savings_routine_health_savings_strong
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      health: 12
+      spirit: 7
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - health_savings_plan_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每周三次游泳或快走成了雷打不动的习惯，体重降下来了，睡眠香了，连开会时的思路都比以前清晰。
+  attributionNote: 提前健康投入带来长期复利
+  milestoneScore: 24
+- id: act_health_savings_routine_health_savings_habit
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 8
+      spirit: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - health_savings_plan_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 晚饭后不再瘫在沙发上看手机，拉着爱人下楼走两圈，聊聊一天的见闻，感情和身体一起受益。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_health_savings_work_hard_health_work_cash
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 13
+      health: -8
+      spirit: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - health_savings_plan_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 拼命干两年确实多攒下了一笔钱，可头发掉了一大把，爬三楼都开始喘，医生说你是在透支本金。
+  attributionNote: 以健康换取家底的高代价选择
+  milestoneScore: 18
+- id: act_health_savings_work_hard_health_work_collapsing
+  weight: 1
+  conditions:
+    - op: attrLte
+      attr: health
+      value: 38
+  effects:
+    add:
+      health: -11
+      wealth: -6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - health_savings_plan_done
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 拼命挣来的钱还没捂热就全送进了医院，病来如山倒让你在病床上悔不当初。
+  attributionNote: ""
+  milestoneScore: 14

@@ -81,10 +81,22 @@ export function runBatchSimulation(
   }
   for (const y of bundle.birthYears) {
     if (y === 1978 || y === 2008) continue;
+    for (let li = 0; li < bundle.locations.length; li++) {
+      const loc = bundle.locations[li]!;
+      // 交替覆盖男女，保证早期年代的女性专属处境也有可触达的组合样本
+      const gender = (y + li) % 2 === 0 ? ("male" as const) : ("female" as const);
+      combos.push({
+        label: `${y}-${loc.id}-${gender}`,
+        input: { gender, birthYear: y, birthMonth: 6, birthDay: 1, locationId: loc.id },
+      });
+    }
+  }
+  // 额外补齐 1900、1912 两个民国早期出生年份的全部女性城市组合，覆盖时代女性专属模板
+  for (const y of [1900, 1912]) {
     for (const loc of bundle.locations) {
       combos.push({
-        label: `${y}-${loc.id}`,
-        input: { gender: "male", birthYear: y, birthMonth: 6, birthDay: 1, locationId: loc.id },
+        label: `${y}-${loc.id}-female`,
+        input: { gender: "female", birthYear: y, birthMonth: 6, birthDay: 1, locationId: loc.id },
       });
     }
   }

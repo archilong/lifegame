@@ -9,5 +9,27 @@ pnpm --filter @lifegame/mobile exec cap sync
 ```
 `capacitor.config.ts` 中 `webDir` 指向 `../game/dist`，AppId 为 `com.lifegame.app`。
 ## 当前环境说明
-- 本机未完成 Android SDK / Xcode 原生工具链验证，Android APK 与 iOS 真机签名打包需在安装 JDK 21、Android SDK / macOS Xcode 的环境中执行 `cap open android` / `cap open ios` 后构建。
-- iOS 配置保留，按构想要求首版先发布 H5 验证体验，再产出 Android 包。
+
+### Android debug APK（本机已验证）
+
+Capacitor 7 编译要求 JDK 21。本机默认 `JAVA_HOME` 是 JDK 17，需切换到 JDK 21；本机已验证可用的便携 JDK 位于 `%TEMP%\event_schedule_jdk21\jdk-21.0.13.1+2`。
+
+本机 `ANDROID_HOME` 已安装 `android-36`（未安装 Capacitor 7 默认的 `android-35`）。首次 `cap add android` 后，把本地原生工程 `android/variables.gradle` 中的 `compileSdkVersion` / `targetSdkVersion` 改为 `36`（`android/` 已被 Git 忽略，不入库），再执行：
+
+```powershell
+# 在仓库根目录先构建 H5 产物
+pnpm --filter @lifegame/game build:h5
+cd apps/mobile
+pnpm exec cap sync android
+$jdk = Join-Path $env:TEMP 'event_schedule_jdk21\jdk-21.0.13.1+2'
+$env:JAVA_HOME = $jdk
+$env:Path = "$jdk\bin;$env:Path"
+cd android
+.\gradlew.bat assembleDebug --no-daemon
+```
+
+产物位置：`apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`。
+
+### iOS
+
+iOS 配置保留，首次生成需在 macOS 上运行 `pnpm --filter @lifegame/mobile exec cap add ios`，再执行 `cap open ios` 用 Xcode 签名打包。

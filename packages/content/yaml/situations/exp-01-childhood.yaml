@@ -1,0 +1,270 @@
+- id: exp_sch_prodigy_olympiad
+  kind: choice
+  title: 少年展露读书天赋
+  conditions:
+    - { op: ageGte, value: 7 }
+    - { op: ageLte, value: 13 }
+    - { op: attrGte, attr: knowledge, value: 45 }
+    - { op: flagNotSet, flag: child_prodigy }
+  weight: 12
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 老师在家长会上当众夸你“脑子灵、一点就通”，邻里的叔叔阿姨也开始对你另眼相看。
+    - text: 别人要算半天的算术题你几句话就解开了，县里的竞赛老师点名让你去试试。
+  actionIds: [act_prodigy_contest, act_balanced_school, act_teach_siblings]
+
+- id: exp_sch_borrow_books
+  kind: choice
+  title: 想看书却买不起书
+  conditions:
+    - { op: ageGte, value: 8 }
+    - { op: ageLte, value: 15 }
+    - { op: yearLte, value: 1995 }
+    - { op: familyClassIn, values: [poor, modest] }
+    - { op: flagNotSet, flag: self_taught }
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 新华书店橱窗里的连环画和小说你看了又看，摸摸口袋只有几分钱，家里也拿不出多余的闲钱。
+  actionIds: [act_library_borrow, act_copy_books, act_help_parents_earn]
+
+- id: exp_sch_handcraft_seed
+  kind: choice
+  title: 老街坊里的手艺活
+  conditions:
+    - { op: ageGte, value: 9 }
+    - { op: ageLte, value: 16 }
+    - { op: locationIn, values: [suzhou, chengdu, lanzhou] }
+    - { op: flagNotSet, flag: craft_interest }
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 巷口的老匠人一坐就是一下午，飞针走线或刻刀翻飞，把你看得挪不开眼。
+  actionIds: [act_watch_craftsman, act_go_back_study]
+
+- id: exp_sch_work_study
+  kind: choice
+  title: 勤工俭学的少年
+  conditions:
+    - { op: ageGte, value: 11 }
+    - { op: ageLte, value: 16 }
+    - { op: familyClassIn, values: [poor, modest] }
+    - { op: notTag, tag: job:student }
+  weight: 5
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 家里想让你课余去捡煤核、割猪草或到店里帮工，补贴一点书本费和口粮。
+  actionIds: [act_work_study_hard, act_study_first_help_less]
+
+- id: exp_sch_left_behind_child
+  kind: choice
+  title: 父母去远方，孩子留在家
+  conditions:
+    - { op: ageGte, value: 7 }
+    - { op: ageLte, value: 15 }
+    - { op: yearGte, value: 1985 }
+    - { op: yearLte, value: 2025 }
+    - { op: locationIn, values: [lanzhou, chengdu, wuhan, shenyang] }
+    - { op: flagNotSet, flag: left_behind_child }
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 父母背着大包去沿海或省城打工，把你留给乡下的爷爷奶奶照看，电话里的声音越来越远。
+  actionIds: [act_understand_parents, act_blame_parents, act_write_parents_letter]
+
+- id: exp_sch_art_sports_dream
+  kind: choice
+  title: 文艺或体育的小火苗
+  conditions:
+    - { op: ageGte, value: 8 }
+    - { op: ageLte, value: 16 }
+    - { op: yearLte, value: 2040 }
+    - { op: flagNotSet, flag: art_sports_tried }
+  weight: 6
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 学校文艺汇演和运动会选拔上，你第一次发现自己在画画、唱歌或跑道上格外耀眼。
+  actionIds: [act_join_art_team, act_join_sports_team, act_focus_main_subjects]
+
+- id: exp_sch_girl_schooling
+  kind: choice
+  title: 女孩子读书还是早当帮手
+  conditions:
+    - { op: genderIs, value: female }
+    - { op: ageGte, value: 11 }
+    - { op: ageLte, value: 17 }
+    - { op: familyClassIn, values: [poor, modest] }
+    - { op: flagNotSet, flag: girl_schooling_choice }
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 长辈念叨“女娃认得字就够了，不如早点学做家务、帮衬家里”，可你看着课本舍不得放下。
+  actionIds: [act_girl_insist_study, act_girl_help_home, act_girl_study_night]
+
+- id: exp_sch_sentdown_youth
+  kind: choice
+  title: 上山下乡的青春岔路
+  conditions:
+    - { op: yearGte, value: 1968 }
+    - { op: yearLte, value: 1978 }
+    - { op: ageGte, value: 15 }
+    - { op: ageLte, value: 21 }
+    - { op: eraTagIn, values: [cultural_revolution, sentdown] }
+    - { op: flagNotSet, flag: sentdown_youth }
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 街道敲锣打鼓送来红榜，知识青年上山下乡的通知贴到了家门口，你和同学即将背起行李奔赴农村或边疆。
+  actionIds: [act_go_sentdown_rural, act_try_stay_city_factory]
+
+- id: exp_sch_school_suspended
+  kind: choice
+  title: 课堂停摆的日子
+  conditions:
+    - { op: yearGte, value: 1966 }
+    - { op: yearLte, value: 1974 }
+    - { op: ageGte, value: 10 }
+    - { op: ageLte, value: 18 }
+    - { op: flagNotSet, flag: self_taught }
+  weight: 13
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 学校上课断断续续，旧课本被收了起来，整天有大把时间却不知道该学些什么。
+  actionIds: [act_secret_study_books, act_learn_workshop_skill]
+
+- id: exp_sch_zhongzhuan_choice
+  kind: choice
+  title: 中专包分配还是读普高
+  conditions:
+    - { op: yearGte, value: 1984 }
+    - { op: yearLte, value: 2001 }
+    - { op: ageGte, value: 14 }
+    - { op: ageLte, value: 17 }
+    - { op: hasTag, tag: edu:junior }
+    - { op: notTag, tag: edu:senior }
+    - { op: notTag, tag: edu:college }
+    - { op: flagNotSet, flag: vocational_training }
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 那时候考上中专不仅免学费、转城镇户口，毕业还包分配，老师和家长都为这条“捷径”争得面红耳赤。
+  actionIds: [act_enter_zhongzhuan, act_insist_high_school]
+
+- id: exp_sch_gaokao_failed
+  kind: choice
+  title: 高考落榜后的夏天
+  conditions:
+    - { op: yearGte, value: 1977 }
+    - { op: yearLte, value: 2035 }
+    - { op: ageGte, value: 16 }
+    - { op: ageLte, value: 22 }
+    - { op: hasAnyTag, tags: [edu:junior, edu:senior] }
+    - { op: notTag, tag: edu:college }
+    - { op: flagNotSet, flag: gaokao_failed_once }
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 高考成绩比录取线差了一截，录取通知书没等来，家里陷入长久的沉默，你得赶紧给下一步拿个主意。
+  actionIds: [act_repeat_gaokao_year, act_find_work_after_exam, act_self_study_exam]
+
+- id: exp_sch_town_school_borrow
+  kind: choice
+  title: 去县城或市区借读
+  conditions:
+    - { op: ageGte, value: 9 }
+    - { op: ageLte, value: 16 }
+    - { op: yearLte, value: 2020 }
+    - { op: familyClassIn, values: [poor, modest, middle] }
+    - { op: flagNotSet, flag: town_school_tried }
+  weight: 5
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 亲戚说县城中学的升学率比乡镇高得多，但借读费和生活费加起来，够家里大半年的嚼用。
+  actionIds: [act_pay_town_school, act_stay_hometown_school]
+
+- id: exp_sch_old_apprentice
+  kind: choice
+  title: 跟师傅学一门老行当
+  conditions:
+    - { op: yearLte, value: 1979 }
+    - { op: ageGte, value: 12 }
+    - { op: ageLte, value: 17 }
+    - { op: flagNotSet, flag: first_job_settled }
+    - { op: notTag, tag: edu:college }
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 长辈托人情把你介绍给城里一位老木匠、裁缝或铺面掌柜当学徒，头三年只管吃住没有工钱。
+  actionIds: [act_become_old_apprentice, act_refuse_apprentice_study]
+
+- id: exp_sch_first_boarding
+  kind: choice
+  title: 第一次离家住校
+  conditions:
+    - { op: ageGte, value: 13 }
+    - { op: ageLte, value: 18 }
+    - { op: notTag, tag: job:factory }
+    - { op: flagNotSet, flag: boarding_first }
+  weight: 5
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 考上了离家几十里外的中学，你第一次住进八人一间的宿舍，铁架床和搪瓷盆组成了新生活。
+  actionIds: [act_dorm_make_friends, act_dorm_focus_study, act_dorm_call_home]
+
+- id: exp_sch_peer_conflict
+  kind: choice
+  title: 少年间的一场冲突
+  conditions:
+    - { op: ageGte, value: 8 }
+    - { op: ageLte, value: 16 }
+    - { op: flagNotSet, flag: peer_conflict_resolved }
+  weight: 4
+  cooldownMonths: 36
+  maxPerLife: 2
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 放学路上和同学闹了别扭，对方带着几个人堵在巷口，你的书包带子都被扯断了。
+  actionIds: [act_seek_teacher_help, act_stand_up_self, act_make_peace_peer]

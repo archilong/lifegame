@@ -1,0 +1,610 @@
+- id: exp_m_shop_inheritance
+  kind: choice
+  title: 家里老铺子的去留
+  conditions:
+    - op: ageGte
+      value: 26
+    - op: ageLte
+      value: 48
+    - op: flagNotSet
+      flag: shop_inherited
+    - op: flagNotSet
+      flag: family_shop_offered
+    - op: familyClassIn
+      values:
+        - modest
+        - middle
+        - well_off
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 家里经营多年的杂货铺/绸布庄/酱园铺子到了交班的时候，长辈问你是接手守住这份家业，还是交给别人另谋生路。
+  actionIds:
+    - act_take_over_family_shop
+    - act_let_relative_shop
+- id: exp_m_shop_inheritance_later
+  kind: choice
+  title: 长辈留下的老字号铺面
+  conditions:
+    - op: ageGte
+      value: 36
+    - op: ageLte
+      value: 55
+    - op: flagNotSet
+      flag: shop_inherited
+    - op: flagNotSet
+      flag: family_shop_offered
+    - op: familyClassIn
+      values:
+        - middle
+        - well_off
+  weight: 6
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 年迈的父亲/母亲把记了几十年的账本交到你手里，店里几个老伙计都望着你，等你决定铺子还开不开下去。
+  actionIds:
+    - act_modernize_family_shop
+    - act_close_shop_cash_out
+- id: exp_m_divorce_crisis
+  kind: choice
+  title: 婚姻走到了冷战的关口
+  conditions:
+    - op: ageGte
+      value: 27
+    - op: ageLte
+      value: 54
+    - op: hasTag
+      tag: mar:married
+    - op: flagNotSet
+      flag: marriage_crisis_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 柴米油盐磨掉了当初的激情，为了钱、孩子教育或双方老人，你们已经冷战了好几个月，离婚两个字第一次摆上了桌面。
+  actionIds:
+    - act_divorce_part_ways
+    - act_marriage_counsel_repair
+- id: exp_m_widowhood_loss
+  kind: choice
+  title: 中年丧偶的人生寒冬
+  conditions:
+    - op: ageGte
+      value: 46
+    - op: ageLte
+      value: 78
+    - op: hasTag
+      tag: mar:married
+    - op: flagNotSet
+      flag: widowed_event_done
+  weight: 4
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 相伴了大半辈子的伴侣一场大病撒手人寰，灵堂里里外外忙完后，空荡荡的屋子只剩下你一个人对着遗像发呆。
+  actionIds:
+    - act_widow_grieve_endure
+    - act_widow_keep_busy_work
+- id: exp_m_rebirth_after_loss
+  kind: choice
+  title: 收拾心情重新为自己活一次
+  conditions:
+    - op: ageGte
+      value: 30
+    - op: ageLte
+      value: 76
+    - op: hasAnyTag
+      tags:
+        - mar:divorced
+        - mar:widowed
+    - op: flagNotSet
+      flag: rebirth_after_loss
+  weight: 18
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 经历了一场婚变或永别之后，你在深夜痛哭过无数次。可看着镜子里还没老透的自己，你开始想：剩下的日子能不能为自己活一次？
+  actionIds:
+    - act_rebirth_travel_study
+    - act_rebirth_focus_career
+    - act_rebirth_rebuild_circle
+- id: exp_m_single_parent_kids
+  kind: choice
+  title: 一个人拉扯孩子长大
+  conditions:
+    - op: ageGte
+      value: 26
+    - op: ageLte
+      value: 55
+    - op: hasTag
+      tag: mar:divorced
+    - op: hasTag
+      tag: care:children
+    - op: flagNotSet
+      flag: single_parent_struggle_done
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 别的孩子放学有爸妈一起来接，你既要当爹又要当妈，生活的重担全压在你一个人的肩膀上。
+  actionIds:
+    - act_single_parent_sacrifice
+    - act_single_parent_network_help
+- id: exp_m_long_distance_marriage
+  kind: choice
+  title: 夫妻两地分居的调动通知
+  conditions:
+    - op: ageGte
+      value: 25
+    - op: ageLte
+      value: 52
+    - op: hasTag
+      tag: mar:married
+    - op: yearGte
+      value: 1949
+    - op: yearLte
+      value: 2040
+    - op: flagNotSet
+      flag: long_distance_marriage
+    - op: flagNotSet
+      flag: ld_offer_declined
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 一纸调令/一份外地的高薪工作摆在面前：去异地单位能上一个大台阶，但两口子一年到头只能见几面。
+  actionIds:
+    - act_ld_take_transfer
+    - act_ld_decline_stay_together
+- id: exp_m_ld_bridge_love
+  kind: choice
+  title: 跨越山水的夫妻团聚
+  conditions:
+    - op: ageGte
+      value: 32
+    - op: ageLte
+      value: 68
+    - op: flagSet
+      flag: long_distance_marriage
+    - op: flagNotSet
+      flag: ld_reunion_done
+  weight: 13
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 两地分居多年，孩子大了，调动团聚的机会或者退休相随的选择终于来了，你们得决定往后的日子怎么过。
+  actionIds:
+    - act_ld_end_separation
+    - act_ld_keep_dual_base
+- id: exp_m_settle_new_city
+  kind: choice
+  title: 在打拼的城市真正安个家
+  conditions:
+    - op: yearGte
+      value: 1995
+    - op: yearLte
+      value: 2060
+    - op: hasTag
+      tag: loc:migrant
+    - op: flagNotSet
+      flag: settled_in_new_city
+    - op: flagNotSet
+      flag: migrant_home_offer_done
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 46
+  weight: 20
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 在这座城市漂了这么多年，房东年年涨租。爱人/伴侣和你商量：要不要掏空积蓄凑个首付，在这里买套房把户口落下来？
+  actionIds:
+    - act_migrant_buy_home_settle
+    - act_migrant_keep_renting
+- id: exp_m_return_hometown_decision
+  kind: choice
+  title: 在外闯荡多年后是否返乡
+  conditions:
+    - op: ageGte
+      value: 34
+    - op: ageLte
+      value: 58
+    - op: hasTag
+      tag: loc:migrant
+    - op: flagNotSet
+      flag: returned_hometown
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 老家的父母身体一年不如一年，城里打拼的节奏越来越快，你开始认真盘算：要不要辞掉外面的工作，回到出发的地方？
+  actionIds:
+    - act_return_hometown_settle_now
+    - act_return_hometown_remains_out
+- id: exp_m_sibling_elder_help
+  kind: choice
+  title: 兄弟姐妹遇到急难
+  conditions:
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 58
+    - op: flagNotSet
+      flag: sibling_bond
+    - op: familyClassIn
+      values:
+        - poor
+        - modest
+        - middle
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 弟弟做生意赔本/姐姐家里突发急病/哥哥下岗没了生计，打来电话欲言又止，最后还是向你开口借一笔不小的数目。
+  actionIds:
+    - act_sibling_give_generously
+    - act_sibling_help_half
+- id: exp_m_sibling_inherit_dispute
+  kind: choice
+  title: 老房子与家产分配风波
+  conditions:
+    - op: ageGte
+      value: 30
+    - op: ageLte
+      value: 62
+    - op: familyClassIn
+      values:
+        - modest
+        - middle
+        - well_off
+    - op: flagNotSet
+      flag: inherit_dispute_done
+  weight: 6
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 父母留下的老宅要拆迁/翻修，几个兄弟姐妹为了份额分配在饭桌上红了脸，眼看就要伤了和气。
+  actionIds:
+    - act_inherit_yield_peace
+    - act_inherit_lawyer_fight
+- id: exp_m_writer_nights
+  kind: choice
+  title: 深夜书桌前的作家梦
+  conditions:
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 55
+    - op: attrGte
+      attr: knowledge
+      value: 50
+    - op: flagNotSet
+      flag: published_writer
+    - op: flagNotSet
+      flag: writer_attempt_done
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 你攒了厚厚一摞手稿，写的是身边这些普通工人、农民和小人物的悲欢离合。朋友们都劝你试试投给出版社或文学刊物。
+  actionIds:
+    - act_writer_submit_manuscript
+    - act_writer_keep_drawer
+- id: exp_m_writer_late_legacy
+  kind: choice
+  title: 把一生经历写成一本书
+  conditions:
+    - op: ageGte
+      value: 50
+    - op: ageLte
+      value: 78
+    - op: attrGte
+      attr: knowledge
+      value: 55
+    - op: flagNotSet
+      flag: published_writer
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 老伴/老友说：你这辈子经历的事比小说还精彩，写下来留给后人也好。你买了厚厚的稿纸和一支钢笔。
+  actionIds:
+    - act_memoir_publish_book
+    - act_memoir_family_only
+- id: exp_m_late_bloom_venture
+  kind: choice
+  title: 不惑之年后的第二次创业
+  conditions:
+    - op: ageGte
+      value: 42
+    - op: ageLte
+      value: 58
+    - op: attrGte
+      attr: spirit
+      value: 35
+    - op: flagNotSet
+      flag: late_bloom_career
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 在原来的岗位上干了半辈子，你忽然看准了一个别人还没注意的细分市场。这个年纪再出来单干，风险不小，但你心里那团火还没灭。
+  actionIds:
+    - act_late_bloom_start_firm
+    - act_late_bloom_internal_pivot
+- id: exp_m_late_bloom_studio
+  kind: choice
+  title: 五十岁前后开一间个人工作室
+  conditions:
+    - op: ageGte
+      value: 45
+    - op: ageLte
+      value: 63
+    - op: attrGte
+      attr: knowledge
+      value: 44
+    - op: flagNotSet
+      flag: late_bloom_career
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 行业里的老经验到了该变现的时候：独立顾问、技术工作室、设计事务所——几个老搭档撺掇你挂牌单干。
+  actionIds:
+    - act_open_late_studio
+    - act_stay_pension_track
+- id: exp_m_startup_crash_debt
+  kind: choice
+  title: 生意场上的资金链危机
+  conditions:
+    - op: ageGte
+      value: 28
+    - op: ageLte
+      value: 56
+    - op: flagSet
+      flag: entrepreneur
+    - op: flagNotSet
+      flag: startup_failed
+    - op: flagNotSet
+      flag: biz_crisis_done
+  weight: 12
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 下游客户突然跑路/市场风向突变，仓库里压着大批货，银行催款电话一个接一个打来，公司账上的钱撑不过这个月了。
+  actionIds:
+    - act_biz_cut_loss_liquidate
+    - act_biz_borrow_double_down
+- id: exp_m_internet_pioneer_2000s
+  kind: choice
+  title: 拨号上网与电商萌芽的年代
+  conditions:
+    - op: yearGte
+      value: 1998
+    - op: yearLte
+      value: 2012
+    - op: ageGte
+      value: 22
+    - op: ageLte
+      value: 36
+    - op: flagNotSet
+      flag: internet_pioneer
+    - op: flagNotSet
+      flag: internet_2000s_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 电脑开始走进普通家庭，别人还在用电脑聊天娱乐，你却盯上了网上开店、建网站和软件开发的巨大空白。
+  actionIds:
+    - act_start_web_shop_2000s
+    - act_learn_it_skill_dayjob
+- id: exp_m_layoff_aftermath_rebuild
+  kind: choice
+  title: 下岗之后重新找饭碗
+  conditions:
+    - op: ageGte
+      value: 30
+    - op: ageLte
+      value: 55
+    - op: flagSet
+      flag: laid_off_scar
+    - op: flagNotSet
+      flag: rebuild_after_layoff_done
+  weight: 15
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 离开熟悉的厂子已经几个月了，买断工龄的那点钱不敢动。必须放下过去的身段，给一家老小找新的活路了。
+  actionIds:
+    - act_layoff_open_stall_reemploy
+    - act_layoff_learn_new_trade
+- id: exp_m_health_chronic_manage
+  kind: choice
+  title: 查出高血压/糖尿病等慢性病
+  conditions:
+    - op: ageGte
+      value: 32
+    - op: ageLte
+      value: 76
+    - op: attrLte
+      attr: health
+      value: 56
+    - op: flagNotSet
+      flag: chronic_managed
+    - op: flagNotSet
+      flag: chronic_diagnosis_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 体检报告白纸黑字写着慢性病诊断，医生严肃地说：这病断不了根，但管住嘴、迈开腿、按时吃药就能和它和平共处几十年。
+  actionIds:
+    - act_chronic_discipline_life
+    - act_chronic_take_pills_only
+- id: exp_m_care_both_generation
+  kind: choice
+  title: 上有老下有小的“夹心层”
+  conditions:
+    - op: ageGte
+      value: 32
+    - op: ageLte
+      value: 55
+    - op: hasTag
+      tag: care:children
+    - op: notTag
+      tag: care:elderly
+    - op: notTag
+      tag: care:both
+    - op: flagNotSet
+      flag: sandwich_burden_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 孩子正读中学处处要花钱花精力，老家父母又接连住院需要人陪床，你和伴侣像是被两张砂纸夹在中间来回磨。
+  actionIds:
+    - act_sandwich_carry_all
+    - act_sandwich_pool_resources
+- id: exp_m_children_gaokao_year
+  kind: choice
+  title: 孩子高考冲刺那一年
+  conditions:
+    - op: ageGte
+      value: 34
+    - op: ageLte
+      value: 56
+    - op: hasTag
+      tag: care:children
+    - op: flagNotSet
+      flag: child_exam_year_done
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 家里的日历一页页撕向六月，孩子书桌上摞的试卷比人还高，全家的电视不敢开大声，走路都踮着脚尖。
+  actionIds:
+    - act_child_exam_full_support
+    - act_child_exam_push_tutors
+- id: exp_m_stock_boom_2007
+  kind: choice
+  title: 全民炒股的狂热岁月
+  conditions:
+    - op: yearGte
+      value: 2006
+    - op: yearLte
+      value: 2008
+    - op: ageGte
+      value: 25
+    - op: ageLte
+      value: 62
+    - op: flagNotSet
+      flag: stock_2007_done
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 大街上卖菜的大妈、单位里的同事都在谈论股票和基金，身边的邻居半年赚出了一辆小轿车，你也心动了。
+  actionIds:
+    - act_stock_all_in_boom
+    - act_stock_small_play
+    - act_stock_refuse_bubble
+- id: exp_m_cultural_revolution_cadre
+  kind: choice
+  title: 特殊年代里的单位风雨
+  conditions:
+    - op: yearGte
+      value: 1966
+    - op: yearLte
+      value: 1976
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 50
+    - op: hasTag
+      tag: job:cadre
+  weight: 13
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 单位里大字报铺天盖地，派系斗争波及到了科室，领导找你谈话试探立场，一句站错队的话就可能招来大祸。
+  actionIds:
+    - act_cr_cadre_low_profile
+    - act_cr_cadre_protect_others
+- id: exp_m_plan_economy_work_unit
+  kind: choice
+  title: 计划经济年代单位里的铁饭碗
+  conditions:
+    - op: yearGte
+      value: 1956
+    - op: yearLte
+      value: 1984
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 45
+    - op: notTag
+      tag: job:retired
+    - op: notTag
+      tag: job:merchant
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 单位不仅有食堂、澡堂、医务室，年底还分白菜粉条和电影票，只是工资条几十年变化不大，想调动工作难于登天。
+  actionIds:
+    - act_unit_grasp_skill_rank
+    - act_unit_side_collective

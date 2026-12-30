@@ -1,0 +1,766 @@
+- id: exp_late_reemploy_mentor
+  kind: choice
+  title: 退休后的返聘与带徒弟
+  conditions:
+    - op: ageGte
+      value: 58
+    - op: ageLte
+      value: 73
+    - op: hasTag
+      tag: job:retired
+    - op: flagNotSet
+      flag: retire_mentor_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 刚闲下来半年你就浑身不自在，老单位打来电话想返聘你当技术顾问，或者老徒弟开了厂请你过去把把关。
+  actionIds:
+    - act_retire_mentor_go
+    - act_retire_enjoy_leisure
+- id: exp_late_senior_university
+  kind: choice
+  title: 老年大学报名潮
+  conditions:
+    - op: ageGte
+      value: 58
+    - op: ageLte
+      value: 92
+    - op: flagNotSet
+      flag: senior_univ_done
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 社区老年大学的招生海报贴到了楼道口：书法、智能手机、合唱、英语……学费不贵，可名额要靠抢。
+  actionIds:
+    - act_senior_univ_enroll
+    - act_senior_stay_home_rest
+- id: exp_late_community_square_dance
+  kind: choice
+  title: 广场舞队与街坊社团的邀约
+  conditions:
+    - op: ageGte
+      value: 55
+    - op: ageLte
+      value: 98
+    - op: flagNotSet
+      flag: community_group_done
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 晚饭后广场上音乐一响，隔壁老姐妹/老哥们硬拉着你进队伍一起跳。跳吧怕人笑话，不跳又觉得一天闷在屋里慌。
+  actionIds:
+    - act_join_square_dance_team
+    - act_join_chess_cards_group
+- id: exp_late_grandkids_conflict
+  kind: choice
+  title: 带孙辈的育儿观念分歧
+  conditions:
+    - op: ageGte
+      value: 55
+    - op: ageLte
+      value: 86
+    - op: hasAnyTag
+      tags:
+        - care:children
+        - job:retired
+    - op: flagNotSet
+      flag: grandkid_dispute_done
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 儿媳/女婿嫌你给孩子喂饭太多、穿衣服太厚，或者老让你用偏方；你觉得年轻父母带孩子太精细太娇气，两边话赶话呛了起来。
+  actionIds:
+    - act_grandkid_listen_parents
+    - act_grandkid_insist_old_way
+- id: exp_late_old_house_renewal
+  kind: choice
+  title: 老房动迁或加装电梯的消息
+  conditions:
+    - op: ageGte
+      value: 50
+    - op: ageLte
+      value: 95
+    - op: yearGte
+      value: 2000
+    - op: yearLte
+      value: 2045
+    - op: flagNotSet
+      flag: old_house_renewal_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 住了几十年的老弄堂/家属楼贴了红头公告：要么纳入旧城改造动迁，要么加装电梯需要每户集资分摊一笔费用。
+  actionIds:
+    - act_house_renewal_support
+    - act_house_renewal_hesitate
+- id: exp_late_care_home_choice
+  kind: choice
+  title: 高龄之后住家还是进养老机构
+  conditions:
+    - op: ageGte
+      value: 76
+    - op: ageLte
+      value: 104
+    - op: flagNotSet
+      flag: elder_care_facility_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 腿脚越来越不利索，子女工作又忙实在分身乏术。社区新开的养老院条件看着不错，可老辈人总觉得“进养老院就是被儿女扔了”。
+  actionIds:
+    - act_choose_elder_care_home
+    - act_stay_home_with_carer
+    - act_stay_home_self_rely
+- id: exp_late_pension_fraud_trap
+  kind: choice
+  title: 高息养老理财与保健品推销
+  conditions:
+    - op: ageGte
+      value: 60
+    - op: ageLte
+      value: 98
+    - op: yearGte
+      value: 2000
+    - op: yearLte
+      value: 2080
+    - op: flagNotSet
+      flag: elder_fraud_test_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 小区门口来了“健康讲座”送鸡蛋面条，业务员一口一个“爸妈”叫得亲热，推荐一款号称年化 18%、稳赚不赔的养老项目。
+  actionIds:
+    - act_elder_fraud_hand_over
+    - act_elder_fraud_refuse_consult
+- id: exp_late_centenarian_family
+  kind: choice
+  title: 四世同堂的家宴
+  conditions:
+    - op: ageGte
+      value: 76
+    - op: ageLte
+      value: 104
+    - op: attrGte
+      attr: family
+      value: 50
+    - op: flagNotSet
+      flag: grand_family_banquet_done
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 全家人商量着要给你好好操办一次大寿。重孙辈都要回来磕头/视频拜年，一大家子几十口人热热闹闹地挤满一屋子。
+  actionIds:
+    - act_banquet_joy_all
+    - act_banquet_simple_meal
+- id: exp_late_will_and_legacy
+  kind: choice
+  title: 把身后事安排妥当
+  conditions:
+    - op: ageGte
+      value: 68
+    - op: ageLte
+      value: 104
+    - op: flagNotSet
+      flag: will_legacy_done
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 老伙伴上个月走后留下一堆没交接清楚的房产存折纠纷，让你心里警铃大作。趁着脑子还清楚，有些事得提前交代明白。
+  actionIds:
+    - act_will_clear_fair
+    - act_will_donate_books_money
+- id: exp_late_revisit_old_street
+  kind: choice
+  title: 故地重游寻旧梦
+  conditions:
+    - op: ageGte
+      value: 66
+    - op: ageLte
+      value: 100
+    - op: flagNotSet
+      flag: revisit_old_place_done
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 电视里一则老城区的报道勾起了你的回忆：当年上学走过的石桥、初恋并肩走过的林荫道、第一间宿舍的窗台，还在不在？
+  actionIds:
+    - act_revisit_old_place_go
+    - act_revisit_old_in_mind
+- id: exp_late_chronic_polypharmacy
+  kind: choice
+  title: 多种慢病缠身的用药关口
+  conditions:
+    - op: ageGte
+      value: 70
+    - op: ageLte
+      value: 104
+    - op: flagSet
+      flag: chronic_managed
+    - op: flagNotSet
+      flag: polypharmacy_done
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 血压、血糖、关节……抽屉里的药盒越来越多，有时一天要吃七八种药，最近老是记不住有没有吃过，身体也时常乏力。
+  actionIds:
+    - act_polypharm_geriatric_clinic
+    - act_polypharm_cut_pills_self
+- id: exp_late_solitude_companionship
+  kind: choice
+  title: 一个人的黄昏时光
+  conditions:
+    - op: ageGte
+      value: 68
+    - op: ageLte
+      value: 104
+    - op: notTag
+      tag: mar:married
+    - op: flagNotSet
+      flag: solitude_choice_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 没有老伴在身边唠叨，日子清净却也难免空落。老邻居给你介绍一位知根知底的伴儿搭伙过日子，也有人劝你一个人更自在。
+  actionIds:
+    - act_solitude_keep_free
+    - act_solitude_try_companion
+- id: exp_his_queue_cut_queue
+  kind: choice
+  title: 清末民初的社会新风与旧俗碰撞
+  conditions:
+    - op: yearGte
+      value: 1901
+    - op: yearLte
+      value: 1926
+    - op: ageGte
+      value: 6
+    - op: ageLte
+      value: 35
+    - op: flagNotSet
+      flag: old_customs_shift_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 剪辫子、放小脚、废跪拜——街面上新风气一阵猛过一阵，守旧的族老和赶新潮的年轻人吵得不可开交。
+  actionIds:
+    - act_customs_embrace_new
+    - act_customs_hold_tradition
+- id: exp_his_women_work_1910s
+  kind: choice
+  title: 女子出外做工的新出路
+  conditions:
+    - op: genderIs
+      value: female
+    - op: yearGte
+      value: 1912
+    - op: yearLte
+      value: 1948
+    - op: ageGte
+      value: 16
+    - op: ageLte
+      value: 32
+    - op: flagNotSet
+      flag: women_work_era_done
+  weight: 32
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 纺织厂、丝厂、纱厂大量招女工，或者教会学校招半工半读的学生。家里长辈却说女人抛头露面不成体统。
+  actionIds:
+    - act_women_work_mill_go
+    - act_women_work_stay_family
+- id: exp_his_war_refugee_rear
+  kind: choice
+  title: 战火逼近，是否随厂/随校西迁
+  conditions:
+    - op: yearGte
+      value: 1937
+    - op: yearLte
+      value: 1945
+    - op: ageGte
+      value: 10
+    - op: ageLte
+      value: 48
+    - op: eraTagIn
+      values:
+        - war
+        - resistance
+    - op: flagNotSet
+      flag: war_refugee_moved
+  weight: 16
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 前方战事吃紧，大批工厂和学校决定内迁四川、甘肃等大后方。要走就得抛下祖屋和生意，不走又担心炮火落到头上。
+  actionIds:
+    - act_war_move_inland_rear
+    - act_war_stay_local_hole_up
+- id: exp_his_ration_ticket_life
+  kind: choice
+  title: 票证年代精打细算过日子
+  conditions:
+    - op: yearGte
+      value: 1955
+    - op: yearLte
+      value: 1992
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 60
+    - op: eraTagIn
+      values:
+        - rationing
+        - plan_economy
+    - op: flagNotSet
+      flag: ration_ticket_life_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 粮票、布票、油票、肉票，哪一样都离不了。这个月定量眼看着要见底，月底还得去国营粮站排长队。
+  actionIds:
+    - act_ration_plan_frugal
+    - act_ration_barter_coupons
+- id: exp_his_famine_1959_tighten
+  kind: choice
+  title: 粮食极度紧张的年月
+  conditions:
+    - op: yearGte
+      value: 1959
+    - op: yearLte
+      value: 1962
+    - op: ageGte
+      value: 6
+    - op: ageLte
+      value: 58
+    - op: flagNotSet
+      flag: famine_1959_survived
+  weight: 18
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 田里收成不好，公共食堂的稀饭稀得能照见人影。家里的老人把省下来的那一口稠粥推到你面前。
+  actionIds:
+    - act_famine_share_grain
+    - act_famine_forage_work_exchange
+- id: exp_his_state_shop_counter_job
+  kind: choice
+  title: 百货商店与供销社的营业员岗位
+  conditions:
+    - op: yearGte
+      value: 1953
+    - op: yearLte
+      value: 1992
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 28
+    - op: notTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: counter_job_done
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 百货大楼/供销社招售货员，在那个年代站柜台不仅体面干净，还能最先买到紧俏货，人人都羡慕。
+  actionIds:
+    - act_counter_job_take
+    - act_counter_job_decline_tech
+- id: exp_reg_township_enterprise
+  kind: choice
+  title: 乡镇企业承包与开厂热
+  conditions:
+    - op: yearGte
+      value: 1983
+    - op: yearLte
+      value: 1998
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 46
+    - op: locationIn
+      values:
+        - suzhou
+        - wuhan
+        - guangzhou
+        - chengdu
+        - shanghai
+    - op: flagNotSet
+      flag: tve_contract_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 苏南模式/乡镇企业火遍大江南北，村里和镇上的集体厂子效益红火，有人邀你承包车间或拉队伍办个加工厂。
+  actionIds:
+    - act_tve_contract_workshop
+    - act_tve_join_as_worker
+- id: exp_reg_pudong_development
+  kind: choice
+  title: 浦东开发开放的热土
+  conditions:
+    - op: yearGte
+      value: 1990
+    - op: yearLte
+      value: 1999
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 42
+    - op: locationIn
+      values:
+        - shanghai
+        - suzhou
+    - op: flagNotSet
+      flag: pudong_opportunity_done
+  weight: 15
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 浦东开发开放的号角吹响，陆家嘴、金桥还是大片工地和农田，到处都在招工、批地、建开发区，机会像春笋一样冒出来。
+  actionIds:
+    - act_pudong_seize_development
+    - act_pudong_keep_puxi_stable
+- id: exp_reg_northeast_revival
+  kind: choice
+  title: 老工业基地振兴与转型关口
+  conditions:
+    - op: yearGte
+      value: 2003
+    - op: yearLte
+      value: 2022
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 50
+    - op: locationIn
+      values:
+        - shenyang
+    - op: flagNotSet
+      flag: northeast_revival_done
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 东北老工业基地振兴政策出台，铁西的老厂房有的改造成了创意产业园，有的搬进了新工业园区，老工友们都在谋新出路。
+  actionIds:
+    - act_ne_revival_equipment_upgrade
+    - act_ne_revival_local_biz
+- id: exp_reg_tech_35_crisis
+  kind: choice
+  title: 互联网行业的“35岁门槛”焦虑
+  conditions:
+    - op: yearGte
+      value: 2012
+    - op: yearLte
+      value: 2045
+    - op: ageGte
+      value: 29
+    - op: ageLte
+      value: 40
+    - op: hasTag
+      tag: job:tech
+    - op: flagNotSet
+      flag: tech_35_crisis_done
+  weight: 12
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: HR 面和部门优化名单让办公室里人心惶惶，刚毕业的年轻人通宵加班不知疲倦，而你体检报告上的结节和家里的房贷都在提醒你不再年轻。
+  actionIds:
+    - act_tech35_deep_expert
+    - act_tech35_layoff_startup
+- id: exp_reg_gig_economy_delivery
+  kind: choice
+  title: 外卖、网约车与灵活就业的潮水
+  conditions:
+    - op: yearGte
+      value: 2015
+    - op: yearLte
+      value: 2045
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 42
+    - op: notTag
+      tag: job:retired
+    - op: flagNotSet
+      flag: gig_economy_done
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 手机里装个 App 就能接单跑单，多劳多得不用看老板脸色。街边很多人换上了骑手服和网约车工装。
+  actionIds:
+    - act_gig_delivery_fulltime
+    - act_gig_delivery_parttime_skill
+- id: exp_reg_urban_village_demolition
+  kind: choice
+  title: 城中村旧改拆迁补偿签字
+  conditions:
+    - op: yearGte
+      value: 2005
+    - op: yearLte
+      value: 2030
+    - op: ageGte
+      value: 28
+    - op: ageLte
+      value: 72
+    - op: locationIn
+      values:
+        - guangzhou
+        - shenyang
+        - wuhan
+        - chengdu
+        - shanghai
+    - op: flagNotSet
+      flag: urban_village_demo_done
+  weight: 12
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 你住了半辈子的城中村/棚户区划进了旧改范围，开发商给出了“回迁房+现金补偿”或者“纯货币补偿”两套方案。
+  actionIds:
+    - act_demo_take_cash_house
+    - act_demo_take_pure_cash
+- id: exp_reg_school_district_house
+  kind: choice
+  title: 为孩子的教育换不换学区房
+  conditions:
+    - op: yearGte
+      value: 1998
+    - op: yearLte
+      value: 2024
+    - op: ageGte
+      value: 25
+    - op: ageLte
+      value: 44
+    - op: hasTag
+      tag: care:children
+    - op: flagNotSet
+      flag: school_house_decision_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 好小学旁边的老破小房价高得离谱，厕所和厨房连在一起，可为了孩子的学籍名额，周围同事家长挤破头也要买。
+  actionIds:
+    - act_school_house_buy_cramped
+    - act_school_house_skip
+- id: exp_soc_marriage_market_park
+  kind: choice
+  title: 人民公园相亲角的父母张罗
+  conditions:
+    - op: ageGte
+      value: 26
+    - op: ageLte
+      value: 39
+    - op: hasTag
+      tag: mar:single
+    - op: yearGte
+      value: 1990
+    - op: yearLte
+      value: 2045
+    - op: flagNotSet
+      flag: marriage_park_done
+  weight: 13
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 母亲周末偷偷去了公园相亲角，举着写了你年龄、身高、收入的纸牌被一群阿姨围着问长问短。回来硬拉你去见一个条件看着挺合适的人。
+  actionIds:
+    - act_park_date_open_mind
+    - act_park_refuse_arrange
+- id: exp_soc_two_child_policy
+  kind: choice
+  title: 全面二孩/三孩放开后的家庭会议
+  conditions:
+    - op: yearGte
+      value: 2015
+    - op: yearLte
+      value: 2035
+    - op: ageGte
+      value: 25
+    - op: ageLte
+      value: 42
+    - op: hasTag
+      tag: mar:married
+    - op: flagNotSet
+      flag: second_child_decision_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 政策放开了，长辈天天在耳边念叨“一个孩子太孤单，趁年轻再生一个作伴”。可奶粉钱、学区房和谁来带的问题现实得很。
+  actionIds:
+    - act_second_child_have
+    - act_second_child_one_enough
+- id: exp_soc_inlaw_family_friction
+  kind: choice
+  title: 婆媳/翁婿同住一个屋檐下的摩擦
+  conditions:
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 46
+    - op: hasTag
+      tag: mar:married
+    - op: flagNotSet
+      flag: inlaw_friction_done
+    - op: flagNotSet
+      flag: ld_offer_declined
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 因为买房或者帮忙带娃，长辈搬进了你们的小两居。生活习惯、消费观念和饭菜咸淡都不一样，家里的空气常常凝重得让人喘不过气。
+  actionIds:
+    - act_inlaw_rent_nearby
+    - act_inlaw_talk_with_spouse
+- id: exp_soc_civil_service_craze
+  kind: choice
+  title: 考公热与体制内编制的吸引力
+  conditions:
+    - op: yearGte
+      value: 2008
+    - op: yearLte
+      value: 2038
+    - op: ageGte
+      value: 21
+    - op: ageLte
+      value: 33
+    - op: notTag
+      tag: job:retired
+    - op: notTag
+      tag: job:cadre
+    - op: flagNotSet
+      flag: civil_exam_attempt_done
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 经济增速换挡加上外部环境波动，越来越多年轻人开始挤“考公考编”这座独木桥，家里也劝你求个稳定。
+  actionIds:
+    - act_civil_exam_serious_try
+    - act_civil_exam_stay_market
+- id: exp_reg_new_farmer_return
+  kind: choice
+  title: 返乡做“新农人”搞特色种养
+  conditions:
+    - op: yearGte
+      value: 2008
+    - op: yearLte
+      value: 2042
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 42
+    - op: locationIn
+      values:
+        - lanzhou
+        - chengdu
+        - wuhan
+    - op: flagNotSet
+      flag: new_farmer_done
+  weight: 10
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 家乡的土地流转政策放宽，电商冷链直达县城，村里年轻人少，村主任劝你回乡承包几十亩地种高原夏菜、水果或搞生态养殖。
+  actionIds:
+    - act_new_farmer_scale_plant
+    - act_new_farmer_decline_stay
+- id: exp_health_midlife_longevity_plan
+  kind: choice
+  title: 人到中年给身体存“健康本金”
+  conditions:
+    - op: ageGte
+      value: 40
+    - op: ageLte
+      value: 66
+    - op: flagNotSet
+      flag: health_savings_plan_done
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 上有老下有小的年纪，身边同学有人突发心梗住了院。你突然意识到，后半生拼的不是谁赚得多，而是谁的身体撑得住。
+  actionIds:
+    - act_health_savings_routine
+    - act_health_savings_work_hard

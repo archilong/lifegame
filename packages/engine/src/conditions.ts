@@ -41,6 +41,19 @@ export function evaluateCondition(cond: Condition, state: LifeState): boolean {
       return cond.values.includes(state.family.class);
     case "eraTagIn":
       return cond.values.some((tag) => state.eraTags.includes(tag));
+    case "causeOfDeathIs":
+      if (cond.value === "natural") {
+        return (
+          state.alive === false &&
+          state.attrs.health > 0 &&
+          Boolean(
+            state.causeOfDeath?.includes("寿终") ||
+            state.causeOfDeath?.includes("安详") ||
+            state.causeOfDeath?.includes("走完"),
+          )
+        );
+      }
+      return state.alive === false && state.attrs.health <= 0;
   }
 }
 export function evaluateAll(conditions: Condition[] | undefined, state: LifeState): boolean {
@@ -79,6 +92,8 @@ export function explainCondition(cond: Condition, state: LifeState): string {
       return `仅限家庭背景：${cond.values.map((v) => FAMILY_CLASS_LABELS[v]).join("/")}`;
     case "eraTagIn":
       return `需要处于特定时代背景`;
+    case "causeOfDeathIs":
+      return cond.value === "natural" ? "寿终正寝时触发" : "健康耗尽离世时触发";
     case "not":
       return "不满足排除条件";
     case "any":

@@ -1,0 +1,382 @@
+- id: act_stay_village_teach
+  label: 留在村小当民办/代课教师
+  hintType: safe
+  costs:
+    wealth: -2
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_stay_village_teach_rooted
+    - act_stay_village_teach_turnover
+- id: act_go_city_factory_instead
+  label: 谢绝村小，去县城进厂当工人
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_go_city_factory_instead_factory_in
+    - act_go_city_factory_instead_farming
+- id: act_become_teacher_college
+  label: 走上中学讲台当人民教师
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_become_teacher_college_loved
+    - act_become_teacher_college_ordinary
+- id: act_seek_business_job_instead
+  label: 去企业做市场/贸易，收入弹性大
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - act_seek_business_job_instead_biz
+    - act_seek_business_job_instead_stable
+- id: act_enlist_army_serve
+  label: 应征入伍，去军营锤炼自己
+  hintType: confident
+  costs:
+    family: -2
+  requirements:
+    - op: attrGte
+      attr: health
+      value: 40
+  unavailableReason: 身体底子太弱无法通过入伍体检
+  riskJitter: 3
+  outcomeIds:
+    - act_enlist_army_serve_honor
+    - act_enlist_army_serve_grit
+- id: act_stay_civilian_work
+  label: 留在地方进厂或学手艺
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_stay_civilian_work_workshop
+    - act_stay_civilian_work_shop
+- id: act_enter_hospital_work
+  label: 报名进医院/卫生院当医护
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_enter_hospital_work_career
+    - act_enter_hospital_work_burnout
+- id: act_choose_office_job
+  label: 找一份不倒班的文职工作
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_choose_office_job_regular
+    - act_choose_office_job_ordinary
+- id: act_workshop_engineer_frontline
+  label: 下一线车间跟项目啃技术
+  hintType: confident
+  costs:
+    health: -2
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_workshop_engineer_frontline_core
+    - act_workshop_engineer_frontline_grind
+- id: act_design_institute_drafter
+  label: 进设计院做绘图/资料工作
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_design_institute_drafter_smooth
+    - act_design_institute_drafter_draw
+- id: act_join_green_energy
+  label: 投身风电/光伏/储能产业
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_join_green_energy_rise
+    - act_join_green_energy_base
+- id: act_stay_traditional_industry
+  label: 留在熟悉的传统行业求稳
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_stay_traditional_industry_steady1
+    - act_stay_traditional_industry_steady2
+- id: act_embrace_ai_toolchain
+  label: 主动学 AI 工具，转型做智能应用
+  hintType: chance
+  costs:
+    wealth: -3
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - act_embrace_ai_toolchain_builder
+    - act_embrace_ai_toolchain_adopter
+- id: act_resist_ai_keep_old
+  label: 守住原有业务经验，静观其变
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_resist_ai_keep_old_domain1
+    - act_resist_ai_keep_old_domain2
+- id: act_go_west_build
+  label: 报名去西部/三线参与建设
+  hintType: costly
+  costs:
+    health: -4
+    family: -3
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - act_go_west_build_pioneer
+    - act_go_west_build_hardship
+- id: act_stay_home_region_work
+  label: 留在熟悉的城市/家乡工作
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_stay_home_region_work_local1
+    - act_stay_home_region_work_local2
+- id: act_open_food_stall
+  label: 支起小吃摊自己创业
+  hintType: chance
+  costs:
+    wealth: -6
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - act_open_food_stall_popular
+    - act_open_food_stall_struggle
+- id: act_join_restaurant_kitchen
+  label: 进老字号饭店后厨学厨
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_join_restaurant_kitchen_chef1
+    - act_join_restaurant_kitchen_chef2
+- id: act_play_safe_entry_job
+  label: 放弃摆摊，找份安稳班子上
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_play_safe_entry_job_unit1
+    - act_play_safe_entry_job_unit2
+- id: act_go_abroad_study_return
+  label: 筹措经费出国深造，学成回国
+  hintType: costly
+  costs:
+    wealth: -15
+  requirements:
+    - op: attrGte
+      attr: knowledge
+      value: 50
+  unavailableReason: 需要更扎实的学识通过海外院校申请
+  riskJitter: 4
+  outcomeIds:
+    - act_go_abroad_study_return_scholar
+    - act_go_abroad_study_return_adapter
+- id: act_stay_domestic_grad_job
+  label: 留在国内考研或进好单位
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_stay_domestic_grad_job_college
+    - act_stay_domestic_grad_job_work
+- id: act_abroad_work_years_return
+  label: 先去海外工作几年攒本钱再回来
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - act_abroad_work_years_return_earn
+    - act_abroad_work_years_return_lonely
+- id: act_attend_night_college
+  label: 业余上夜大/成考拿学历
+  hintType: confident
+  costs:
+    wealth: -4
+    health: -2
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_attend_night_college_degree
+    - act_attend_night_college_part
+- id: act_focus_skill_not_paper
+  label: 不折腾文凭，专心把手头业务做精
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_focus_skill_not_paper_expert1
+    - act_focus_skill_not_paper_expert2
+- id: act_apprentice_intangible_craft
+  label: 拜非遗老师傅为师潜心学艺
+  hintType: chance
+  costs:
+    wealth: -5
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - act_apprentice_intangible_craft_inherit
+    - act_apprentice_intangible_craft_slow
+- id: act_learn_modern_trade
+  label: 去学电工、汽修等现代实用技术
+  hintType: safe
+  costs:
+    wealth: -2
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_learn_modern_trade_tech1
+    - act_learn_modern_trade_tech2
+- id: act_go_pearl_river_factory
+  label: 挤上南下的绿皮车去电子/制衣厂
+  hintType: risky
+  costs:
+    wealth: -3
+    health: -3
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - act_go_pearl_river_factory_remit
+    - act_go_pearl_river_factory_save
+- id: act_stay_hometown_county_work
+  label: 留在县城做点小买卖或零工
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_stay_hometown_county_work_local1
+    - act_stay_hometown_county_work_local2
+- id: act_start_cross_border_biz
+  label: 压上积蓄做跨境/口岸贸易
+  hintType: risky
+  costs:
+    wealth: -10
+  requirements: []
+  riskJitter: 7
+  outcomeIds:
+    - act_start_cross_border_biz_boom
+    - act_start_cross_border_biz_loss
+- id: act_do_domestic_small_biz
+  label: 只做稳妥的国内批发生意
+  hintType: safe
+  costs:
+    wealth: -3
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_do_domestic_small_biz_ok1
+    - act_do_domestic_small_biz_ok2
+- id: act_chase_big_city_dream
+  label: 揣着几百块钱去一线城市追梦
+  hintType: risky
+  costs:
+    wealth: -8
+    family: -3
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - act_chase_big_city_dream_breakthrough
+    - act_chase_big_city_dream_settler
+- id: act_chase_creative_dream
+  label: 去文化圈/剧组/画室追梦
+  hintType: risky
+  costs:
+    wealth: -6
+    spirit: -2
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - act_chase_creative_dream_work
+    - act_chase_creative_dream_taste
+- id: act_settle_local_practical
+  label: 安下心留在本地找稳定工作
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_settle_local_practical_steady1
+    - act_settle_local_practical_steady2
+- id: act_learn_beef_noodle
+  label: 起早贪黑学正宗牛肉面手艺
+  hintType: confident
+  costs:
+    health: -3
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_learn_beef_noodle_master
+    - act_learn_beef_noodle_cook
+- id: act_leave_noodle_study_work
+  label: 不当拉面匠，另找职业出路
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_leave_noodle_study_work_office
+    - act_leave_noodle_study_work_factory
+- id: act_join_rural_special_teacher
+  label: 去乡镇学校当特岗教师
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - act_join_rural_special_teacher_village
+    - act_join_rural_special_teacher_return
+- id: act_take_urban_campus_offer
+  label: 接受城里企业的校招邀约
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - act_take_urban_campus_offer_corp1
+    - act_take_urban_campus_offer_corp2
+- id: act_train_for_craft_contest
+  label: 下班后泡在实训室练绝活
+  hintType: confident
+  costs:
+    health: -3
+    wealth: -2
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - act_train_for_craft_contest_win
+    - act_train_for_craft_contest_skill
+- id: act_do_routine_line_work
+  label: 守好日常工序按部就班干活
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 1
+  outcomeIds:
+    - act_do_routine_line_work_steady1
+    - act_do_routine_line_work_steady2
