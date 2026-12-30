@@ -150,6 +150,7 @@ export const SituationSchema = z.object({
   cooldownMonths: z.number().int().min(0).default(24),
   maxPerLife: z.number().int().min(1).default(1),
   minGapMonths: z.number().int().min(0).default(12),
+  bypassGap: z.boolean().default(false),
   textVariants: z.array(TextVariantSchema).min(1),
   actionIds: z.array(z.string().min(1)).min(2).max(4),
 });

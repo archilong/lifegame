@@ -82,9 +82,9 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
     // 存在可行 birthYear in [minBy, maxBy] ∩ bundle.birthYears 使得 minYr <= by + age <= maxYr
     const candidateBys = bundle.birthYears.filter((by) => by >= minBy && by <= maxBy);
     const feasibleBirthYears = candidateBys.filter((by) => {
-      const low = Math.max(minYr - maxAg, by + minAg);
-      const high = Math.min(maxYr - minAg, by + maxAg);
-      return low <= high;
+      const low = Math.max(minYr - maxAg, minBy);
+      const high = Math.min(maxYr - minAg, maxBy);
+      return by >= low && by <= high;
     });
     if (s.conditions.some((c) => c.op === "yearGte" || c.op === "yearLte") && feasibleBirthYears.length === 0) {
       unreachableSituations.push(`${s.id}（年份窗口 [${minYr},${maxYr}] 与年龄 [${minAg},${maxAg}] 对所有开放出生年份不可达）`);
