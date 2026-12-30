@@ -1,0 +1,104 @@
+import type { Condition, LifeState } from "@lifegame/schema";
+import { FAMILY_CLASS_LABELS, ATTR_LABELS } from "@lifegame/schema";
+import { computeAge } from "./time.js";
+import { tagLabel } from "./tags.js";
+
+export function evaluateCondition(cond: Condition, state: LifeState): boolean {
+  switch (cond.op) {
+    case "all":
+      return cond.args.every((c) => evaluateCondition(c, state));
+    case "any":
+      return cond.args.some((c) => evaluateCondition(c, state));
+    case "not":
+      return !evaluateCondition(cond.arg, state);
+    case "attrGte":
+      return (state.attrs[cond.attr] ?? 0) >= cond.value;
+    case "attrLte":
+      return (state.attrs[cond.attr] ?? 0) <= cond.value;
+    case "ageGte":
+      return state.age >= cond.value;
+    case "ageLte":
+      return state.age <= cond.value;
+    case "yearGte":
+      return Math.floor(state.currentMonthIndex / 12) >= cond.value;
+    case "yearLte":
+      return Math.floor(state.currentMonthIndex / 12) <= cond.value;
+    case "hasTag":
+      return state.tags.includes(cond.tag);
+    case "notTag":
+      return !state.tags.includes(cond.tag);
+    case "hasAnyTag":
+      return cond.tags.some((t) => state.tags.includes(t));
+    case "flagSet":
+      return state.flags.includes(cond.flag);
+    case "flagNotSet":
+      return !state.flags.includes(cond.flag);
+    case "genderIs":
+      return state.gender === cond.value;
+    case "locationIn":
+      return cond.values.includes(state.locationId);
+    case "familyClassIn":
+      return cond.values.includes(state.family.class);
+    case "eraTagIn":
+      return cond.values.some((tag) => state.eraTags.includes(tag));
+  }
+}
+export function evaluateAll(conditions: Condition[] | undefined, state: LifeState): boolean {
+  if (!conditions || conditions.length === 0) return true;
+  return conditions.every((c) => evaluateCondition(c, state));
+}
+export function explainCondition(cond: Condition, state: LifeState): string {
+  switch (cond.op) {
+    case "attrGte":
+      return `需要${ATTR_LABELS[cond.attr]} ≥ ${cond.value}（当前 ${state.attrs[cond.attr] ?? 0}）`;
+    case "attrLte":
+      return `需要${ATTR_LABELS[cond.attr]} ≤ ${cond.value}（当前 ${state.attrs[cond.attr] ?? 0}）`;
+    case "ageGte":
+      return `需要年满 ${cond.value} 岁`;
+    case "ageLte":
+      return `需要不超过 ${cond.value} 岁`;
+    case "yearGte":
+      return `需在 ${cond.value} 年或之后`;
+    case "yearLte":
+      return `需在 ${cond.value} 年或之前`;
+    case "hasTag":
+      return `需要：${tagLabel(cond.tag)}`;
+    case "notTag":
+      return `不能处于：${tagLabel(cond.tag)}`;
+    case "hasAnyTag":
+      return `需要以下身份之一：${cond.tags.map(tagLabel).join(" / ")}`;
+    case "flagSet":
+      return `需要曾有相关经历（${cond.flag}）`;
+    case "flagNotSet":
+      return `与既往经历冲突（${cond.flag}）`;
+    case "genderIs":
+      return `仅限${cond.value === "male" ? "男性" : "女性"}起点`;
+    case "locationIn":
+      return `仅限特定地域`;
+    case "familyClassIn":
+      return `仅限家庭背景：${cond.values.map((v) => FAMILY_CLASS_LABELS[v]).join("/")}`;
+    case "eraTagIn":
+      return `需要处于特定时代背景`;
+    case "not":
+      return "不满足排除条件";
+    case "any":
+      return cond.args.map((c) => explainCondition(c, state)).join(" 或 ");
+    case "all":
+      return cond.args
+        .filter((c) => !evaluateCondition(c, state))
+        .map((c) => explainCondition(c, state))
+        .join("；");
+  }
+}
+export function explainRequirementsFailure(
+  requirements: Condition[],
+  state: LifeState,
+  fallback?: string,
+): string | null {
+  const failed = requirements.filter((c) => !evaluateCondition(c, state));
+  if (failed.length === 0) return null;
+  if (fallback) return fallback;
+  const parts = failed.map((c) => explainCondition(c, state)).filter(Boolean);
+  return parts.length > 0 ? parts.join("；") : "条件不满足";
+}
+export { computeAge };

@@ -1,0 +1,495 @@
+import { z } from "zod";
+
+export const AttrKeySchema = z.enum([
+  "health",
+  "knowledge",
+  "network",
+  "spirit",
+  "wealth",
+  "family",
+]);
+export type AttrKey = z.infer<typeof AttrKeySchema>;
+export const ATTR_KEYS: readonly AttrKey[] = [
+  "health",
+  "knowledge",
+  "network",
+  "spirit",
+  "wealth",
+  "family",
+];
+export const ATTR_LABELS: Record<AttrKey, string> = {
+  health: "健康",
+  knowledge: "学识",
+  network: "人脉",
+  spirit: "心气",
+  wealth: "家底",
+  family: "亲情",
+};
+
+export const GenderSchema = z.enum(["male", "female"]);
+export type Gender = z.infer<typeof GenderSchema>;
+
+export const FamilyClassSchema = z.enum(["poor", "modest", "middle", "well_off"]);
+export type FamilyClass = z.infer<typeof FamilyClassSchema>;
+export const FAMILY_CLASS_LABELS: Record<FamilyClass, string> = {
+  poor: "贫寒",
+  modest: "清苦温饱",
+  middle: "殷实小康",
+  well_off: "优渥宽裕",
+};
+
+export type Condition =
+  | { op: "all"; args: Condition[] }
+  | { op: "any"; args: Condition[] }
+  | { op: "not"; arg: Condition }
+  | { op: "attrGte" | "attrLte"; attr: AttrKey; value: number }
+  | { op: "ageGte" | "ageLte" | "yearGte" | "yearLte"; value: number }
+  | { op: "hasTag" | "notTag"; tag: string }
+  | { op: "hasAnyTag"; tags: string[] }
+  | { op: "flagSet" | "flagNotSet"; flag: string }
+  | { op: "genderIs"; value: Gender }
+  | { op: "locationIn"; values: string[] }
+  | { op: "familyClassIn"; values: FamilyClass[] }
+  | { op: "eraTagIn"; values: string[] };
+
+const LeafConditionSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("attrGte"), attr: AttrKeySchema, value: z.number() }),
+  z.object({ op: z.literal("attrLte"), attr: AttrKeySchema, value: z.number() }),
+  z.object({ op: z.literal("ageGte"), value: z.number() }),
+  z.object({ op: z.literal("ageLte"), value: z.number() }),
+  z.object({ op: z.literal("yearGte"), value: z.number().int().min(1900).max(2100) }),
+  z.object({ op: z.literal("yearLte"), value: z.number().int().min(1900).max(2100) }),
+  z.object({ op: z.literal("hasTag"), tag: z.string().min(1) }),
+  z.object({ op: z.literal("notTag"), tag: z.string().min(1) }),
+  z.object({ op: z.literal("hasAnyTag"), tags: z.array(z.string().min(1)).min(1) }),
+  z.object({ op: z.literal("flagSet"), flag: z.string().min(1) }),
+  z.object({ op: z.literal("flagNotSet"), flag: z.string().min(1) }),
+  z.object({ op: z.literal("genderIs"), value: GenderSchema }),
+  z.object({ op: z.literal("locationIn"), values: z.array(z.string().min(1)).min(1) }),
+  z.object({ op: z.literal("familyClassIn"), values: z.array(FamilyClassSchema).min(1) }),
+  z.object({ op: z.literal("eraTagIn"), values: z.array(z.string().min(1)).min(1) }),
+]);
+
+export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    LeafConditionSchema,
+    z.object({ op: z.literal("all"), args: z.array(ConditionSchema).min(1) }),
+    z.object({ op: z.literal("any"), args: z.array(ConditionSchema).min(1) }),
+    z.object({ op: z.literal("not"), arg: ConditionSchema }),
+  ]),
+) as z.ZodType<Condition>;
+
+export const AttrDeltaSchema = z.object({
+  health: z.number().optional(),
+  knowledge: z.number().optional(),
+  network: z.number().optional(),
+  spirit: z.number().optional(),
+  wealth: z.number().optional(),
+  family: z.number().optional(),
+});
+
+export const EffectsSchema = z.object({
+  add: AttrDeltaSchema.default({}),
+  setTags: z.array(z.string().min(1)).default([]),
+  removeTags: z.array(z.string().min(1)).default([]),
+  setFlags: z.array(z.string().min(1)).default([]),
+  clearFlags: z.array(z.string().min(1)).default([]),
+});
+export type Effects = z.infer<typeof EffectsSchema>;
+export type EffectsInput = z.input<typeof EffectsSchema>;
+
+export const DelayedEffectSpecSchema = z.object({
+  id: z.string().optional(),
+  delayMonths: z.number().int().min(1).max(1200),
+  conditions: z.array(ConditionSchema).default([]),
+  effects: EffectsSchema,
+  note: z.string().min(1),
+});
+export type DelayedEffectSpec = z.infer<typeof DelayedEffectSpecSchema>;
+
+export const TextVariantSchema = z.object({
+  text: z.string().min(1),
+  conditions: z.array(ConditionSchema).optional(),
+});
+export type TextVariant = z.infer<typeof TextVariantSchema>;
+
+export const TimePrecisionSchema = z.enum(["year", "month", "day"]);
+const StartDateSchema = z
+  .string()
+  .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, "日期必须为 YYYY 或 YYYY-MM");
+
+export const WorldEventSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  start: StartDateSchema,
+  end: StartDateSchema.optional(),
+  precision: TimePrecisionSchema,
+  scope: z.union([z.literal("national"), z.array(z.string().min(1)).min(1)]),
+  eraTags: z.array(z.string().min(1)).default([]),
+  environment: z
+    .object({
+      mods: AttrDeltaSchema.default({}),
+      riskBias: z.number().min(-20).max(20).default(0),
+    })
+    .default({ mods: {}, riskBias: 0 }),
+  isProjection: z.boolean(),
+  sources: z.array(z.string().min(4)).default([]),
+  text: z.string().min(1),
+});
+export type WorldEvent = z.infer<typeof WorldEventSchema>;
+
+export const SituationKindSchema = z.enum(["fate", "choice"]);
+export type SituationKind = z.infer<typeof SituationKindSchema>;
+
+export const SituationSchema = z.object({
+  id: z.string().min(1),
+  kind: SituationKindSchema,
+  title: z.string().min(1),
+  conditions: z.array(ConditionSchema).default([]),
+  weight: z.number().positive().default(10),
+  cooldownMonths: z.number().int().min(0).default(24),
+  maxPerLife: z.number().int().min(1).default(1),
+  minGapMonths: z.number().int().min(0).default(12),
+  textVariants: z.array(TextVariantSchema).min(1),
+  actionIds: z.array(z.string().min(1)).min(2).max(4),
+});
+export type Situation = z.infer<typeof SituationSchema>;
+
+export const HintTypeSchema = z.enum(["safe", "confident", "chance", "costly", "risky"]);
+export type HintType = z.infer<typeof HintTypeSchema>;
+export const HINT_LABELS: Record<HintType, string> = {
+  safe: "稳妥",
+  confident: "有把握",
+  chance: "看运气",
+  costly: "代价高",
+  risky: "风险很大",
+};
+
+export const ActionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  hintType: HintTypeSchema,
+  costs: AttrDeltaSchema.default({}),
+  requirements: z.array(ConditionSchema).default([]),
+  unavailableReason: z.string().optional(),
+  riskJitter: z.number().int().min(0).max(15).default(3),
+  outcomeIds: z.array(z.string().min(1)).min(1),
+});
+export type Action = z.infer<typeof ActionSchema>;
+
+export const OutcomeSchema = z.object({
+  id: z.string().min(1),
+  weight: z.number().positive().default(1),
+  conditions: z.array(ConditionSchema).default([]),
+  effects: EffectsSchema.default({ add: {}, setTags: [], removeTags: [], setFlags: [], clearFlags: [] }),
+  delayed: z.array(DelayedEffectSpecSchema).default([]),
+  textVariants: z.array(TextVariantSchema).min(1),
+  attributionNote: z.string().default(""),
+  milestoneScore: z.number().min(0).default(0),
+});
+export type Outcome = z.infer<typeof OutcomeSchema>;
+
+export const EndingSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  priority: z.number().int(),
+  conditions: z.array(ConditionSchema).default([]),
+  summary: z.string().min(1),
+  epitaph: z.string().min(1),
+});
+export type Ending = z.infer<typeof EndingSchema>;
+
+export const LocationEraProfileSchema = z.object({
+  eraStart: z.number().int().min(1900).max(2100),
+  eraEnd: z.number().int().min(1900).max(2100),
+  archiveName: z.string().min(1),
+  tier: z.enum(["urban", "county", "rural"]),
+  costIndex: z.number().positive(),
+  regionMods: AttrDeltaSchema.default({}),
+  familyWeights: z
+    .object({
+      poor: z.number().nonnegative(),
+      modest: z.number().nonnegative(),
+      middle: z.number().nonnegative(),
+      well_off: z.number().nonnegative(),
+    })
+    .default({ poor: 30, modest: 40, middle: 25, well_off: 5 }),
+});
+export type LocationEraProfile = z.infer<typeof LocationEraProfileSchema>;
+
+export const LocationCardSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  province: z.string().min(1),
+  description: z.string().min(1),
+  profiles: z.array(LocationEraProfileSchema).min(1),
+});
+export type LocationCard = z.infer<typeof LocationCardSchema>;
+
+export const FamilyBackgroundSchema = z.object({
+  class: FamilyClassSchema,
+  hukou: z.enum(["urban", "rural"]),
+  structure: z.enum(["core", "extended", "single_parent"]),
+  fatherJob: z.string(),
+  motherJob: z.string(),
+  parentEducation: z.enum(["low", "medium", "high"]),
+  siblings: z.number().int().min(0).max(12),
+  economicBuffer: z.number().min(0).max(100),
+  careBurden: z.number().min(0).max(100),
+  relationship: z.number().min(0).max(100),
+  residenceName: z.string(),
+});
+export type FamilyBackground = z.infer<typeof FamilyBackgroundSchema>;
+
+export const DelayedEffectInstanceSchema = z.object({
+  id: z.string(),
+  dueMonthIndex: z.number().int(),
+  sourceSituationId: z.string(),
+  sourceSituationTitle: z.string(),
+  sourceActionLabel: z.string(),
+  conditions: z.array(ConditionSchema).default([]),
+  effects: EffectsSchema,
+  note: z.string(),
+});
+export type DelayedEffectInstance = z.infer<typeof DelayedEffectInstanceSchema>;
+
+export const LifeStateSchema = z.object({
+  contentVersion: z.string(),
+  birthYear: z.number().int(),
+  birthMonth: z.number().int().min(1).max(12),
+  birthDay: z.number().int().min(1).max(31),
+  birthMonthIndex: z.number().int(),
+  currentMonth: z.string(),
+  currentMonthIndex: z.number().int(),
+  age: z.number(),
+  locationId: z.string(),
+  gender: GenderSchema,
+  family: FamilyBackgroundSchema,
+  attrs: z.object({
+    health: z.number(),
+    knowledge: z.number(),
+    network: z.number(),
+    spirit: z.number(),
+    wealth: z.number(),
+    family: z.number(),
+  }),
+  tags: z.array(z.string()),
+  flags: z.array(z.string()),
+  delayedEffects: z.array(DelayedEffectInstanceSchema),
+  triggeredCounts: z.record(z.string(), z.number()),
+  lastTriggeredMonth: z.record(z.string(), z.number()),
+  lastChoiceMonthIndex: z.number().int(),
+  nextChoiceAfterMonthIndex: z.number().int(),
+  choiceCount: z.number().int().min(0),
+  fateTargetCount: z.number().int().min(3).max(5),
+  fateCardCount: z.number().int().min(0),
+  nextFateMonthOffset: z.number().int().min(0),
+  alive: z.boolean(),
+  ended: z.boolean(),
+  causeOfDeath: z.string().optional(),
+  activeEventIds: z.array(z.string()),
+  eraTags: z.array(z.string()),
+  archiveName: z.string(),
+  costIndex: z.number(),
+  regionMods: AttrDeltaSchema,
+  attributionTotals: z.object({
+    era: z.number(),
+    region: z.number(),
+    family: z.number(),
+    accumulation: z.number(),
+    luck: z.number(),
+  }),
+});
+export type LifeState = z.infer<typeof LifeStateSchema>;
+
+export const ChoiceRecordSchema = z.object({
+  monthIndex: z.number().int(),
+  age: z.number(),
+  situationId: z.string(),
+  actionId: z.string(),
+  outcomeId: z.string(),
+  isFateCard: z.boolean().default(false),
+});
+export type ChoiceRecord = z.infer<typeof ChoiceRecordSchema>;
+
+export const AttributionCategorySchema = z.enum([
+  "era",
+  "region",
+  "family",
+  "accumulation",
+  "luck",
+]);
+export type AttributionCategory = z.infer<typeof AttributionCategorySchema>;
+
+export const AttributionItemSchema = z.object({
+  value: z.number().int(),
+  note: z.string(),
+});
+export type AttributionItem = z.infer<typeof AttributionItemSchema>;
+
+export const FiveAttributionSchema = z.object({
+  era: AttributionItemSchema,
+  region: AttributionItemSchema,
+  family: AttributionItemSchema,
+  accumulation: AttributionItemSchema,
+  luck: AttributionItemSchema,
+});
+export type FiveAttribution = z.infer<typeof FiveAttributionSchema>;
+
+export const AttrDeltaMapSchema = z.record(z.string(), z.number()).transform((val) => {
+  const out: Partial<Record<AttrKey, number>> = {};
+  for (const key of ATTR_KEYS) {
+    if (typeof val[key] === "number") out[key] = val[key];
+  }
+  return out;
+});
+
+export const ResolutionResultSchema = z.object({
+  situationId: z.string(),
+  situationTitle: z.string(),
+  situationText: z.string(),
+  actionId: z.string(),
+  actionLabel: z.string(),
+  outcomeId: z.string(),
+  month: z.string(),
+  age: z.number(),
+  isFateCard: z.boolean(),
+  baseDelta: z.record(z.string(), z.number()),
+  finalDelta: z.record(z.string(), z.number()),
+  attribution: FiveAttributionSchema,
+  delayedTriggered: z.array(
+    z.object({
+      note: z.string(),
+      sourceSituationTitle: z.string(),
+      delta: z.record(z.string(), z.number()),
+    }),
+  ),
+  scheduledDelayedCount: z.number().int(),
+  text: z.string(),
+  attributionNote: z.string(),
+  milestoneScore: z.number(),
+  newTags: z.array(z.string()),
+  newFlags: z.array(z.string()),
+});
+export type ResolutionResult = z.infer<typeof ResolutionResultSchema>;
+
+export const HistoryEntrySchema = z.object({
+  monthIndex: z.number().int(),
+  month: z.string(),
+  age: z.number(),
+  kind: z.enum(["fate", "choice", "delayed", "world"]),
+  title: z.string(),
+  text: z.string(),
+  score: z.number().default(0),
+  delta: z.record(z.string(), z.number()).default({}),
+});
+export type HistoryEntry = z.infer<typeof HistoryEntrySchema>;
+
+export const LifeCardSchema = z.object({
+  endingId: z.string(),
+  title: z.string(),
+  birthDate: z.string(),
+  deathDate: z.string(),
+  deathLabel: z.string(),
+  locationName: z.string(),
+  archiveName: z.string(),
+  summary: z.string(),
+  epitaph: z.string(),
+  turningPoints: z.array(
+    z.object({
+      month: z.string(),
+      age: z.number(),
+      title: z.string(),
+      text: z.string(),
+    }),
+  ),
+  attributionSummary: z.record(z.string(), z.object({ total: z.number(), note: z.string() })),
+  finalAttrs: z.record(z.string(), z.number()),
+  tags: z.array(z.string()),
+  seed: z.number().int(),
+  choiceCount: z.number().int(),
+  causeOfDeath: z.string().optional(),
+});
+export type LifeCard = z.infer<typeof LifeCardSchema>;
+
+export const LifeInputSchema = z.object({
+  gender: GenderSchema,
+  birthYear: z.number().int().min(1900).max(2020),
+  birthMonth: z.number().int().min(1).max(12).default(6),
+  birthDay: z.number().int().min(1).max(31).default(1),
+  locationId: z.string().min(1),
+});
+export type LifeInput = z.infer<typeof LifeInputSchema>;
+
+export const LifeRecordSchema = z.object({
+  contentVersion: z.string(),
+  seed: z.number().int(),
+  rngState: z.number().int().nonnegative(),
+  initialInput: LifeInputSchema,
+  currentMonth: z.string(),
+  choices: z.array(ChoiceRecordSchema),
+  lifeCard: LifeCardSchema.optional(),
+});
+export type LifeRecord = z.infer<typeof LifeRecordSchema>;
+
+export const LifeSessionSchema = z.object({
+  schemaVersion: z.literal(1),
+  seed: z.number().int(),
+  rngState: z.number().int().nonnegative(),
+  initialInput: LifeInputSchema,
+  contentVersion: z.string(),
+  state: LifeStateSchema,
+  currentSituation: SituationSchema.nullable(),
+  currentSituationText: z.string(),
+  currentSituationTriggeredCount: z.number().int().default(0),
+  lastResults: z.array(ResolutionResultSchema),
+  pendingDelayedNotes: z.array(
+    z.object({
+      note: z.string(),
+      sourceSituationTitle: z.string(),
+      delta: z.record(z.string(), z.number()),
+    }),
+  ),
+  history: z.array(HistoryEntrySchema),
+  choices: z.array(ChoiceRecordSchema),
+  lifeCard: LifeCardSchema.nullable(),
+  seenWorldEventIds: z.array(z.string()),
+  monthsAdvanced: z.number().int(),
+});
+export type LifeSession = z.infer<typeof LifeSessionSchema>;
+
+export const ContentBundleSchema = z.object({
+  contentVersion: z.string(),
+  birthYears: z.array(z.number().int()),
+  locations: z.array(LocationCardSchema).min(1),
+  worldEvents: z.array(WorldEventSchema),
+  situations: z.array(SituationSchema),
+  actions: z.array(ActionSchema),
+  outcomes: z.array(OutcomeSchema),
+  endings: z.array(EndingSchema).min(1),
+});
+export type ContentBundle = z.infer<typeof ContentBundleSchema>;
+
+export const StartCardProgressSchema = z.object({
+  birthYear: z.number().int(),
+  locationId: z.string(),
+  played: z.number().int().min(0),
+  unlockedEndingIds: z.array(z.string()),
+  latestEndingId: z.string().optional(),
+  latestTitle: z.string().optional(),
+});
+export type StartCardProgress = z.infer<typeof StartCardProgressSchema>;
+
+export const CollectionDataSchema = z.object({
+  records: z.array(
+    z.object({
+      id: z.string(),
+      createdAt: z.string(),
+      record: LifeRecordSchema,
+      card: LifeCardSchema,
+    }),
+  ),
+  startCards: z.array(StartCardProgressSchema),
+  unlockedEndingIds: z.array(z.string()),
+});
+export type CollectionData = z.infer<typeof CollectionDataSchema>;
