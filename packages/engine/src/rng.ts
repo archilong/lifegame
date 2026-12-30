@@ -1,5 +1,5 @@
 export function normalizeSeed(seed: number): number {
-  return (seed >>> 0) === 0 ? 0x9e3779b9 : seed >>> 0;
+  return seed >>> 0 === 0 ? 0x9e3779b9 : seed >>> 0;
 }
 export function nextUint32(rngState: number): { state: number; value: number } {
   const t = (rngState + 0x6d2b79f5) >>> 0;

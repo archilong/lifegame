@@ -7,7 +7,8 @@
     "build:content": "pnpm --filter @lifegame/content build",
     "dev:h5": "pnpm run build:content && taro build --type h5 --watch",
     "build:h5": "pnpm run build:content && taro build --type h5",
-    "build:weapp": "pnpm run build:content && taro build --type weapp"
+    "build:weapp": "pnpm run build:content && taro build --type weapp",
+    "preview:h5": "vite preview --outDir dist --host 127.0.0.1 --port 4173"
   },
   "dependencies": {
     "@babel/runtime": "^7.26.0",

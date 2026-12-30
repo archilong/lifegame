@@ -4,7 +4,12 @@ import { compileContentFromDir, validateCompiledBundle, formatReport } from "@li
 import type { ContentBundle } from "@lifegame/schema";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const yamlDir = path.resolve(__dirname, "../../packages/content/yaml");
-export function loadAndValidateContent(): { bundle: ContentBundle; errors: string[]; warnings: string[]; stats: Record<string, number> } {
+export function loadAndValidateContent(): {
+  bundle: ContentBundle;
+  errors: string[];
+  warnings: string[];
+  stats: Record<string, number>;
+} {
   const { bundle, report } = compileContentFromDir(yamlDir);
   const extra = validateCompiledBundle(bundle);
   return {

@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "pnpm run build:content && tsc -b tsconfig.solution.json",
+    "test:e2e:h5": "tsx tools/src/e2e-h5.ts",
     "validate:content": "tsx tools/src/validate-content.ts",
     "simulate": "tsx tools/src/simulate.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,yaml,yml,md,css,html}\"",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.4.2",
     "tsx": "^4.23.18",
     "typescript": "~5.8.3",

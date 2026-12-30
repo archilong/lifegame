@@ -1,5 +1,11 @@
 import type { ContentBundle, LifeInput } from "@lifegame/schema";
-import { advanceToNextChoice, choose, createLife, getCurrentChoices, replay } from "@lifegame/engine";
+import {
+  advanceToNextChoice,
+  choose,
+  createLife,
+  getCurrentChoices,
+  replay,
+} from "@lifegame/engine";
 export type PolicyName = "balanced" | "risky" | "conservative" | "wealth_focus" | "knowledge_focus";
 export function pickActionByPolicy(
   policy: PolicyName,
@@ -9,13 +15,17 @@ export function pickActionByPolicy(
   const available = views.filter((v) => v.available);
   const pool = available.length > 0 ? available : views;
   if (policy === "risky") {
-    return (pool.find((v) => v.action.hintType === "risky") ?? pool[Math.floor(rng() * pool.length)]!).action;
+    return (
+      pool.find((v) => v.action.hintType === "risky") ?? pool[Math.floor(rng() * pool.length)]!
+    ).action;
   }
   if (policy === "conservative") {
     return (pool.find((v) => v.action.hintType === "safe") ?? pool[0]!).action;
   }
   if (policy === "wealth_focus") {
-    const sorted = [...pool].sort((a, b) => (b.action.costs.wealth ?? 0) - (a.action.costs.wealth ?? 0));
+    const sorted = [...pool].sort(
+      (a, b) => (b.action.costs.wealth ?? 0) - (a.action.costs.wealth ?? 0),
+    );
     return sorted[0]!.action;
   }
   if (policy === "knowledge_focus") {
@@ -51,7 +61,13 @@ export function runBatchSimulation(
 ): SimulationSummary {
   const runsPerCombo = opts.runsPerCombo ?? 20;
   const seedBase = opts.seedBase ?? 20261230;
-  const policies: PolicyName[] = ["balanced", "risky", "conservative", "wealth_focus", "knowledge_focus"];
+  const policies: PolicyName[] = [
+    "balanced",
+    "risky",
+    "conservative",
+    "wealth_focus",
+    "knowledge_focus",
+  ];
   const combos: { input: LifeInput; label: string }[] = [];
   for (const y of [1978, 2008]) {
     for (const loc of ["shanghai", "lanzhou"]) {
@@ -119,7 +135,10 @@ export function runBatchSimulation(
       endings[eid] = (endings[eid] ?? 0) + 1;
       if (opts.checkReplay && replayVerified < 20) {
         const rp = replay(bundle, s);
-        if (rp.lifeCard?.endingId !== s.lifeCard.endingId || rp.state.choiceCount !== s.state.choiceCount) {
+        if (
+          rp.lifeCard?.endingId !== s.lifeCard.endingId ||
+          rp.state.choiceCount !== s.state.choiceCount
+        ) {
           throw new Error(`批量模拟回放不一致: ${combo.label} seed=${seed}`);
         }
         replayVerified += 1;
@@ -145,7 +164,9 @@ export function runBatchSimulation(
     totalSituations: bundle.situations.length,
     replayVerified,
     actionUsage,
-    unreachableBySimSituations: bundle.situations.filter((s) => !coveredSit.has(s.id)).map((s) => s.id),
+    unreachableBySimSituations: bundle.situations
+      .filter((s) => !coveredSit.has(s.id))
+      .map((s) => s.id),
     unreachableBySimEndings: bundle.endings.filter((e) => !endings[e.id]).map((e) => e.id),
   };
 }

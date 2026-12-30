@@ -8,11 +8,20 @@ console.log(
   formatReport({
     errors,
     warnings,
-    stats: { ...base.stats, deepErrors: deep.errors.length, unreachableSituationsStatic: deep.unreachableSituations.length, unreachableEndingsStatic: deep.unreachableEndings.length },
+    stats: {
+      ...base.stats,
+      deepErrors: deep.errors.length,
+      unreachableSituationsStatic: deep.unreachableSituations.length,
+      unreachableEndingsStatic: deep.unreachableEndings.length,
+    },
   }),
 );
 for (const u of deep.unreachableSituations) console.log(`[UNREACHABLE SITUATION] ${u}`);
 for (const u of deep.unreachableEndings) console.log(`[UNREACHABLE ENDING] ${u}`);
-if (errors.length > 0 || deep.unreachableSituations.length > 0 || deep.unreachableEndings.length > 0) {
+if (
+  errors.length > 0 ||
+  deep.unreachableSituations.length > 0 ||
+  deep.unreachableEndings.length > 0
+) {
   process.exitCode = 1;
 }

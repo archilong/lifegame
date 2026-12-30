@@ -38,13 +38,17 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
   }
   const checkRefsInCond = (c: Condition, context: string): void => {
     if (c.op === "locationIn") {
-      for (const l of c.values) if (!locIds.has(l)) errors.push(`${context} locationIn 引用了不存在的地点: ${l}`);
+      for (const l of c.values)
+        if (!locIds.has(l)) errors.push(`${context} locationIn 引用了不存在的地点: ${l}`);
     } else if (c.op === "hasTag" || c.op === "notTag") {
-      if (c.op === "hasTag" && !producedTags.has(c.tag)) warnings.push(`${context} 依赖的标签 ${c.tag} 没有任何结果产生`);
+      if (c.op === "hasTag" && !producedTags.has(c.tag))
+        warnings.push(`${context} 依赖的标签 ${c.tag} 没有任何结果产生`);
     } else if (c.op === "hasAnyTag") {
-      for (const t of c.tags) if (!producedTags.has(t)) warnings.push(`${context} 依赖的标签 ${t} 没有任何结果产生`);
+      for (const t of c.tags)
+        if (!producedTags.has(t)) warnings.push(`${context} 依赖的标签 ${t} 没有任何结果产生`);
     } else if (c.op === "flagSet") {
-      if (!producedFlags.has(c.flag)) warnings.push(`${context} 依赖的标记 ${c.flag} 没有任何结果设置`);
+      if (!producedFlags.has(c.flag))
+        warnings.push(`${context} 依赖的标记 ${c.flag} 没有任何结果设置`);
     } else if (c.op === "all" || c.op === "any") {
       c.args.forEach((sub) => checkRefsInCond(sub, context));
     } else if (c.op === "not") {
@@ -60,7 +64,9 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
       if (c.op === "hasTag" && !producedTags.has(c.tag)) missingTags.push(c.tag);
     }
     if (missingFlags.length > 0 || missingTags.length > 0) {
-      unreachableSituations.push(`${s.id}（依赖无法产生的标记/标签：${[...missingFlags, ...missingTags].join(",")}）`);
+      unreachableSituations.push(
+        `${s.id}（依赖无法产生的标记/标签：${[...missingFlags, ...missingTags].join(",")}）`,
+      );
     }
     // 时间线与年龄一致性检查：若限制出生年份与当前年份差（year - birthYear）需等于 age
     // 推断 birthYear 必须属于 bundle.birthYears 的可行区间
@@ -86,8 +92,13 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
       const high = Math.min(maxYr - minAg, maxBy);
       return by >= low && by <= high;
     });
-    if (s.conditions.some((c) => c.op === "yearGte" || c.op === "yearLte") && feasibleBirthYears.length === 0) {
-      unreachableSituations.push(`${s.id}（年份窗口 [${minYr},${maxYr}] 与年龄 [${minAg},${maxAg}] 对所有开放出生年份不可达）`);
+    if (
+      s.conditions.some((c) => c.op === "yearGte" || c.op === "yearLte") &&
+      feasibleBirthYears.length === 0
+    ) {
+      unreachableSituations.push(
+        `${s.id}（年份窗口 [${minYr},${maxYr}] 与年龄 [${minAg},${maxAg}] 对所有开放出生年份不可达）`,
+      );
     }
     for (const aid of s.actionIds) {
       const a = actionMap.get(aid);
@@ -105,7 +116,8 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
     const year = Number(ev.start.slice(0, 4));
     if (year < 2027 && !ev.isProjection) {
       if (ev.sources.length === 0) errors.push(`历史事件无来源：${ev.id}`);
-      if (ev.precision === "year" && ev.start.includes("-")) errors.push(`年份精度事件含虚构月份：${ev.id}`);
+      if (ev.precision === "year" && ev.start.includes("-"))
+        errors.push(`年份精度事件含虚构月份：${ev.id}`);
     }
     if (year >= 2027 && !ev.isProjection) errors.push(`未来事件未标记推演：${ev.id}`);
   }
