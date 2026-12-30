@@ -1,0 +1,88 @@
+- id: shanghai
+  name: 上海
+  province: 上海
+  description: 黄浦江边的通商口岸、里弄与摩天楼，风向来得早，生活压力也来得直接。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 沪上租界与老城厢, tier: urban, costIndex: 45, regionMods: { knowledge: 1, network: 1, wealth: 1 }, familyWeights: { poor: 30, modest: 40, middle: 24, well_off: 6 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 淞沪战事下的里弄与工厂区, tier: urban, costIndex: 48, regionMods: { health: -1, spirit: -1, network: 1 }, familyWeights: { poor: 38, modest: 38, middle: 20, well_off: 4 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 上海国营厂区与工人新村, tier: urban, costIndex: 42, regionMods: { knowledge: 1, network: 1, wealth: 0 }, familyWeights: { poor: 20, modest: 45, middle: 30, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 浦西弄堂与浦东工地之间, tier: urban, costIndex: 60, regionMods: { knowledge: 2, wealth: 1, spirit: 1 }, familyWeights: { poor: 15, modest: 42, middle: 36, well_off: 7 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 陆家嘴霓虹与老公房, tier: urban, costIndex: 88, regionMods: { knowledge: 2, network: 2, wealth: -1 }, familyWeights: { poor: 10, modest: 35, middle: 42, well_off: 13 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 全球都会与高密度社区, tier: urban, costIndex: 96, regionMods: { knowledge: 2, network: 2, spirit: -1 }, familyWeights: { poor: 8, modest: 32, middle: 45, well_off: 15 } }
+- id: beijing
+  name: 北京
+  province: 北京
+  description: 皇城根下的胡同、单位大院与高校云集的政治文化中心。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 北平胡同与内城四合院, tier: urban, costIndex: 40, regionMods: { knowledge: 1, network: 1 }, familyWeights: { poor: 30, modest: 42, middle: 22, well_off: 6 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 北平文化城与战乱迁徙, tier: urban, costIndex: 42, regionMods: { knowledge: 1, health: -1, spirit: -1 }, familyWeights: { poor: 36, modest: 40, middle: 19, well_off: 5 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 北京机关大院与单位宿舍, tier: urban, costIndex: 40, regionMods: { knowledge: 1, network: 2 }, familyWeights: { poor: 18, modest: 44, middle: 32, well_off: 6 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 胡同大杂院与中关村街口, tier: urban, costIndex: 58, regionMods: { knowledge: 2, network: 1, spirit: 1 }, familyWeights: { poor: 14, modest: 40, middle: 38, well_off: 8 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 环线地铁与高校科研城, tier: urban, costIndex: 90, regionMods: { knowledge: 3, network: 2, wealth: -1 }, familyWeights: { poor: 9, modest: 33, middle: 44, well_off: 14 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 北方科创与政务核心都会, tier: urban, costIndex: 95, regionMods: { knowledge: 2, network: 2, spirit: -1 }, familyWeights: { poor: 8, modest: 32, middle: 45, well_off: 15 } }
+- id: guangzhou
+  name: 广州
+  province: 广东
+  description: 珠江三角洲的商贸重镇，茶楼、骑楼与南方外贸的烟火气。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 羊城骑楼与十三行商埠, tier: urban, costIndex: 40, regionMods: { network: 2, wealth: 1 }, familyWeights: { poor: 32, modest: 38, middle: 24, well_off: 6 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 岭南商埠与南粤乡野, tier: urban, costIndex: 41, regionMods: { network: 1, spirit: 1 }, familyWeights: { poor: 35, modest: 40, middle: 20, well_off: 5 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 广州国营工厂与集体街巷, tier: urban, costIndex: 40, regionMods: { network: 1, family: 1 }, familyWeights: { poor: 20, modest: 46, middle: 29, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 珠三角批发市场与个体档口, tier: urban, costIndex: 62, regionMods: { network: 2, wealth: 2, spirit: 1 }, familyWeights: { poor: 14, modest: 38, middle: 39, well_off: 9 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 珠江新城与城中村握手楼, tier: urban, costIndex: 82, regionMods: { network: 2, wealth: 2 }, familyWeights: { poor: 10, modest: 33, middle: 43, well_off: 14 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 大湾区制造与商贸枢纽, tier: urban, costIndex: 90, regionMods: { network: 2, wealth: 1 }, familyWeights: { poor: 9, modest: 31, middle: 45, well_off: 15 } }
+- id: chengdu
+  name: 成都
+  province: 四川
+  description: 天府之国的平原城市，茶馆、竹椅与不紧不慢的生活态度。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 成都府城与川西坝子, tier: urban, costIndex: 32, regionMods: { spirit: 1, family: 1, wealth: -1 }, familyWeights: { poor: 34, modest: 40, middle: 21, well_off: 5 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 抗战大后方与盆地城镇, tier: urban, costIndex: 34, regionMods: { family: 2, health: 1, spirit: -1 }, familyWeights: { poor: 34, modest: 41, middle: 20, well_off: 5 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 成都国营单位与郊区公社, tier: urban, costIndex: 34, regionMods: { spirit: 1, family: 1 }, familyWeights: { poor: 22, modest: 46, middle: 27, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 天府街巷与乡镇企业潮, tier: urban, costIndex: 48, regionMods: { spirit: 2, family: 1, wealth: 1 }, familyWeights: { poor: 18, modest: 42, middle: 34, well_off: 6 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 高新区软件园与老茶馆, tier: urban, costIndex: 68, regionMods: { spirit: 2, network: 1, knowledge: 1 }, familyWeights: { poor: 13, modest: 36, middle: 41, well_off: 10 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 西部科创与生活之城, tier: urban, costIndex: 75, regionMods: { spirit: 2, network: 1 }, familyWeights: { poor: 11, modest: 34, middle: 44, well_off: 11 } }
+- id: wuhan
+  name: 武汉
+  province: 湖北
+  description: 九省通衢的江城，码头、工厂、高校与江滩交织。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 汉口码头与武昌学堂, tier: urban, costIndex: 35, regionMods: { network: 1, knowledge: 1, spirit: 1 }, familyWeights: { poor: 34, modest: 40, middle: 21, well_off: 5 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 战时武汉与长江航道, tier: urban, costIndex: 35, regionMods: { health: -1, spirit: -1, network: 1 }, familyWeights: { poor: 38, modest: 39, middle: 19, well_off: 4 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 武钢高炉与长江工业城, tier: urban, costIndex: 36, regionMods: { health: 1, network: 1 }, familyWeights: { poor: 20, modest: 46, middle: 29, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 江城夜市与国营厂改制, tier: urban, costIndex: 50, regionMods: { spirit: 1, network: 1, wealth: 1 }, familyWeights: { poor: 18, modest: 43, middle: 33, well_off: 6 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 光谷科创走廊与百所高校, tier: urban, costIndex: 72, regionMods: { knowledge: 2, spirit: 1 }, familyWeights: { poor: 13, modest: 36, middle: 41, well_off: 10 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 中部科教与交通枢纽, tier: urban, costIndex: 78, regionMods: { knowledge: 2, network: 1 }, familyWeights: { poor: 12, modest: 34, middle: 43, well_off: 11 } }
+- id: shenyang
+  name: 沈阳
+  province: 辽宁
+  description: 共和国工业长子，重工厂房、铁西家属区与豪爽的东北人情。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 奉天城与东北铁路沿线, tier: urban, costIndex: 34, regionMods: { health: 1, network: 1 }, familyWeights: { poor: 36, modest: 40, middle: 19, well_off: 5 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 东北沦陷与战后工业城, tier: urban, costIndex: 33, regionMods: { health: -1, spirit: -1, family: 1 }, familyWeights: { poor: 40, modest: 38, middle: 18, well_off: 4 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 铁西工人村与重工业车间, tier: urban, costIndex: 38, regionMods: { wealth: 1, network: 1, spirit: 1 }, familyWeights: { poor: 16, modest: 44, middle: 35, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 国企改革阵痛与下岗再就业, tier: urban, costIndex: 46, regionMods: { wealth: -2, spirit: -1, network: 1 }, familyWeights: { poor: 24, modest: 45, middle: 26, well_off: 5 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 东北老工业基地转型期, tier: urban, costIndex: 58, regionMods: { family: 1, wealth: -1, network: 1 }, familyWeights: { poor: 20, modest: 42, middle: 31, well_off: 7 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 北方智能制造与养老城市, tier: urban, costIndex: 64, regionMods: { family: 1, spirit: 1 }, familyWeights: { poor: 17, modest: 40, middle: 35, well_off: 8 } }
+- id: suzhou
+  name: 苏州
+  province: 江苏
+  description: 小桥流水与丝绸纺织之乡，古典园林旁建起了成片工业园。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 姑苏水乡与丝绸作坊, tier: urban, costIndex: 36, regionMods: { knowledge: 1, family: 1, wealth: 1 }, familyWeights: { poor: 28, modest: 42, middle: 25, well_off: 5 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 江南丝织市镇与水乡县城, tier: urban, costIndex: 36, regionMods: { family: 1, knowledge: 1 }, familyWeights: { poor: 32, modest: 42, middle: 21, well_off: 5 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 苏州国营丝织厂与公社水乡, tier: urban, costIndex: 37, regionMods: { knowledge: 1, family: 1 }, familyWeights: { poor: 19, modest: 47, middle: 29, well_off: 5 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 苏南乡镇企业与外向型工厂, tier: urban, costIndex: 54, regionMods: { wealth: 2, knowledge: 1 }, familyWeights: { poor: 13, modest: 39, middle: 40, well_off: 8 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 苏州工业园区与老城水巷, tier: urban, costIndex: 74, regionMods: { wealth: 2, knowledge: 2 }, familyWeights: { poor: 10, modest: 32, middle: 45, well_off: 13 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 长三角高端制造水乡, tier: urban, costIndex: 80, regionMods: { wealth: 2, knowledge: 1 }, familyWeights: { poor: 9, modest: 31, middle: 46, well_off: 14 } }
+- id: lanzhou
+  name: 兰州
+  province: 甘肃
+  description: 黄河穿城而过的西北河谷城市，牛肉面、化工厂的烟尘与大漠风沙。
+  profiles:
+    - { eraStart: 1900, eraEnd: 1927, archiveName: 金城渡口与河西走廊旱塬, tier: urban, costIndex: 28, regionMods: { health: -1, family: 1, knowledge: -1 }, familyWeights: { poor: 48, modest: 36, middle: 13, well_off: 3 } }
+    - { eraStart: 1928, eraEnd: 1948, archiveName: 西北后方河谷与旱地村落, tier: urban, costIndex: 28, regionMods: { health: -1, spirit: -1, family: 1 }, familyWeights: { poor: 50, modest: 35, middle: 12, well_off: 3 } }
+    - { eraStart: 1949, eraEnd: 1977, archiveName: 兰州重化工基地与黄河工棚, tier: urban, costIndex: 30, regionMods: { wealth: 1, health: -1, network: 1 }, familyWeights: { poor: 32, modest: 46, middle: 19, well_off: 3 } }
+    - { eraStart: 1978, eraEnd: 1999, archiveName: 黄河铁桥旁的老厂区与旱塬县城, tier: urban, costIndex: 38, regionMods: { wealth: -1, family: 2, spirit: 1 }, familyWeights: { poor: 34, modest: 44, middle: 19, well_off: 3 } }
+    - { eraStart: 2000, eraEnd: 2026, archiveName: 兰州老街牛肉面铺与新区工地, tier: urban, costIndex: 54, regionMods: { family: 2, spirit: 1, knowledge: 0 }, familyWeights: { poor: 25, modest: 43, middle: 27, well_off: 5 } }
+    - { eraStart: 2027, eraEnd: 2100, archiveName: 西北生态河谷与新能源节点, tier: urban, costIndex: 60, regionMods: { family: 2, health: 1 }, familyWeights: { poor: 20, modest: 42, middle: 31, well_off: 7 } }

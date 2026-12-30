@@ -1,0 +1,105 @@
+- id: end_academic_pillar
+  title: 书香传家·治学一生
+  priority: 92
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 66
+    - op: any
+      args:
+        - op: hasTag
+          tag: edu:college
+        - op: flagSet
+          flag: gaokao_winner
+        - op: flagSet
+          flag: college_grad
+    - op: ageGte
+      value: 60
+  summary: 你从书本里找到了走出时代局限的路，靠着学识与韧性建立了自己的天地，晚年精神富足。
+  epitaph: 读书未必让人大富大贵，却让你在最黑的夜里也看得清方向。
+- id: end_business_magnate
+  title: 弄潮儿·商海沉浮后的一方人物
+  priority: 88
+  conditions:
+    - op: attrGte
+      attr: wealth
+      value: 65
+    - op: any
+      args:
+        - op: flagSet
+          flag: entrepreneur
+        - op: flagSet
+          flag: self_employed_pioneer
+        - op: flagSet
+          flag: internet_pioneer
+    - op: ageGte
+      value: 50
+  summary: 你敢于在时代转弯处押注自己，经历了起起伏伏后积累了殷实家底，成了亲友口中的能人。
+  epitaph: 时代的浪推着你往前走，但真正让你站稳的是敢下水的勇气。
+- id: end_reform_survivor
+  title: 风雨下岗人·重新撑起一个家
+  priority: 80
+  conditions:
+    - op: flagSet
+      flag: laid_off_scar
+    - op: ageGte
+      value: 58
+    - op: attrGte
+      attr: spirit
+      value: 32
+  summary: 你曾被大时代的车轮甩下过，却凭着一口气咬牙重新站起，把一家人平平安安拉扯到了今天。
+  epitaph: 命运关过你的门，你硬是用双手推开了一扇窗。
+- id: end_warm_family_anchor
+  title: 家的顶梁柱·四世同堂的牵挂
+  priority: 75
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 68
+    - op: flagSet
+      flag: filial_piety
+    - op: ageGte
+      value: 65
+  summary: 你的一生没有惊天动地的财富传奇，但上有老下有小都离不开你，家里永远是热乎的灯火。
+  epitaph: 人这一辈子，能让身边的人觉得踏实，就是了不起的成就。
+- id: end_wanderer_return
+  title: 异乡漂泊客·出走半生仍怀热忱
+  priority: 70
+  conditions:
+    - op: flagSet
+      flag: migrant_experience
+    - op: attrGte
+      attr: network
+      value: 48
+    - op: ageGte
+      value: 60
+  summary: 你早早离开故土外出闯荡，在异乡结识了五湖四海的朋友，见过世面也扛过孤独。
+  epitaph: 故乡装不下年轻时的梦，远方装得下你一辈子的故事。
+- id: end_early_strife_broken
+  title: 积劳成疾·燃尽的中年
+  priority: 200
+  conditions:
+    - op: attrLte
+      attr: health
+      value: 0
+    - op: ageLte
+      value: 59
+  summary: 长期的操劳与硬扛透支了你的身体，你没能等到退休后的清闲日子。
+  epitaph: 人总以为来日方长，却忘了身体从不讨价还价。
+- id: end_late_life_illness
+  title: 寿终正寝·归于尘土
+  priority: 10
+  conditions:
+    - op: attrLte
+      attr: health
+      value: 0
+    - op: ageGte
+      value: 60
+  summary: 年迈的身体最终到了极限，你在家人或医护的照护下走完了最后一段路。
+  epitaph: 落叶归根，尘归尘，土归土。
+- id: end_long_life_ordinary
+  title: 平凡长寿人·把日子过成了诗
+  priority: 0
+  conditions: []
+  summary: 你经历了大时代的变迁，也尝遍了普通人的酸甜苦辣，平平安安地走完了一生。
+  epitaph: 没有写进史书的普通一生，也是别人心里独一无二的人间。
