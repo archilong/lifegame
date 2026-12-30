@@ -1,357 +1,398 @@
-- {
-    id: act_prodigy_contest,
-    label: 参加县里/市里的学科竞赛集训,
-    hintType: chance,
-    costs: { wealth: -4 },
-    requirements: [],
-    riskJitter: 5,
-    outcomeIds: [o_prodigy_contest_win, o_prodigy_contest_ordinary],
-  }
-- {
-    id: act_balanced_school,
-    label: 按部就班把基础打牢,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_balanced_school_steady, o_balanced_school_curiosity],
-  }
-- {
-    id: act_teach_siblings,
-    label: 把学到的讲给弟弟妹妹听,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 1,
-    outcomeIds: [o_teach_siblings_warm, o_teach_siblings_know],
-  }
-
-- {
-    id: act_library_borrow,
-    label: 跑几里路去文化馆/图书馆借书,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_library_borrow_devour, o_library_borrow_limited],
-  }
-- {
-    id: act_copy_books,
-    label: 借来一本好书包上书皮逐页抄,
-    hintType: chance,
-    costs: { health: -2 },
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_copy_books_diligent, o_copy_books_tired],
-  }
-- {
-    id: act_help_parents_earn,
-    label: 放下书本先帮家里干活换口粮,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_help_parents_earn_relief, o_help_parents_earn_lag],
-  }
-
-- {
-    id: act_watch_craftsman,
-    label: 蹲在摊前帮忙打杂偷师,
-    hintType: chance,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_watch_craftsman_skill, o_watch_craftsman_curiosity],
-  }
-- {
-    id: act_go_back_study,
-    label: 把好奇心收回来专心念书,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 1,
-    outcomeIds: [o_go_back_study_focus, o_go_back_study_focus2],
-  }
-
-- {
-    id: act_work_study_hard,
-    label: 放学后多干两小时活补贴家用,
-    hintType: costly,
-    costs: { health: -3 },
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_work_study_hard_family, o_work_study_hard_exhaust],
-  }
-- {
-    id: act_study_first_help_less,
-    label: 跟家里商量少干点活保住功课,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_study_first_help_less_ok, o_study_first_help_less_guilt],
-  }
-
-- {
-    id: act_understand_parents,
-    label: 懂事地跟爷爷奶奶把家守好,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_understand_parents_grow, o_understand_parents_lonely],
-  }
-- {
-    id: act_blame_parents,
-    label: 赌气把成绩单藏起来不理父母,
-    hintType: risky,
-    costs: {},
-    requirements: [],
-    riskJitter: 5,
-    outcomeIds: [o_blame_parents_rebel, o_blame_parents_thaw],
-  }
-- {
-    id: act_write_parents_letter,
-    label: 每月给家里写信汇报学习和生活,
-    hintType: confident,
-    costs: { wealth: -2 },
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_write_parents_letter_close, o_write_parents_letter_close2],
-  }
-
-- {
-    id: act_join_art_team,
-    label: 进文艺宣传队/美术兴趣组,
-    hintType: chance,
-    costs: { wealth: -3 },
-    requirements: [],
-    riskJitter: 4,
-    outcomeIds: [o_join_art_team_stage, o_join_art_team_hobby],
-  }
-- {
-    id: act_join_sports_team,
-    label: 进校队每天清晨跑步训练,
-    hintType: confident,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_join_sports_team_strong, o_join_sports_team_injury],
-  }
-- {
-    id: act_focus_main_subjects,
-    label: 听老师的话把主课成绩冲上去,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_focus_main_subjects_up, o_focus_main_subjects_up2],
-  }
-
-- {
-    id: act_girl_insist_study,
-    label: 跟爹娘据理力争坚持上学,
-    hintType: confident,
-    costs: {},
-    requirements: [{ op: attrGte, attr: spirit, value: 35 }],
-    unavailableReason: "需要足够的心气才能顶住长辈压力",
-    riskJitter: 3,
-    outcomeIds: [o_girl_insist_study_win, o_girl_insist_study_struggle],
-  }
-- {
-    id: act_girl_help_home,
-    label: 先帮母亲分担家务和农活,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_girl_help_home_filial, o_girl_help_home_late_study],
-  }
-- {
-    id: act_girl_study_night,
-    label: 白天干活、晚上在油灯下自学,
-    hintType: costly,
-    costs: { health: -3 },
-    requirements: [],
-    riskJitter: 4,
-    outcomeIds: [o_girl_study_night_self, o_girl_study_night_tired],
-  }
-
-- {
-    id: act_go_sentdown_rural,
-    label: 响应号召去农村或建设兵团插队,
-    hintType: costly,
-    costs: { health: -4 },
-    requirements: [],
-    riskJitter: 5,
-    outcomeIds: [o_go_sentdown_rural_harden, o_go_sentdown_rural_hard],
-  }
-- {
-    id: act_try_stay_city_factory,
-    label: 托关系争取留城进街道厂,
-    hintType: chance,
-    costs: { family: -2 },
-    requirements: [],
-    riskJitter: 6,
-    outcomeIds: [o_try_stay_city_factory_in, o_try_stay_city_factory_sent],
-  }
-
-- {
-    id: act_secret_study_books,
-    label: 找老师傅借旧课本悄悄自学,
-    hintType: confident,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_secret_study_books_know, o_secret_study_books_scarce],
-  }
-- {
-    id: act_learn_workshop_skill,
-    label: 去厂办家属车间学钳工/维修,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_learn_workshop_skill_hand, o_learn_workshop_skill_base],
-  }
-
-- {
-    id: act_enter_zhongzhuan,
-    label: 报考包分配的中专/技校,
-    hintType: confident,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_enter_zhongzhuan_admit, o_enter_zhongzhuan_miss],
-  }
-- {
-    id: act_insist_high_school,
-    label: 放弃包分配也要读高中冲大学,
-    hintType: chance,
-    costs: {},
-    requirements: [],
-    riskJitter: 4,
-    outcomeIds: [o_insist_high_school_pass, o_insist_high_school_ordinary],
-  }
-
-- {
-    id: act_repeat_gaokao_year,
-    label: 复读一年再搏一次,
-    hintType: risky,
-    costs: { wealth: -6, spirit: -3 },
-    requirements: [],
-    riskJitter: 6,
-    outcomeIds: [o_repeat_gaokao_year_pass, o_repeat_gaokao_year_again],
-  }
-- {
-    id: act_find_work_after_exam,
-    label: 不再复读，直接找活干挣钱,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_find_work_after_exam_factory, o_find_work_after_exam_temp],
-  }
-- {
-    id: act_self_study_exam,
-    label: 边工作边准备成人自考,
-    hintType: confident,
-    costs: {},
-    requirements: [],
-    riskJitter: 4,
-    outcomeIds: [o_self_study_exam_good, o_self_study_exam_slow],
-  }
-
-- {
-    id: act_pay_town_school,
-    label: 咬牙交借读费去县城/市区读书,
-    hintType: costly,
-    costs: { wealth: -10 },
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_pay_town_school_better, o_pay_town_school_pressure],
-  }
-- {
-    id: act_stay_hometown_school,
-    label: 留在本地学校安心念书,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 1,
-    outcomeIds: [o_stay_hometown_school_warm, o_stay_hometown_school_plain],
-  }
-
-- {
-    id: act_become_old_apprentice,
-    label: 拜师傅进门三年学手艺,
-    hintType: confident,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_become_old_apprentice_master, o_become_old_apprentice_chores],
-  }
-- {
-    id: act_refuse_apprentice_study,
-    label: 不肯去当学徒，继续求学,
-    hintType: chance,
-    costs: {},
-    requirements: [],
-    riskJitter: 3,
-    outcomeIds: [o_refuse_apprentice_study_scholar, o_refuse_apprentice_study_average],
-  }
-
-- {
-    id: act_dorm_make_friends,
-    label: 在宿舍里帮同学打热水、搞好关系,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_dorm_make_friends_popular, o_dorm_make_friends_distract],
-  }
-- {
-    id: act_dorm_focus_study,
-    label: 熄灯后打着手电筒在被窝里背书,
-    hintType: safe,
-    costs: { health: -1 },
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_dorm_focus_study_top, o_dorm_focus_study_eyes],
-  }
-- {
-    id: act_dorm_call_home,
-    label: 常给家里写信打电话求安慰,
-    hintType: safe,
-    costs: { wealth: -1 },
-    requirements: [],
-    riskJitter: 1,
-    outcomeIds: [o_dorm_call_home_comfort, o_dorm_call_home_dependent],
-  }
-
-- {
-    id: act_seek_teacher_help,
-    label: 把事情原原本本告诉老师,
-    hintType: safe,
-    costs: {},
-    requirements: [],
-    riskJitter: 2,
-    outcomeIds: [o_seek_teacher_help_fair, o_seek_teacher_help_labeled],
-  }
-- {
-    id: act_stand_up_self,
-    label: 硬着头皮自己把场子找回来,
-    hintType: risky,
-    costs: { health: -2 },
-    requirements: [],
-    riskJitter: 6,
-    outcomeIds: [o_stand_up_self_respect, o_stand_up_self_hurt],
-  }
-- {
-    id: act_make_peace_peer,
-    label: 找个中间人递句话握手言和,
-    hintType: chance,
-    costs: {},
-    requirements: [],
-    riskJitter: 4,
-    outcomeIds: [o_make_peace_peer_friend, o_make_peace_peer_ignore],
-  }
+- id: act_prodigy_contest
+  label: 参加县里/市里的学科竞赛集训
+  hintType: chance
+  costs:
+    wealth: -4
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - o_prodigy_contest_win
+    - o_prodigy_contest_ordinary
+  transitionVideoId: tv_study_bright
+- id: act_balanced_school
+  label: 按部就班把基础打牢
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_balanced_school_steady
+    - o_balanced_school_curiosity
+  transitionVideoId: tv_care_hands
+- id: act_teach_siblings
+  label: 把学到的讲给弟弟妹妹听
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 1
+  outcomeIds:
+    - o_teach_siblings_warm
+    - o_teach_siblings_know
+  transitionVideoId: tv_study_bright
+- id: act_library_borrow
+  label: 跑几里路去文化馆/图书馆借书
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_library_borrow_devour
+    - o_library_borrow_limited
+  transitionVideoId: tv_study_bright
+- id: act_copy_books
+  label: 借来一本好书包上书皮逐页抄
+  hintType: chance
+  costs:
+    health: -2
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_copy_books_diligent
+    - o_copy_books_tired
+  transitionVideoId: tv_study_bright
+- id: act_help_parents_earn
+  label: 放下书本先帮家里干活换口粮
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_help_parents_earn_relief
+    - o_help_parents_earn_lag
+  transitionVideoId: tv_study_bright
+- id: act_watch_craftsman
+  label: 蹲在摊前帮忙打杂偷师
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_watch_craftsman_skill
+    - o_watch_craftsman_curiosity
+  transitionVideoId: tv_study_bright
+- id: act_go_back_study
+  label: 把好奇心收回来专心念书
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 1
+  outcomeIds:
+    - o_go_back_study_focus
+    - o_go_back_study_focus2
+  transitionVideoId: tv_study_bright
+- id: act_work_study_hard
+  label: 放学后多干两小时活补贴家用
+  hintType: costly
+  costs:
+    health: -3
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_work_study_hard_family
+    - o_work_study_hard_exhaust
+  transitionVideoId: tv_study_bright
+- id: act_study_first_help_less
+  label: 跟家里商量少干点活保住功课
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_study_first_help_less_ok
+    - o_study_first_help_less_guilt
+  transitionVideoId: tv_study_bright
+- id: act_understand_parents
+  label: 懂事地跟爷爷奶奶把家守好
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_understand_parents_grow
+    - o_understand_parents_lonely
+  transitionVideoId: tv_stay_lamp
+- id: act_blame_parents
+  label: 赌气把成绩单藏起来不理父母
+  hintType: risky
+  costs: {}
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - o_blame_parents_rebel
+    - o_blame_parents_thaw
+  transitionVideoId: tv_rain_setback
+- id: act_write_parents_letter
+  label: 每月给家里写信汇报学习和生活
+  hintType: confident
+  costs:
+    wealth: -2
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_write_parents_letter_close
+    - o_write_parents_letter_close2
+  transitionVideoId: tv_study_bright
+- id: act_join_art_team
+  label: 进文艺宣传队/美术兴趣组
+  hintType: chance
+  costs:
+    wealth: -3
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - o_join_art_team_stage
+    - o_join_art_team_hobby
+  transitionVideoId: tv_care_hands
+- id: act_join_sports_team
+  label: 进校队每天清晨跑步训练
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_join_sports_team_strong
+    - o_join_sports_team_injury
+  transitionVideoId: tv_depart_train
+- id: act_focus_main_subjects
+  label: 听老师的话把主课成绩冲上去
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_focus_main_subjects_up
+    - o_focus_main_subjects_up2
+  transitionVideoId: tv_study_bright
+- id: act_girl_insist_study
+  label: 跟爹娘据理力争坚持上学
+  hintType: confident
+  costs: {}
+  requirements:
+    - op: attrGte
+      attr: spirit
+      value: 35
+  unavailableReason: 需要足够的心气才能顶住长辈压力
+  riskJitter: 3
+  outcomeIds:
+    - o_girl_insist_study_win
+    - o_girl_insist_study_struggle
+  transitionVideoId: tv_study_bright
+- id: act_girl_help_home
+  label: 先帮母亲分担家务和农活
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_girl_help_home_filial
+    - o_girl_help_home_late_study
+  transitionVideoId: tv_stay_lamp
+- id: act_girl_study_night
+  label: 白天干活、晚上在油灯下自学
+  hintType: costly
+  costs:
+    health: -3
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - o_girl_study_night_self
+    - o_girl_study_night_tired
+  transitionVideoId: tv_study_bright
+- id: act_go_sentdown_rural
+  label: 响应号召去农村或建设兵团插队
+  hintType: costly
+  costs:
+    health: -4
+  requirements: []
+  riskJitter: 5
+  outcomeIds:
+    - o_go_sentdown_rural_harden
+    - o_go_sentdown_rural_hard
+  transitionVideoId: tv_depart_train
+- id: act_try_stay_city_factory
+  label: 托关系争取留城进街道厂
+  hintType: chance
+  costs:
+    family: -2
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - o_try_stay_city_factory_in
+    - o_try_stay_city_factory_sent
+  transitionVideoId: tv_depart_train
+- id: act_secret_study_books
+  label: 找老师傅借旧课本悄悄自学
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_secret_study_books_know
+    - o_secret_study_books_scarce
+  transitionVideoId: tv_study_bright
+- id: act_learn_workshop_skill
+  label: 去厂办家属车间学钳工/维修
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_learn_workshop_skill_hand
+    - o_learn_workshop_skill_base
+  transitionVideoId: tv_study_bright
+- id: act_enter_zhongzhuan
+  label: 报考包分配的中专/技校
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_enter_zhongzhuan_admit
+    - o_enter_zhongzhuan_miss
+  transitionVideoId: tv_study_bright
+- id: act_insist_high_school
+  label: 放弃包分配也要读高中冲大学
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - o_insist_high_school_pass
+    - o_insist_high_school_ordinary
+  transitionVideoId: tv_study_bright
+- id: act_repeat_gaokao_year
+  label: 复读一年再搏一次
+  hintType: risky
+  costs:
+    wealth: -6
+    spirit: -3
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - o_repeat_gaokao_year_pass
+    - o_repeat_gaokao_year_again
+  transitionVideoId: tv_study_bright
+- id: act_find_work_after_exam
+  label: 不再复读，直接找活干挣钱
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_find_work_after_exam_factory
+    - o_find_work_after_exam_temp
+  transitionVideoId: tv_study_bright
+- id: act_self_study_exam
+  label: 边工作边准备成人自考
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - o_self_study_exam_good
+    - o_self_study_exam_slow
+  transitionVideoId: tv_study_bright
+- id: act_pay_town_school
+  label: 咬牙交借读费去县城/市区读书
+  hintType: costly
+  costs:
+    wealth: -10
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_pay_town_school_better
+    - o_pay_town_school_pressure
+  transitionVideoId: tv_study_bright
+- id: act_stay_hometown_school
+  label: 留在本地学校安心念书
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 1
+  outcomeIds:
+    - o_stay_hometown_school_warm
+    - o_stay_hometown_school_plain
+  transitionVideoId: tv_study_bright
+- id: act_become_old_apprentice
+  label: 拜师傅进门三年学手艺
+  hintType: confident
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_become_old_apprentice_master
+    - o_become_old_apprentice_chores
+  transitionVideoId: tv_study_bright
+- id: act_refuse_apprentice_study
+  label: 不肯去当学徒，继续求学
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 3
+  outcomeIds:
+    - o_refuse_apprentice_study_scholar
+    - o_refuse_apprentice_study_average
+  transitionVideoId: tv_study_bright
+- id: act_dorm_make_friends
+  label: 在宿舍里帮同学打热水、搞好关系
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_dorm_make_friends_popular
+    - o_dorm_make_friends_distract
+  transitionVideoId: tv_study_bright
+- id: act_dorm_focus_study
+  label: 熄灯后打着手电筒在被窝里背书
+  hintType: safe
+  costs:
+    health: -1
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_dorm_focus_study_top
+    - o_dorm_focus_study_eyes
+  transitionVideoId: tv_study_bright
+- id: act_dorm_call_home
+  label: 常给家里写信打电话求安慰
+  hintType: safe
+  costs:
+    wealth: -1
+  requirements: []
+  riskJitter: 1
+  outcomeIds:
+    - o_dorm_call_home_comfort
+    - o_dorm_call_home_dependent
+  transitionVideoId: tv_letter_arrive
+- id: act_seek_teacher_help
+  label: 把事情原原本本告诉老师
+  hintType: safe
+  costs: {}
+  requirements: []
+  riskJitter: 2
+  outcomeIds:
+    - o_seek_teacher_help_fair
+    - o_seek_teacher_help_labeled
+  transitionVideoId: tv_study_bright
+- id: act_stand_up_self
+  label: 硬着头皮自己把场子找回来
+  hintType: risky
+  costs:
+    health: -2
+  requirements: []
+  riskJitter: 6
+  outcomeIds:
+    - o_stand_up_self_respect
+    - o_stand_up_self_hurt
+  transitionVideoId: tv_care_hands
+- id: act_make_peace_peer
+  label: 找个中间人递句话握手言和
+  hintType: chance
+  costs: {}
+  requirements: []
+  riskJitter: 4
+  outcomeIds:
+    - o_make_peace_peer_friend
+    - o_make_peace_peer_ignore
+  transitionVideoId: tv_care_hands

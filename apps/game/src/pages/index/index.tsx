@@ -30,15 +30,14 @@ export default function IndexPage() {
       </View>
       <View className="paper-card">
         <View style={{ display: "flex", justifyContent: "space-between", marginBottom: "18px" }}>
-          <Text className="small-title">单机 · 离线 · 可回放</Text>
+          <Text className="small-title">单机 · 离线 · 2 秒视频转场</Text>
           <Text className="stamp">档</Text>
         </View>
         <View className="body-text" style={{ marginBottom: "18px" }}>
-          同一段人生，出生在 1900 年的兰州与 2008 年的上海，会走向截然不同的路口。
+          三种起点，三种问法：在固定年代关卡里闯关收集成就，或亲手写下你的出身。
         </View>
         <View className="muted">
-          选一个出生年代与一座城市，让家庭与时代为你铺开场。0 到 6 岁由命运推进，6
-          岁起每一张人生抉择卡都握在你手里。
+          每次抉择后都会先播放一段约 2 秒的竖屏短影像与旁白，再展开下一组人生选项。
         </View>
       </View>
       {saved && (
@@ -55,8 +54,14 @@ export default function IndexPage() {
           </View>
         </View>
       )}
-      <View className="btn-primary" onClick={() => Taro.navigateTo({ url: "/pages/setup/index" })}>
-        开启新的人生
+      <View className="btn-primary" data-testid="home-career-btn" onClick={() => Taro.navigateTo({ url: "/pages/career/index" })}>
+        生涯模式
+      </View>
+      <View className="btn-primary" data-testid="home-custom-btn" onClick={() => Taro.navigateTo({ url: "/pages/custom/index" })}>
+        自定义模式
+      </View>
+      <View className="btn-secondary" onClick={() => Taro.navigateTo({ url: "/pages/setup/index" })}>
+        快捷自由开局（经典随机起点）
       </View>
       <View className="grid-2" style={{ marginTop: "16px" }}>
         <View

@@ -7,3 +7,5 @@ export * from "./effects.js";
 export * from "./attribution.js";
 export * from "./family.js";
 export * from "./serialize.js";
+export * from "./custom-life.js";
+export * from "./director.js";

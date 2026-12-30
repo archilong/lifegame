@@ -2,6 +2,8 @@ export default defineAppConfig({
   pages: [
     "pages/index/index",
     "pages/setup/index",
+    "pages/custom/index",
+    "pages/career/index",
     "pages/play/index",
     "pages/result/index",
     "pages/lifecard/index",

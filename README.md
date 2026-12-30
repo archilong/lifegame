@@ -44,3 +44,18 @@ pnpm run test:e2e:h5    # H5 端到端测试（需本机 Chrome，可用 CHROME_
 - 所有新构想必须写入 `docs/ideas/` 并单独提交（见 `AGENTS.md`）。
 - 内容与代码分离：内容在 `packages/content/yaml/` 中维护，构建时用 Zod 校验并编译。
 - 2026 年以前历史事件必须注明来源；2027 年以后内容必须标记 `isProjection: true`。
+
+## v2 模式与转场视频说明
+
+- 首页提供两个主入口：`生涯模式`（时代长卷 1900 上海、1978 武汉、1998 苏州三关，顺序解锁、每关 3 目标 3 成就）和 `自定义模式`（自定义起点五页签、推荐预设、字段锁定随机、我的预设管理）。自定义人生标注“自定义人生”，不计入生涯成就。
+- 转场视频片库共 26 条（14 `choice_echo` + 6 `stage_enter` + 3 关开场/收尾），全部为 2.0 秒 720×1280 H.264/AAC MP4，含 4–10 字 SAPI 中文旁白、同源字幕、首帧海报与低码率省流版 `*_low.mp4`。
+- 重新生成转场视频（构建阶段离线运行，运行时无 AI）：
+
+  ```bash
+  python tools/video-gen/generate_transition_videos.py
+  pnpm build:content
+  ```
+
+  依赖本机 `ffmpeg` / `ffprobe`、Pillow、Windows SAPI 中文语音（优先 Microsoft Huihui Desktop，缺失自动回退）。
+- 视频与字幕通过 Vite 自定义插件（`apps/game/config/transitions-plugin.ts`）同时支持 H5 dev 静态服务（含 HTTP Range 206）与构建时拷贝至 `apps/game/dist/transitions`。微信小程序构建不打包 MP4 进主包，真机需配置 HTTPS 远程视频域名；Capacitor 可直接通过 `cap sync` 随包内置。
+- AI 按已确认决策本轮不实现，也不接入运行时模型；自定义配置、关卡目标与成就均通过受限声明式条件驱动，后续若引入 AI 仅作为构建期辅助生成 YAML 素材。

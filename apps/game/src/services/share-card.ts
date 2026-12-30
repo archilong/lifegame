@@ -25,7 +25,11 @@ export function drawLifeCardOnCanvas(
   ctx.fillText("人生档案 · 终卷", 70, 115);
   ctx.font = "22px serif";
   ctx.fillStyle = "#6d6254";
-  ctx.fillText(`编号 NO. ${seed}   岁月长河中的一页`, 70, 152);
+  ctx.fillText(
+    `编号 NO. ${seed}   ${card.lifeMode === "custom" ? "自定义人生 · 实验档案" : card.lifeMode === "career" ? "生涯关卡 · 岁月长河" : "岁月长河中的一页"}`,
+    70,
+    152,
+  );
   ctx.save();
   ctx.translate(725, 122);
   ctx.rotate(-0.18);

@@ -1,0 +1,189 @@
+# 程序化转场视频片库清单：构建脚本据此生成 2 秒竖屏 MP4、SAPI 旁白、首帧海报和字幕文件。
+- id: tv_study_bright
+  tier: choice_echo
+  narration: 灯下又翻一页
+  tags: [study, knowledge, school]
+  palette: [239, 228, 196]
+  accent: [158, 43, 37]
+  motif: lamp
+- id: tv_depart_train
+  tier: choice_echo
+  narration: 你坐上了南下的车
+  tags: [travel, migrant, leave]
+  palette: [214, 224, 220]
+  accent: [46, 93, 112]
+  motif: train
+- id: tv_stay_lamp
+  tier: choice_echo
+  narration: 你留了下来
+  tags: [stay, family, steady]
+  palette: [235, 220, 190]
+  accent: [176, 102, 46]
+  motif: home
+- id: tv_factory_gear
+  tier: choice_echo
+  narration: 车间机器响起来了
+  tags: [factory, work, career]
+  palette: [214, 216, 210]
+  accent: [74, 84, 92]
+  motif: gear
+- id: tv_merchant_door
+  tier: choice_echo
+  narration: 小铺子开张了
+  tags: [business, merchant, money]
+  palette: [242, 218, 182]
+  accent: [158, 43, 37]
+  motif: shop
+- id: tv_letter_arrive
+  tier: choice_echo
+  narration: 那封信到了
+  tags: [letter, family, news]
+  palette: [236, 231, 216]
+  accent: [63, 85, 102]
+  motif: letter
+- id: tv_marriage_red
+  tier: choice_echo
+  narration: 红烛照亮了喜字
+  tags: [marriage, family, love]
+  palette: [244, 214, 198]
+  accent: [158, 43, 37]
+  motif: wedding
+- id: tv_saving_coin
+  tier: choice_echo
+  narration: 存折又厚了一点
+  tags: [wealth, saving, thrift]
+  palette: [230, 228, 202]
+  accent: [84, 116, 74]
+  motif: coin
+- id: tv_health_walk
+  tier: choice_echo
+  narration: 清晨的风吹过身子
+  tags: [health, rest, recover]
+  palette: [220, 234, 216]
+  accent: [68, 126, 92]
+  motif: tree
+- id: tv_rain_setback
+  tier: choice_echo
+  narration: 雨来得有些急
+  tags: [risk, setback, cost]
+  palette: [198, 208, 214]
+  accent: [52, 66, 82]
+  motif: rain
+- id: tv_turn_road
+  tier: choice_echo
+  narration: 你换了条路走
+  tags: [change, choice, pivot]
+  palette: [232, 224, 204]
+  accent: [112, 86, 56]
+  motif: road
+- id: tv_care_hands
+  tier: choice_echo
+  narration: 家人握紧了你的手
+  tags: [family, care, warmth]
+  palette: [242, 226, 202]
+  accent: [158, 96, 62]
+  motif: hands
+- id: tv_city_horizon
+  tier: choice_echo
+  narration: 远处的楼亮起来了
+  tags: [city, future, opportunity]
+  palette: [212, 224, 238]
+  accent: [52, 88, 132]
+  motif: city
+- id: tv_craft_hammer
+  tier: choice_echo
+  narration: 手艺在手里扎了根
+  tags: [craft, skill, master]
+  palette: [228, 218, 198]
+  accent: [118, 78, 42]
+  motif: anvil
+- id: tv_stage_youth
+  tier: stage_enter
+  narration: 少年推开了校门
+  tags: [stage, youth, study]
+  palette: [238, 228, 198]
+  accent: [54, 92, 126]
+  motif: gate
+- id: tv_stage_work
+  tier: stage_enter
+  narration: 你走进了广阔天地
+  tags: [stage, work, society]
+  palette: [224, 222, 208]
+  accent: [74, 96, 84]
+  motif: factory
+- id: tv_stage_midlife
+  tier: stage_enter
+  narration: 中年的担子落在肩头
+  tags: [stage, midlife, burden]
+  palette: [226, 214, 192]
+  accent: [112, 68, 48]
+  motif: mountain
+- id: tv_stage_late
+  tier: stage_enter
+  narration: 夕阳落在了院子里
+  tags: [stage, elder, late]
+  palette: [242, 204, 160]
+  accent: [156, 74, 40]
+  motif: sunset
+- id: tv_stage_migrate
+  tier: stage_enter
+  narration: 故乡渐渐远了
+  tags: [stage, migrate, move]
+  palette: [212, 222, 218]
+  accent: [62, 96, 104]
+  motif: bridge
+- id: tv_stage_era
+  tier: stage_enter
+  narration: 时代翻开了新一页
+  tags: [stage, era, change]
+  palette: [236, 224, 202]
+  accent: [158, 43, 37]
+  motif: calendar
+- id: tv_career_1900_intro
+  tier: level_intro
+  narration: 一九零零，上海码头
+  tags: [career, shanghai, "1900"]
+  palette: [222, 212, 190]
+  accent: [72, 88, 96]
+  motif: dock
+  levelId: career-1900-shanghai
+- id: tv_career_1900_outro
+  tier: level_outro
+  narration: 沪上的灯火记住了你
+  tags: [career, shanghai, outro]
+  palette: [236, 214, 178]
+  accent: [158, 43, 37]
+  motif: lamp
+  levelId: career-1900-shanghai
+- id: tv_career_1978_intro
+  tier: level_intro
+  narration: 一九七八，江城春风
+  tags: [career, wuhan, "1978"]
+  palette: [238, 224, 190]
+  accent: [158, 43, 37]
+  motif: river
+  levelId: career-1978-wuhan
+- id: tv_career_1978_outro
+  tier: level_outro
+  narration: 长江水带走了这一年
+  tags: [career, wuhan, outro]
+  palette: [216, 226, 216]
+  accent: [46, 96, 102]
+  motif: river
+  levelId: career-1978-wuhan
+- id: tv_career_1998_intro
+  tier: level_intro
+  narration: 一九九八，姑苏新雨
+  tags: [career, suzhou, "1998"]
+  palette: [218, 230, 224]
+  accent: [46, 108, 88]
+  motif: bridge
+  levelId: career-1998-suzhou
+- id: tv_career_1998_outro
+  tier: level_outro
+  narration: 小桥流水又是一春
+  tags: [career, suzhou, outro]
+  palette: [238, 226, 204]
+  accent: [112, 82, 48]
+  motif: bridge
+  levelId: career-1998-suzhou

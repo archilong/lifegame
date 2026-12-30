@@ -1,0 +1,69 @@
+import { createReadStream, copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import type { Plugin } from "vite";
+
+export function transitionsStaticPlugin(transitionsDir: string, outDir: string): Plugin {
+  const serveFile = (req: { url?: string; headers: Record<string, string | string[] | undefined> }, res: {
+    statusCode: number;
+    setHeader: (k: string, v: string | number) => void;
+    end: (body?: string) => void;
+  }, next: () => void) => {
+    const rawUrl = (req.url ?? "").split("?")[0] ?? "";
+    const clean = decodeURIComponent(rawUrl).replace(/^\/+/, "");
+    if (!clean.startsWith("transitions/")) return next();
+    const rel = clean.slice("transitions/".length);
+    if (rel.includes("..")) {
+      res.statusCode = 403;
+      res.end("Forbidden");
+      return;
+    }
+    const filePath = path.join(transitionsDir, rel);
+    if (!existsSync(filePath)) return next();
+    const stat = statSync(filePath);
+    const ext = path.extname(filePath).toLowerCase();
+    const mime = ext === ".mp4" ? "video/mp4" : ext === ".jpg" ? "image/jpeg" : "text/plain; charset=utf-8";
+    res.setHeader("Content-Type", mime);
+    res.setHeader("Accept-Ranges", "bytes");
+    const range = req.headers.range;
+    const rangeVal = Array.isArray(range) ? range[0] : range;
+    if (rangeVal) {
+      const m = /bytes=(\d*)-(\d*)/.exec(rangeVal);
+      if (m) {
+        const start = m[1] ? Number(m[1]) : 0;
+        const end = m[2] ? Number(m[2]) : stat.size - 1;
+        if (start >= stat.size || end >= stat.size || start > end) {
+          res.statusCode = 416;
+          res.setHeader("Content-Range", `bytes */${stat.size}`);
+          res.end();
+          return;
+        }
+        res.statusCode = 206;
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${stat.size}`);
+        res.setHeader("Content-Length", end - start + 1);
+        createReadStream(filePath, { start, end }).pipe(res as unknown as NodeJS.WritableStream);
+        return;
+      }
+    }
+    res.statusCode = 200;
+    res.setHeader("Content-Length", stat.size);
+    createReadStream(filePath).pipe(res as unknown as NodeJS.WritableStream);
+  };
+
+  return {
+    name: "lifegame-transitions-static",
+    configureServer(server) {
+      server.middlewares.use(serveFile);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveFile);
+    },
+    closeBundle() {
+      if (!existsSync(transitionsDir)) return;
+      const dest = path.join(outDir, "transitions");
+      mkdirSync(dest, { recursive: true });
+      for (const file of readdirSync(transitionsDir)) {
+        copyFileSync(path.join(transitionsDir, file), path.join(dest, file));
+      }
+    },
+  };
+}

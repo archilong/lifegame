@@ -86,6 +86,7 @@ export default function CollectionPage() {
           col.records.map((r) => (
             <View key={r.id} className="paper-card">
               <View className="small-title">
+                {r.card.lifeMode === "custom" ? "【自定义人生】" : r.card.lifeMode === "career" ? "【生涯关卡】" : ""}
                 {r.record.initialInput.birthYear} 年 ·{" "}
                 {r.record.initialInput.locationId === "shanghai"
                   ? "上海"

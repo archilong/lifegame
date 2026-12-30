@@ -8,6 +8,7 @@
   outcomeIds:
     - act_take_over_family_shop_inherit_ok
     - act_take_over_family_shop_inherit_hard
+  transitionVideoId: tv_merchant_door
 - id: act_let_relative_shop
   label: 让给其他亲戚打理，自己外出做事
   hintType: chance
@@ -17,6 +18,7 @@
   outcomeIds:
     - act_let_relative_shop_let_rel_out
     - act_let_relative_shop_let_rel_fail
+  transitionVideoId: tv_care_hands
 - id: act_modernize_family_shop
   label: 接手并给老铺子添些新做法
   hintType: confident
@@ -27,6 +29,7 @@
   outcomeIds:
     - act_modernize_family_shop_modern_ok
     - act_modernize_family_shop_modern_mod
+  transitionVideoId: tv_merchant_door
 - id: act_close_shop_cash_out
   label: 把铺子盘出去换成现钱置业
   hintType: safe
@@ -36,6 +39,7 @@
   outcomeIds:
     - act_close_shop_cash_out_close_ok
     - act_close_shop_cash_out_close_regret
+  transitionVideoId: tv_depart_train
 - id: act_divorce_part_ways
   label: 好聚好散，结束这段婚姻
   hintType: risky
@@ -48,6 +52,7 @@
   outcomeIds:
     - act_divorce_part_ways_divorce_relief
     - act_divorce_part_ways_divorce_kids
+  transitionVideoId: tv_marriage_red
 - id: act_marriage_counsel_repair
   label: 坐下来好好谈一次，试着修补关系
   hintType: safe
@@ -57,6 +62,7 @@
   outcomeIds:
     - act_marriage_counsel_repair_repair_ok
     - act_marriage_counsel_repair_repair_cold
+  transitionVideoId: tv_care_hands
 - id: act_widow_grieve_endure
   label: 在亲友陪伴下把悲伤慢慢熬过去
   hintType: costly
@@ -68,6 +74,7 @@
   outcomeIds:
     - act_widow_grieve_endure_widow_endure
     - act_widow_grieve_endure_widow_fade
+  transitionVideoId: tv_depart_train
 - id: act_widow_keep_busy_work
   label: 把精力全扑在干活和照顾家人上分散悲痛
   hintType: safe
@@ -78,6 +85,7 @@
   outcomeIds:
     - act_widow_keep_busy_work_widow_busy
     - act_widow_keep_busy_work_widow_busy_family
+  transitionVideoId: tv_factory_gear
 - id: act_rebirth_travel_study
   label: 出门旅行、学新东西，重新找回热爱
   hintType: confident
@@ -88,6 +96,7 @@
   outcomeIds:
     - act_rebirth_travel_study_rebirth_glow
     - act_rebirth_travel_study_rebirth_calm
+  transitionVideoId: tv_study_bright
 - id: act_rebirth_focus_career
   label: 把全部劲头使在事业上闯出一片天
   hintType: confident
@@ -97,6 +106,7 @@
   outcomeIds:
     - act_rebirth_focus_career_rebirth_career_ok
     - act_rebirth_focus_career_rebirth_career_tired
+  transitionVideoId: tv_rain_setback
 - id: act_rebirth_rebuild_circle
   label: 多参加老友聚会和社区活动，不封闭自己
   hintType: safe
@@ -106,6 +116,7 @@
   outcomeIds:
     - act_rebirth_rebuild_circle_rebirth_circle
     - act_rebirth_rebuild_circle_rebirth_circle2
+  transitionVideoId: tv_stay_lamp
 - id: act_single_parent_sacrifice
   label: 省吃俭用把最好的都留给孩子
   hintType: costly
@@ -117,6 +128,7 @@
   outcomeIds:
     - act_single_parent_sacrifice_single_devote
     - act_single_parent_sacrifice_single_tired
+  transitionVideoId: tv_saving_coin
 - id: act_single_parent_network_help
   label: 请父母帮衬，自己也别放弃事业
   hintType: safe
@@ -126,6 +138,7 @@
   outcomeIds:
     - act_single_parent_network_help_single_balance
     - act_single_parent_network_help_single_juggle
+  transitionVideoId: tv_care_hands
 - id: act_ld_take_transfer
   label: 为了前程接下异地调动，夫妻两地跑
   hintType: costly
@@ -136,6 +149,7 @@
   outcomeIds:
     - act_ld_take_transfer_ld_sustain
     - act_ld_take_transfer_ld_strain
+  transitionVideoId: tv_depart_train
 - id: act_ld_decline_stay_together
   label: 婉拒调动，守着小家在一起
   hintType: safe
@@ -145,6 +159,7 @@
   outcomeIds:
     - act_ld_decline_stay_together_ld_stay_love
     - act_ld_decline_stay_together_ld_stay_plain
+  transitionVideoId: tv_stay_lamp
 - id: act_ld_end_separation
   label: 想方设法调回一起或提前退休团聚
   hintType: confident
@@ -155,6 +170,7 @@
   outcomeIds:
     - act_ld_end_separation_ld_reunion_warm
     - act_ld_end_separation_ld_reunion_cost
+  transitionVideoId: tv_care_hands
 - id: act_ld_keep_dual_base
   label: 保持两边跑的节奏，各自守好摊子
   hintType: safe
@@ -164,6 +180,7 @@
   outcomeIds:
     - act_ld_keep_dual_base_ld_dual_ok
     - act_ld_keep_dual_base_ld_dual_drift
+  transitionVideoId: tv_depart_train
 - id: act_migrant_buy_home_settle
   label: 咬牙凑首付买房落户扎根
   hintType: costly
@@ -178,6 +195,7 @@
   outcomeIds:
     - act_migrant_buy_home_settle_settle_root
     - act_migrant_buy_home_settle_settle_root_moderate
+  transitionVideoId: tv_merchant_door
 - id: act_migrant_keep_renting
   label: 继续租房保持灵活，攒钱等机会
   hintType: safe
@@ -187,6 +205,7 @@
   outcomeIds:
     - act_migrant_keep_renting_rent_flex
     - act_migrant_keep_renting_rent_drift
+  transitionVideoId: tv_saving_coin
 - id: act_return_hometown_settle_now
   label: 收拾行囊回老家生活发展
   hintType: confident
@@ -197,6 +216,7 @@
   outcomeIds:
     - act_return_hometown_settle_now_hometown_return_peace
     - act_return_hometown_settle_now_hometown_return_adjust
+  transitionVideoId: tv_stay_lamp
 - id: act_return_hometown_remains_out
   label: 再在外面坚持几年多攒点钱
   hintType: safe
@@ -206,6 +226,7 @@
   outcomeIds:
     - act_return_hometown_remains_out_stay_out_earn
     - act_return_hometown_remains_out_stay_out_guilt
+  transitionVideoId: tv_saving_coin
 - id: act_sibling_give_generously
   label: 二话不说把钱借给手足应急
   hintType: costly
@@ -216,6 +237,7 @@
   outcomeIds:
     - act_sibling_give_generously_sibling_grateful
     - act_sibling_give_generously_sibling_bond_hard
+  transitionVideoId: tv_saving_coin
 - id: act_sibling_help_half
   label: 量力而行帮一半，把话说在前头
   hintType: safe
@@ -226,6 +248,7 @@
   outcomeIds:
     - act_sibling_help_half_sibling_half_ok
     - act_sibling_help_half_sibling_half_cold
+  transitionVideoId: tv_care_hands
 - id: act_inherit_yield_peace
   label: 自己少拿一点，换一大家子和和气气
   hintType: safe
@@ -236,6 +259,7 @@
   outcomeIds:
     - act_inherit_yield_peace_inherit_peace
     - act_inherit_yield_peace_inherit_peace_rel
+  transitionVideoId: tv_stay_lamp
 - id: act_inherit_lawyer_fight
   label: 按规矩请长辈/调解员把份额算清楚
   hintType: chance
@@ -245,6 +269,7 @@
   outcomeIds:
     - act_inherit_lawyer_fight_inherit_fair
     - act_inherit_lawyer_fight_inherit_fight
+  transitionVideoId: tv_care_hands
 - id: act_writer_submit_manuscript
   label: 整理手稿投给出版社和杂志社
   hintType: chance
@@ -256,6 +281,7 @@
   outcomeIds:
     - act_writer_submit_manuscript_writer_pub_book
     - act_writer_submit_manuscript_writer_pub_essay
+  transitionVideoId: tv_care_hands
 - id: act_writer_keep_drawer
   label: 先锁进抽屉里自己慢慢打磨
   hintType: safe
@@ -265,6 +291,7 @@
   outcomeIds:
     - act_writer_keep_drawer_writer_drawer_improve
     - act_writer_keep_drawer_writer_drawer_plain
+  transitionVideoId: tv_care_hands
 - id: act_memoir_publish_book
   label: 认真誊写修改，联系出版印刷成书
   hintType: confident
@@ -275,6 +302,7 @@
   outcomeIds:
     - act_memoir_publish_book_memoir_book_ok
     - act_memoir_publish_book_memoir_book_print
+  transitionVideoId: tv_study_bright
 - id: act_memoir_family_only
   label: 只写给自己和家人看，不求出版
   hintType: safe
@@ -284,6 +312,7 @@
   outcomeIds:
     - act_memoir_family_only_memoir_priv
     - act_memoir_family_only_memoir_priv2
+  transitionVideoId: tv_stay_lamp
 - id: act_late_bloom_start_firm
   label: 拿出多年积蓄与口碑搏一把下半场
   hintType: chance
@@ -295,6 +324,7 @@
   outcomeIds:
     - act_late_bloom_start_firm_bloom_firm_success
     - act_late_bloom_start_firm_bloom_firm_modest
+  transitionVideoId: tv_rain_setback
 - id: act_late_bloom_internal_pivot
   label: 不辞职，在单位内部牵头做新业务线
   hintType: safe
@@ -304,6 +334,7 @@
   outcomeIds:
     - act_late_bloom_internal_pivot_bloom_pivot_win
     - act_late_bloom_internal_pivot_bloom_pivot_flat
+  transitionVideoId: tv_rain_setback
 - id: act_open_late_studio
   label: 挂牌成立自己的专业工作室
   hintType: confident
@@ -314,6 +345,7 @@
   outcomeIds:
     - act_open_late_studio_studio_boom
     - act_open_late_studio_studio_steady
+  transitionVideoId: tv_factory_gear
 - id: act_stay_pension_track
   label: 再熬几年稳稳当当退休领养老金
   hintType: safe
@@ -323,6 +355,7 @@
   outcomeIds:
     - act_stay_pension_track_stay_retire_track
     - act_stay_pension_track_stay_retire_track2
+  transitionVideoId: tv_health_walk
 - id: act_biz_cut_loss_liquidate
   label: 壮士断腕清盘止损，保住家人生活
   hintType: safe
@@ -334,6 +367,7 @@
   outcomeIds:
     - act_biz_cut_loss_liquidate_biz_fail_cut
     - act_biz_cut_loss_liquidate_biz_fail_scar
+  transitionVideoId: tv_stay_lamp
 - id: act_biz_borrow_double_down
   label: 抵押房产/四处借钱再撑一把
   hintType: risky
@@ -344,6 +378,7 @@
   outcomeIds:
     - act_biz_borrow_double_down_biz_double_boom
     - act_biz_borrow_double_down_biz_double_bust
+  transitionVideoId: tv_factory_gear
 - id: act_start_web_shop_2000s
   label: 辞职开个网店/做网站创业
   hintType: risky
@@ -355,6 +390,7 @@
   outcomeIds:
     - act_start_web_shop_2000s_internet_pioneer_boom
     - act_start_web_shop_2000s_internet_pioneer_flat
+  transitionVideoId: tv_merchant_door
 - id: act_learn_it_skill_dayjob
   label: 不辞职创业，去学编程/设计进IT公司
   hintType: safe
@@ -364,6 +400,7 @@
   outcomeIds:
     - act_learn_it_skill_dayjob_it_dayjob_salary
     - act_learn_it_skill_dayjob_it_dayjob_learn
+  transitionVideoId: tv_study_bright
 - id: act_layoff_open_stall_reemploy
   label: 摆摊做早点/开个体小铺自食其力
   hintType: confident
@@ -375,6 +412,7 @@
   outcomeIds:
     - act_layoff_open_stall_reemploy_layoff_stall_ok
     - act_layoff_open_stall_reemploy_layoff_stall_hard
+  transitionVideoId: tv_merchant_door
 - id: act_layoff_learn_new_trade
   label: 花钱去技校学新工种（电工/汽修/厨师）
   hintType: safe
@@ -386,6 +424,7 @@
   outcomeIds:
     - act_layoff_learn_new_trade_layoff_trade_skill
     - act_layoff_learn_new_trade_layoff_temp_work
+  transitionVideoId: tv_study_bright
 - id: act_chronic_discipline_life
   label: 严格遵医嘱调理饮食、运动和作息
   hintType: safe
@@ -395,6 +434,7 @@
   outcomeIds:
     - act_chronic_discipline_life_chronic_control_well
     - act_chronic_discipline_life_chronic_control_habit
+  transitionVideoId: tv_health_walk
 - id: act_chronic_take_pills_only
   label: 嫌麻烦只靠吃药控制，饮食照旧
   hintType: chance
@@ -405,6 +445,7 @@
   outcomeIds:
     - act_chronic_take_pills_only_chronic_pills_mid
     - act_chronic_take_pills_only_chronic_pills_spike
+  transitionVideoId: tv_health_walk
 - id: act_sandwich_carry_all
   label: 工作辞缓一缓，家里医院两头亲自扛
   hintType: costly
@@ -416,6 +457,7 @@
   outcomeIds:
     - act_sandwich_carry_all_sandwich_care_heart
     - act_sandwich_carry_all_sandwich_care_break
+  transitionVideoId: tv_factory_gear
 - id: act_sandwich_pool_resources
   label: 花钱请保姆护工并动员兄弟姐妹轮班
   hintType: safe
@@ -426,6 +468,7 @@
   outcomeIds:
     - act_sandwich_pool_resources_sandwich_pool_ok
     - act_sandwich_pool_resources_sandwich_pool_tight
+  transitionVideoId: tv_factory_gear
 - id: act_child_exam_full_support
   label: 后勤做到满分，多陪伴疏导不施压
   hintType: safe
@@ -437,6 +480,7 @@
   outcomeIds:
     - act_child_exam_full_support_child_exam_happy
     - act_child_exam_full_support_child_exam_gentle
+  transitionVideoId: tv_stay_lamp
 - id: act_child_exam_push_tutors
   label: 重金请名师一对一，严格盯死每一分钟
   hintType: chance
@@ -448,6 +492,7 @@
   outcomeIds:
     - act_child_exam_push_tutors_child_exam_push_win
     - act_child_exam_push_tutors_child_exam_push_fight
+  transitionVideoId: tv_study_bright
 - id: act_stock_all_in_boom
   label: 拿出大笔家底冲进股市追涨
   hintType: risky
@@ -458,6 +503,7 @@
   outcomeIds:
     - act_stock_all_in_boom_stock_boom_earn
     - act_stock_all_in_boom_stock_boom_trapped
+  transitionVideoId: tv_stay_lamp
 - id: act_stock_small_play
   label: 只用闲钱买一点基金/股票试试水
   hintType: safe
@@ -468,6 +514,7 @@
   outcomeIds:
     - act_stock_small_play_stock_small_gain
     - act_stock_small_play_stock_small_learn
+  transitionVideoId: tv_merchant_door
 - id: act_stock_refuse_bubble
   label: 不碰不懂的东西，把钱存银行/买国债
   hintType: safe
@@ -477,6 +524,7 @@
   outcomeIds:
     - act_stock_refuse_bubble_stock_refuse_safe
     - act_stock_refuse_bubble_stock_refuse_calm
+  transitionVideoId: tv_merchant_door
 - id: act_cr_cadre_low_profile
   label: 谨言慎行埋头干业务，不掺和派系斗争
   hintType: safe
@@ -487,6 +535,7 @@
   outcomeIds:
     - act_cr_cadre_low_profile_cr_cadre_safe
     - act_cr_cadre_low_profile_cr_cadre_scar
+  transitionVideoId: tv_care_hands
 - id: act_cr_cadre_protect_others
   label: 悄悄保护受冲击的老专家和同事
   hintType: risky
@@ -497,6 +546,7 @@
   outcomeIds:
     - act_cr_cadre_protect_others_cr_cadre_protect_win
     - act_cr_cadre_protect_others_cr_cadre_protect_hurt
+  transitionVideoId: tv_stay_lamp
 - id: act_unit_grasp_skill_rank
   label: 在单位里钻研技术评等级职称
   hintType: safe
@@ -506,6 +556,7 @@
   outcomeIds:
     - act_unit_grasp_skill_rank_unit_rank_up
     - act_unit_grasp_skill_rank_unit_rank_stable
+  transitionVideoId: tv_factory_gear
 - id: act_unit_side_collective
   label: 下班帮集体副业/街道工厂干点零活
   hintType: chance
@@ -516,3 +567,4 @@
   outcomeIds:
     - act_unit_side_collective_unit_side_cash
     - act_unit_side_collective_unit_side_criticize
+  transitionVideoId: tv_factory_gear
