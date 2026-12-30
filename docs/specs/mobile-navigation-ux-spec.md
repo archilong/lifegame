@@ -30,7 +30,7 @@
 ## 4. 平台接入
 
 - **Capacitor / Android**：仅在原生环境（`Capacitor.isNativePlatform()`）注册 `App.addListener("backButton")`，全面屏手势与物理返回键都走 Android `backButton` 同一入口。`apps/mobile` 同步安装 `@capacitor/app`，保证 `cap sync android` 后原生插件进入 `MainActivity` 桥。
-- **H5**：基于 Taro 底层 `history.block` 拦截 `POP`（库会先回滚 URL 再回调拦截器，不会触发 Taro 页面卸载重建）。普通页放行 `tx.retry()` 交还 Taro 同步页面栈；弹窗/游戏确认/深链兜底拦截并关闭遮罩或回首页。提供 `window.__lifegameSystemBack()` 测试钩子，供 E2E 与原生 WebView 联调触发与硬件返回完全一致的入口。
+- **H5**：采用按需挂载的 Taro 底层 `history.block`：仅在游戏进行页、结果页、深链栈深为 1 或存在打开遮罩时挂载 blocker，普通二级页面不挂 blocker 而由 Taro 原生处理 `POP`（避免多步回滚导致页面栈错位）。拦截时由 `backController` 关闭遮罩、弹出退出确认（取消则 URL 与当前局面均保持不变）或回首页；放行时先移除 blocker 再 `tx.retry()`，120ms 后按当时页面状态重新计算是否需要挂载。提供 `window.__lifegameSystemBack()` 测试钩子供原生 WebView 联调与 E2E 使用。
 - **微信**：`play` 页面对未结束人生调用 `Taro.enableAlertBeforeUnload({ message: "退出本局？进度已保存" })`，离开页面或结束后 `disableAlertBeforeUnload`；右上角胶囊与侧边返回手势由微信原生处理，进度在选择与推进时已实时写入本地存储。
 
 ## 5. 前进跳转与替换规范

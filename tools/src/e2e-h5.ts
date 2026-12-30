@@ -344,8 +344,8 @@ async function run() {
 
     // 三、移动端返回与点击交互专项验收
     const systemBack = async (source: "android" | "h5-pop" | "test" = "android") => {
-      await page.evaluate(async (src) => {
-        await (window as unknown as {
+      await page.evaluate((src) => {
+        void (window as unknown as {
           __lifegameSystemBack?: (s?: string) => Promise<unknown>;
         }).__lifegameSystemBack?.(src);
       }, source);
@@ -528,29 +528,45 @@ async function run() {
     await assertText("继续这段人生", "退出后首页出现续玩入口");
     log.push("PASS 游戏页抽屉优先关闭、退出确认取消/确认保存均正确");
 
+    // 游戏页真实浏览器 goBack：取消留在原局，确认才回首页
+    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.locator('[data-testid="home-setup-btn"]').click();
+    await page.waitForSelector('[data-testid="setup-page"]');
+    await page.locator('[data-testid="setup-preview-btn"]').click();
+    await page.waitForSelector('[data-testid="setup-family-card"]');
+    await page.locator('[data-testid="setup-begin-btn"]').click();
+    await page.waitForSelector(".btn-choice:not(.btn-choice-disabled)", { timeout: 10000 });
+    await page.waitForTimeout(500);
+    await page.goBack({ timeout: 6000 }).catch(() => undefined);
+    await page.waitForSelector('[data-testid="exit-game-modal"]', { timeout: 5000 });
+    await page.locator('[data-testid="exit-game-cancel-btn"]').click();
+    await page.waitForTimeout(500);
+    if ((await page.locator(".btn-choice:visible").count()) === 0)
+      throw new Error("游戏页真实浏览器返回点取消后未留在原局面");
+    await page.waitForTimeout(600);
+    await page.goBack({ timeout: 6000 }).catch(() => undefined);
+    await page.waitForSelector('[data-testid="exit-game-modal"]', { timeout: 5000 });
+    await page.locator('[data-testid="exit-game-confirm-btn"]').click();
+    await page.waitForSelector('[data-testid="home-page"]:visible', { timeout: 8000 });
+    log.push("PASS 游戏页真实浏览器 goBack 先确认，取消留原局、确认回首页");
+
     // 人生卡 -> 分享页往返
-    await page.evaluate(() => {
-      window.location.hash = "#/pages/lifecard/index";
-    });
-    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
-    await page.evaluate(() => {
-      const el = Array.from(document.querySelectorAll("taro-view-core, view")).find(
-        (n) => (n.textContent || "").trim() === "生成分享长图",
-      );
-      (el as HTMLElement | undefined)?.scrollIntoView({ block: "center" });
-    });
+    await page.goto(`${baseUrl}#/pages/lifecard/index`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="lifecard-page"]:visible', { timeout: 8000 });
     await page.locator('[data-testid="lifecard-share-secondary-btn"]').click({ force: true });
-    await page.waitForSelector('[data-testid="share-page"]', { timeout: 8000 });
+    await page.waitForSelector('[data-testid="share-page"]:visible', { timeout: 8000 });
     await backBtnBox();
     await page.locator('[data-testid="page-back-btn"]:visible').click();
-    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
+    await page.waitForSelector('[data-testid="lifecard-page"]:visible', { timeout: 8000 });
     log.push("PASS 人生卡 -> 分享页顶部返回回到人生卡");
 
     // 分享页也验证真实浏览器 goBack 返回人生卡
+    await page.waitForTimeout(500);
     await page.locator('[data-testid="lifecard-share-secondary-btn"]').click({ force: true });
-    await page.waitForSelector('[data-testid="share-page"]', { timeout: 8000 });
+    await page.waitForSelector('[data-testid="share-page"]:visible', { timeout: 8000 });
     await page.goBack();
-    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
+    await page.waitForSelector('[data-testid="lifecard-page"]:visible', { timeout: 8000 });
     log.push("PASS 分享页浏览器原生返回回到人生卡");
 
     // 异常页面检查

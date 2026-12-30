@@ -2,26 +2,17 @@ import Taro from "@tarojs/taro";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { history } from "@tarojs/router";
-import {
-  backController,
-  setNativeExitHandler,
-} from "./navigation-service";
+import { backController, setNativeExitHandler } from "./navigation-service";
 
 declare global {
   interface Window {
     __lifegameSystemBack?: (source?: "android" | "h5-pop" | "test") => Promise<unknown>;
-    __lifegameBackEvents?: Array<{ type: string; detail?: string }>;
   }
 }
 
 let installed = false;
-let lastKnownHash = "";
-
-function debugBack(type: string, detail?: string) {
-  if (typeof window === "undefined") return;
-  window.__lifegameBackEvents = window.__lifegameBackEvents ?? [];
-  window.__lifegameBackEvents.push({ type, detail });
-}
+let unblock: (() => void) | null = null;
+let reblockTimer: ReturnType<typeof setTimeout> | null = null;
 
 function currentRouteSafe(): string {
   try {
@@ -45,41 +36,53 @@ function safeStackDepth(): number {
   }
 }
 
-function onPopCapture(e: PopStateEvent) {
+function needsPopBlock(): boolean {
   const route = currentRouteSafe();
-  const stackDepth = safeStackDepth();
-  const mustIntercept =
+  if (route === "pages/index/index") {
+    return backController.hasOpenOverlay();
+  }
+  return (
     backController.hasOpenOverlay() ||
     route === "pages/play/index" ||
     route === "pages/result/index" ||
-    stackDepth <= 1;
-
-  if (mustIntercept) {
-    e.stopImmediatePropagation();
-    e.preventDefault();
-    const restoreHash = lastKnownHash || window.location.hash;
-    const restoreUrl = `${window.location.pathname}${window.location.search}${restoreHash}`;
-    window.history.pushState(window.history.state, "", restoreUrl);
-    debugBack("intercept-pop", `${route} depth=${stackDepth}`);
-    if (route === "pages/index/index" && !backController.hasOpenOverlay()) {
-      backController.handleHomeSystemBack(false);
-    } else {
-      void backController.handleBack("h5-pop");
-    }
-    return;
-  }
-
-  lastKnownHash = window.location.hash;
-  debugBack("pass-pop", `${window.location.hash}`);
+    safeStackDepth() <= 1
+  );
 }
 
-function installPopInterceptor() {
+function uninstallBlocker() {
+  if (reblockTimer) clearTimeout(reblockTimer);
+  reblockTimer = null;
+  if (unblock) {
+    unblock();
+    unblock = null;
+  }
+}
+
+function ensureBlockerState() {
   if (typeof window === "undefined" || process.env.TARO_ENV !== "h5") return;
-  lastKnownHash = window.location.hash || "#/pages/index/index";
-  window.addEventListener("popstate", onPopCapture, true);
-  history.listen(() => {
-    lastKnownHash = window.location.hash;
+  if (needsPopBlock()) {
+    if (!unblock) installBlocker();
+  } else {
+    uninstallBlocker();
+  }
+}
+
+function installBlocker() {
+  if (typeof window === "undefined" || process.env.TARO_ENV !== "h5") return;
+  uninstallBlocker();
+  unblock = history.block((tx) => {
+    if (tx.action !== "POP" || !needsPopBlock()) {
+      passAndReblock(tx);
+      return;
+    }
+    void backController.handleBack("h5-pop");
   });
+}
+
+function passAndReblock(tx: { retry: () => void }) {
+  uninstallBlocker();
+  tx.retry();
+  reblockTimer = setTimeout(() => ensureBlockerState(), 120);
 }
 
 export function setupSystemBack(): void {
@@ -96,9 +99,7 @@ export function setupSystemBack(): void {
   };
 
   if (process.env.TARO_ENV === "h5") {
-    setTimeout(() => {
-      installPopInterceptor();
-    }, 60);
+    setInterval(() => ensureBlockerState(), 100);
     if (Capacitor.isNativePlatform()) {
       setNativeExitHandler(() => {
         void CapacitorApp.exitApp();
