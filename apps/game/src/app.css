@@ -215,3 +215,125 @@ body {
   margin-left: 10px;
   padding-bottom: 20px;
 }
+
+.text-input {
+  background: #efe7d6;
+  border: 1px solid #8a7b66;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 26px;
+  min-width: 180px;
+  max-width: 340px;
+}
+
+.result-summary-bar {
+  background: #efe4cb;
+  border-left: 8px solid #9e2b25;
+  border-radius: 6px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.transition-blackout {
+  background: #000;
+}
+
+.transition-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.transition-video {
+  width: 100%;
+  height: 100%;
+  max-width: 750px;
+  object-fit: contain;
+  background: #000;
+}
+
+.transition-subtitle {
+  position: absolute;
+  bottom: 132px;
+  left: 24px;
+  right: 24px;
+  text-align: center;
+  color: #f8f3e6;
+  font-size: 32px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  letter-spacing: 2px;
+}
+
+.transition-bottom-bar {
+  position: absolute;
+  bottom: 42px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f8f3e6;
+}
+
+.transition-mini-btn,
+.transition-skip-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #f8f3e6;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 23px;
+}
+
+.transition-skip-btn {
+  background: rgba(158, 43, 37, 0.8);
+  border-color: rgba(255, 200, 190, 0.6);
+}
+
+.transition-tap-resume {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #f8f3e6;
+  font-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.transition-progress-dots {
+  position: fixed;
+  top: 22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.transition-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.transition-dot.active {
+  background: #e4b86a;
+}

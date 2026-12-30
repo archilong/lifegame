@@ -6,22 +6,38 @@ import { tagLabel } from "@lifegame/engine";
 import type { LifeCard, LifeSession } from "@lifegame/schema";
 import { loadCollection, loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
-import { startNewLife } from "../../services/game-service";
+import { content, startNewLife, startCustomLife, startCareerLevel, advance } from "../../services/game-service";
+import type { LevelResultSummary } from "@lifegame/engine";
+
+function levelIntroId(levelId: string): string {
+  return content.careerLevels.find((l) => l.id === levelId)?.introVideoId ?? "";
+}
 export default function LifeCardPage() {
   const [card, setCard] = useState<LifeCard | null>(null);
   const [seed, setSeed] = useState(0);
+  const [levelResult, setLevelResult] = useState<LevelResultSummary | null>(null);
+  const [savedSession, setSavedSession] = useState<LifeSession | null>(null);
   useDidShow(() => {
     const g = globalThis as { __lifegameSession?: LifeSession | null };
     const s = g.__lifegameSession ?? loadSession(platformStorage);
     if (s?.lifeCard) {
       setCard(s.lifeCard);
       setSeed(s.seed);
+      setSavedSession(s);
     } else {
       const col = loadCollection(platformStorage);
       if (col.records.length > 0) {
         setCard(col.records[0]!.card);
         setSeed(col.records[0]!.record.seed);
+        setSavedSession(null);
       }
+    }
+    try {
+      const raw = Taro.getStorageSync("lifegame:last-level-result");
+      if (raw && typeof raw === "string") setLevelResult(JSON.parse(raw));
+      else setLevelResult(null);
+    } catch {
+      setLevelResult(null);
     }
   });
   if (!card) {
@@ -58,14 +74,47 @@ export default function LifeCardPage() {
     Taro.navigateTo({ url: "/pages/setup/index" });
   };
   void sameStartAgain;
+  const modeLabel = card.lifeMode === "career" ? "生涯关卡" : card.lifeMode === "custom" ? "自定义人生" : "自由人生";
+  const replayCurrent = () => {
+    if (savedSession?.lifeMode === "career" && savedSession.careerLevelId) {
+      const { session } = startCareerLevel(platformStorage, savedSession.careerLevelId);
+      const out = advance(session);
+      (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = session;
+      Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
+      Taro.setStorageSync("lifegame:pending-intro-video", levelIntroId(savedSession.careerLevelId));
+      Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
+      return;
+    }
+    if (savedSession?.lifeMode === "custom" && savedSession.customConfig) {
+      const s = startCustomLife(platformStorage, savedSession.customConfig, { lifeMode: "custom" });
+      const out = advance(s);
+      (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = s;
+      Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
+      Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
+      return;
+    }
+    const col = loadCollection(platformStorage);
+    const rec = col.records.find((r) => r.card.endingId === card.endingId)?.record ?? col.records[0]?.record;
+    if (rec) {
+      const s = startNewLife(platformStorage, rec.initialInput, rec.seed);
+      advance(s);
+      (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = s;
+      Taro.redirectTo({ url: "/pages/play/index" });
+    }
+  };
+  const nextLevelId = levelResult?.nextLevelId;
+  const nextLevel = nextLevelId ? content.careerLevels.find((l) => l.id === nextLevelId) : undefined;
   return (
     <View className="app-shell">
       <View className="masthead">
-        <Text className="masthead-title">人生卡</Text>
+        <Text className="masthead-title">{modeLabel} · 人生卡</Text>
         <Text className="stamp">终卷</Text>
       </View>
       <View className="paper-card">
-        <View className="muted">NO. {seed} · 起点与结局均已被记入图鉴</View>
+        <View style={{ display: "flex", justifyContent: "space-between" }}>
+          <Text className="muted">NO. {seed} · 起点与结局均已被记入图鉴</Text>
+          <Text className={`tag-pill ${card.lifeMode === "career" ? "tag-pill-red" : ""}`} data-testid="lifecard-mode-tag">{modeLabel}</Text>
+        </View>
         <View className="section-title" style={{ color: "#9e2b25", fontSize: "40px" }}>
           {card.title}
         </View>
@@ -127,8 +176,64 @@ export default function LifeCardPage() {
           ))}
         </View>
       </View>
+      {levelResult && card.lifeMode === "career" && (
+        <View className="paper-card" data-testid="level-result-block">
+          <View style={{ display: "flex", justifyContent: "space-between" }}>
+            <Text className="small-title">关卡结算 · {levelResult.levelTitle}</Text>
+            <Text className="tag-pill tag-pill-red">
+              {levelResult.firstClear ? "首次通关" : "已通关"}
+            </Text>
+          </View>
+          <View className="body-text">结局称号：{levelResult.endingTitle}</View>
+          <View className="small-title" style={{ marginTop: "12px" }}>目标达成</View>
+          {levelResult.achievedObjectives.map((o) => (
+            <View key={o.id} className="attr-row">
+              <Text>{o.title}</Text>
+              <Text style={{ color: o.achieved ? "#2e6b45" : "#6d6254" }}>{o.achieved ? "已达成" : "未达成"}</Text>
+            </View>
+          ))}
+          <View className="small-title" style={{ marginTop: "12px" }}>关卡成就</View>
+          {levelResult.achievements.map((a) => (
+            <View key={a.id} className="muted" style={{ color: a.newlyUnlocked ? "#9e2b25" : undefined }}>
+              {a.newlyUnlocked ? "【本次新解锁】" : "【成就】"}
+              {a.title} — {a.description}
+            </View>
+          ))}
+          {levelResult.firstClear && nextLevel && (
+            <View className="ticket-card" data-testid="next-level-unlocked" style={{ marginTop: "12px" }}>
+              <View className="small-title">下一关已解锁：{nextLevel.yearLabel}</View>
+              <View
+                className="btn-primary"
+                onClick={() => {
+                  const { session } = startCareerLevel(platformStorage, nextLevel.id);
+                  const out = advance(session);
+                  (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = session;
+                  Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
+                  Taro.setStorageSync("lifegame:pending-intro-video", nextLevel.introVideoId);
+                  Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
+                }}
+              >
+                前往下一关：{nextLevel.title}
+              </View>
+            </View>
+          )}
+        </View>
+      )}
       <View className="btn-primary" onClick={() => Taro.navigateTo({ url: "/pages/share/index" })}>
         生成分享长图
+      </View>
+      {card.lifeMode === "career" && (
+        <View className="btn-secondary" onClick={() => Taro.redirectTo({ url: "/pages/career/index" })}>
+          返回时代长卷
+        </View>
+      )}
+      {card.lifeMode === "custom" && (
+        <View className="btn-secondary" onClick={() => Taro.redirectTo({ url: "/pages/custom/index" })}>
+          再自定义一段人生
+        </View>
+      )}
+      <View className="btn-secondary" data-testid="lifecard-replay-btn" onClick={replayCurrent}>
+        重玩本关/同起点
       </View>
       <View
         className="btn-secondary"
