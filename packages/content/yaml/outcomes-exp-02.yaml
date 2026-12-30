@@ -1,0 +1,1736 @@
+- id: act_stay_village_teach_rooted
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      spirit: 6
+      network: 5
+      wealth: -2
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags:
+      - job:none
+      - job:student
+    setFlags:
+      - village_teacher
+    clearFlags: []
+  delayed:
+    - delayMonths: 60
+      conditions: []
+      effects:
+        add:
+          network: 6
+          spirit: 4
+        setTags: []
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 第一批学生考上了县中学，逢年过节总爱回村来看你这位启蒙先生。
+  textVariants:
+    - text: 三间瓦房教室里坐着几十个山里娃，你一个人教语文算术和体育，成了村里最受尊敬的人。
+    - text: 一支粉笔在黑板上吱吱作响，虽然工资微薄，孩子们毕业多年后还惦记着你这位乡村先生。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_stay_village_teach_turnover
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      wealth: 2
+      spirit: -1
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags: []
+    setFlags:
+      - village_teacher
+    clearFlags: []
+  delayed:
+    - delayMonths: 48
+      conditions: []
+      effects:
+        add:
+          knowledge: 4
+        setTags: []
+        removeTags: []
+        setFlags:
+          - late_degree
+        clearFlags: []
+      note: 代课期间你坚持进修，后来考取了进修学历。
+  textVariants:
+    - text: 代课工资时常拖欠，日子清苦，你一边教书一边想办法进修转正。
+    - text: 家里人不理解你为何守着穷教书匠的活不干，但你看着学生发亮的眼睛舍不得走。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_go_city_factory_instead_factory_in
+  weight: 1.2
+  conditions:
+    - op: yearLte
+      value: 1998
+  effects:
+    add:
+      wealth: 7
+      network: 3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - first_job_settled
+      - state_owned_worker
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你选择了县城国营厂的正式工指标，月底领工资票的日子比当老师滋润多了。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_go_city_factory_instead_farming
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      family: 4
+      health: 1
+    setTags:
+      - job:farming
+      - career:farming
+    removeTags: []
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 没去成工厂的你留在家里打理田地、做农副业，日子围着庄稼和节气转。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_become_teacher_college_loved
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 52
+  effects:
+    add:
+      knowledge: 6
+      spirit: 8
+      network: 4
+      family: 2
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags:
+      - job:student
+      - job:none
+    setFlags:
+      - became_teacher
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 第一堂课上你紧张得手心冒汗，几年后你的课成了学生最爱抢座的一门，毕业多年的学生还常回来看你。
+  attributionNote: ""
+  milestoneScore: 32
+- id: act_become_teacher_college_ordinary
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 4
+      spirit: 4
+      wealth: 3
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags:
+      - job:student
+    setFlags:
+      - became_teacher
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 批改作业到深夜是家常便饭，有工资、有寒暑假，你把日子过得很安稳。
+    - text: 教室里的读书声一年年换着稚嫩的声音，你在三尺讲台上找到了自己的位置。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_seek_business_job_instead_biz
+  weight: 1.1
+  conditions:
+    - op: attrGte
+      attr: network
+      value: 45
+  effects:
+    add:
+      wealth: 12
+      network: 7
+      spirit: 3
+      health: -3
+    setTags:
+      - job:merchant
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你凭着一张会说的嘴跑客户做业务，提成一年比一年高，很快攒下了第一桶金。
+  attributionNote: 人脉底子助力市场开拓
+  milestoneScore: 26
+- id: act_seek_business_job_instead_stable
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      network: 4
+    setTags:
+      - job:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进公司后从基层做起，虽然绩效压力大，学到的生意门道让你眼界开阔。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_enlist_army_serve_honor
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      health: 10
+      spirit: 8
+      network: 6
+      family: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - military_veteran
+    clearFlags: []
+  delayed:
+    - delayMonths: 72
+      conditions: []
+      effects:
+        add:
+          wealth: 6
+          network: 4
+        setTags:
+          - job:cadre
+          - career:service
+        removeTags: []
+        setFlags:
+          - in_system
+          - first_job_settled
+        clearFlags: []
+      note: 退伍转业后你被安置进了不错的单位，部队作风让领导十分器重。
+  textVariants:
+    - text: 新兵连的摸爬滚打把你锻造成一名合格的军人，立功受奖的大红花寄回了家里。
+  attributionNote: ""
+  milestoneScore: 36
+- id: act_enlist_army_serve_grit
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 7
+      spirit: 6
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - military_veteran
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几年军旅生涯让你练就了雷厉风行的作风和一副钢筋铁骨，复员回家后做事格外靠谱。
+  attributionNote: ""
+  milestoneScore: 26
+- id: act_stay_civilian_work_workshop
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      knowledge: 3
+      health: -1
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你没去当兵，进了本地工厂从学徒做起，机器轰鸣声成了青春的背景音。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_stay_civilian_work_shop
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      network: 4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你在街上找了家铺面做帮工，起早贪黑地干活，早早就学会了看人脸色做生意。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_enter_hospital_work_career
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      network: 5
+      spirit: 6
+      health: -3
+    setTags:
+      - job:tech
+      - career:medical
+    removeTags:
+      - job:student
+    setFlags:
+      - healthcare_life
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 穿上白大褂戴上听诊器的那一刻，一种沉甸甸的使命感油然而生，你很快在病房里独当一面。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_enter_hospital_work_burnout
+  weight: 0.9
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      health: -6
+      spirit: -2
+    setTags:
+      - job:tech
+      - career:medical
+    removeTags:
+      - job:student
+    setFlags:
+      - healthcare_life
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 三班倒加上急诊夜班连轴转，几年下来你的黑眼圈越来越重，但抢救成功一条生命时的喜悦无法替代。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_choose_office_job_regular
+  weight: 1
+  conditions:
+    - op: hasTag
+      tag: edu:college
+  effects:
+    add:
+      wealth: 6
+      knowledge: 3
+    setTags:
+      - job:cadre
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+      - in_system
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你考进了事业单位的办公室，朝九晚五作息规律，周末能常回家陪父母。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_choose_office_job_ordinary
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      health: 2
+    setTags:
+      - job:freelance
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 找了一份仓库记账/公司文员的工作，不用值夜班，生活平淡而安稳。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_workshop_engineer_frontline_core
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 48
+  effects:
+    add:
+      knowledge: 9
+      network: 5
+      wealth: 6
+      spirit: 4
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+      - job:none
+    setFlags:
+      - master_engineer
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你和工人们一起趴在机床边解决了一个老大难的技术攻关，工装油污满面，心里却比谁都痛快，厂里提起你都竖大拇指。
+  attributionNote: 深厚学识与一线实践结合
+  milestoneScore: 32
+- id: act_workshop_engineer_frontline_grind
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      wealth: 4
+      health: -3
+    setTags:
+      - job:factory
+      - career:factory
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 车间里噪音大、油污重，你在设备巡检中慢慢积累经验，成了班组里离不开的技术好手。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_design_institute_drafter_smooth
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 55
+  effects:
+    add:
+      knowledge: 7
+      wealth: 5
+      spirit: 3
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 窗明几净的办公室里蓝图一张张铺开，你参与设计的项目后来成了城市的新地标。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_design_institute_drafter_draw
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      spirit: -1
+      wealth: 4
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 日复一日的描图与改图让你练出了细致严谨的习惯，评职称的路也一步步走得踏实。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_join_green_energy_rise
+  weight: 1.4
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 40
+  effects:
+    add:
+      wealth: 12
+      knowledge: 5
+      spirit: 7
+      health: -2
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:none
+    setFlags:
+      - green_energy_job
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你从风机基础施工、光伏组件研发或电池产线一路干上来，看着绿电装进千家万户，收入也跟着水涨船高。
+  attributionNote: 赶上新能源扩张红利期
+  milestoneScore: 34
+- id: act_join_green_energy_base
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      knowledge: 3
+      spirit: 4
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags:
+      - job:none
+    setFlags:
+      - green_energy_job
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 新能源工厂订单充足，你凭着勤恳很快成了产线组长，日子一天比一天有奔头。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_stay_traditional_industry_steady1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      health: 1
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你守着熟悉的老本行没动，虽然没赶上风口，好在岗位安稳不用四处奔波。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_stay_traditional_industry_steady2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 3
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 不折腾也是一种过法，你把下班后的时间都留给了家人和自己的小爱好。
+  attributionNote: ""
+  milestoneScore: 8
+- id: act_embrace_ai_toolchain_builder
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 42
+  effects:
+    add:
+      knowledge: 10
+      wealth: 14
+      spirit: 8
+      network: 5
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags: []
+    setFlags:
+      - ai_era_builder
+    clearFlags: []
+  delayed:
+    - delayMonths: 36
+      conditions: []
+      effects:
+        add:
+          wealth: 10
+          network: 6
+        setTags: []
+        removeTags: []
+        setFlags:
+          - entrepreneur
+        clearFlags: []
+      note: 你用 AI 工具搭起的小型工作室接到了一批稳定企业客户，效率比传统团队高出数倍。
+  textVariants:
+    - text: 你迅速把行业经验与 AI 工作流结合起来，做的垂直小工具在圈子里出了名，成了新时代抢手的技术骨干。
+  attributionNote: 学习能力转化为新时代生产力
+  milestoneScore: 38
+- id: act_embrace_ai_toolchain_adopter
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      spirit: 4
+      wealth: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - ai_era_builder
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每天下班后研究提示词与工作流，你成了单位里最早把重复劳动交给 AI 的人，领导对你刮目相看。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_resist_ai_keep_old_domain1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 3
+      wealth: 3
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你觉得人情味和手上的老功夫机器替代不了，继续靠经验深耕老本行，倒也守住了一方小天地。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_resist_ai_keep_old_domain2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 2
+      health: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你不追风口也不焦虑，把分内的活干得扎扎实实，按自己的节奏过日子。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_go_west_build_pioneer
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      spirit: 9
+      network: 7
+      knowledge: 4
+      wealth: 3
+    setTags:
+      - job:tech
+      - career:tech
+      - loc:migrant
+    removeTags:
+      - loc:local
+      - job:student
+    setFlags:
+      - west_dev_builder
+      - migrant_experience
+      - first_job_settled
+    clearFlags: []
+  delayed:
+    - delayMonths: 96
+      conditions: []
+      effects:
+        add:
+          wealth: 8
+          spirit: 6
+        setTags: []
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 多年后你参与修建的公路/电站竣工通车，回城探亲时老乡拉着你的手连声道谢。
+  textVariants:
+    - text: 大漠风沙/高原缺氧没有吓倒你，几年下来你和工友硬是在荒原上架起了厂房与输电线，名字写进了工程纪念碑。
+  attributionNote: ""
+  milestoneScore: 34
+- id: act_go_west_build_hardship
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      health: -7
+      spirit: -3
+      wealth: 4
+    setTags:
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - west_dev_builder
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 戈壁环境比预想更艰苦，你咬牙参与了基础建设，只是身体留下了风湿和劳损的毛病。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_stay_home_region_work_local1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      family: 6
+      network: 3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你选择守在家门口的发展机会，进本地厂或单位上班，下班能吃到家里的热饭。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_stay_home_region_work_local2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 5
+      spirit: 3
+      wealth: 4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你在熟悉的乡土和城市圈里扎根，亲友来往方便，心里觉得安稳。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_open_food_stall_popular
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: 11
+      network: 6
+      spirit: 7
+      health: -4
+    setTags:
+      - job:merchant
+      - career:service
+    removeTags:
+      - job:student
+      - job:none
+    setFlags:
+      - food_craft_master
+      - self_employed_pioneer
+      - first_job_settled
+    clearFlags: []
+  delayed:
+    - delayMonths: 48
+      conditions: []
+      effects:
+        add:
+          wealth: 9
+          network: 4
+        setTags: []
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 小摊攒下了回头客和口碑，你盘下了街角一间小门脸，终于不用再受风吹日晒。
+  textVariants:
+    - text: 凌晨揉面备料、半夜收摊数钱虽然辛苦，但你做的味道成了这一带街坊戒不掉的念想。
+  attributionNote: ""
+  milestoneScore: 32
+- id: act_open_food_stall_struggle
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -5
+      health: -3
+      knowledge: 4
+    setTags:
+      - job:merchant
+      - career:service
+    removeTags:
+      - job:student
+    setFlags:
+      - food_craft_master
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 选址偏僻加上起早贪黑的辛苦钱，头一年摊车差点撑不下去，好在手艺没丢，总算在巷口站稳了脚跟。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_join_restaurant_kitchen_chef1
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      knowledge: 4
+      wealth: 7
+      network: 3
+    setTags:
+      - job:tech
+      - career:service
+    removeTags: []
+    setFlags:
+      - food_craft_master
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 后厨炉灶前一站十几年，你从切墩打荷干到了掌勺厨师长，一道拿手菜让老食客专程登门。
+  attributionNote: ""
+  milestoneScore: 26
+- id: act_join_restaurant_kitchen_chef2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      knowledge: 3
+    setTags:
+      - career:service
+    removeTags: []
+    setFlags:
+      - food_craft_master
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 饭店包吃包住还能学手艺，你把面点与家常菜练得十分地道，逢年过节家里都指望你露一手。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_play_safe_entry_job_unit1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      health: 1
+      spirit: 1
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 按时上下班的工厂工作让你不用担风险，旱涝保收的工资养活着自己。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_play_safe_entry_job_unit2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      family: 3
+    setTags:
+      - job:freelance
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你放弃了创业的念头，找了份离家近的安稳活计，日子平平淡淡。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_go_abroad_study_return_scholar
+  weight: 1.4
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 62
+  effects:
+    add:
+      knowledge: 14
+      network: 10
+      spirit: 8
+      wealth: -4
+    setTags:
+      - edu:master
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - overseas_return
+      - college_grad
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 异国实验室的日夜苦读换来了真才实学，学成归国后你被高校/研究院聘为骨干，带回的不仅是文凭更是国际视野。
+  attributionNote: 长期学识积累在国际平台变现
+  milestoneScore: 44
+- id: act_go_abroad_study_return_adapter
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 10
+      network: 7
+      spirit: 4
+    setTags:
+      - edu:college
+      - job:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - overseas_return
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在语言与文化的碰撞中你迅速成长，回国后进了外企或涉外机构，做起了连接海内外的桥梁工作。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_stay_domestic_grad_job_college
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 56
+  effects:
+    add:
+      knowledge: 10
+      spirit: 4
+    setTags:
+      - edu:master
+      - job:student
+    removeTags: []
+    setFlags:
+      - college_grad
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你留在了国内继续攻读研究生，在熟悉的学术环境里深耕专业方向。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_stay_domestic_grad_job_work
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      network: 3
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 放弃留学后你直接进了国内一家发展前景不错的企业，把外语用在出口业务上。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_abroad_work_years_return_earn
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 18
+      network: 5
+      spirit: -3
+    setTags:
+      - loc:migrant
+      - career:tech
+    removeTags:
+      - loc:local
+      - job:student
+    setFlags:
+      - overseas_return
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在海外的项目工地上熬了几年，汇率差让你攒下了一笔可观的本钱，回国后回到亲人身边重新安家。
+  attributionNote: ""
+  milestoneScore: 28
+- id: act_abroad_work_years_return_lonely
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 12
+      spirit: -8
+      family: -6
+    setTags:
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - overseas_return
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 异国他乡的孤独和时差让亲情生疏了不少，虽然攒下了钱，回国后才发觉错过了太多家庭时光。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_attend_night_college_degree
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 40
+  effects:
+    add:
+      knowledge: 9
+      spirit: 7
+      wealth: 3
+    setTags:
+      - edu:college
+    removeTags: []
+    setFlags:
+      - late_degree
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几个春秋的周末与夜晚都泡在课堂里，当你终于领到成人高等教育毕业证书时，眼眶竟然有些发热。
+  attributionNote: ""
+  milestoneScore: 34
+- id: act_attend_night_college_part
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      spirit: 3
+    setTags:
+      - edu:senior
+    removeTags: []
+    setFlags:
+      - late_degree
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 虽然因家事耽搁了两门考试延了毕业，但系统学过的专业知识让你的工作能力上了一个台阶。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_focus_skill_not_paper_expert1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      knowledge: 4
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你不信一张纸的魔力，把业务里的疑难杂症一个个啃下来，成了行业里公认的实战派。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_focus_skill_not_paper_expert2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 业余时光你更愿意拿来休息和陪家人，日子不用绷得那么紧。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_apprentice_intangible_craft_inherit
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 35
+  effects:
+    add:
+      knowledge: 8
+      spirit: 8
+      wealth: -2
+      network: 4
+    setTags:
+      - career:service
+    removeTags: []
+    setFlags:
+      - craftsman_intangible
+      - self_taught
+    clearFlags: []
+  delayed:
+    - delayMonths: 84
+      conditions: []
+      effects:
+        add:
+          wealth: 8
+          network: 8
+          spirit: 6
+        setTags:
+          - job:merchant
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 文创集市和线上传播带火了老手艺，你的作品开始被外地收藏家慕名订购。
+  textVariants:
+    - text: 一针一线/一刀一刻皆是功夫，你在旁人看不懂的慢活里找到了内心的宁静，老师傅把压箱底的绝活传给了你。
+  attributionNote: ""
+  milestoneScore: 36
+- id: act_apprentice_intangible_craft_slow
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      spirit: 4
+      wealth: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - craftsman_intangible
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 学艺清苦且回报极慢，有几次你都想撂挑子，可每次看见成品诞生的光彩又咬牙留了下来。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_learn_modern_trade_tech1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      wealth: 6
+      network: 2
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags: []
+    setFlags:
+      - self_taught
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 现代维修与电气技术虽然枯燥，但需求旺盛，学成后找活干不愁没有饭碗。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_learn_modern_trade_tech2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      knowledge: 4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 培训班出来以后你从学徒做起，手艺日渐娴熟，接活越来越顺手。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_go_pearl_river_factory_remit
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 5
+      family: 3
+      health: -4
+    setTags:
+      - job:factory
+      - career:factory
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - remittance_worker
+      - migrant_experience
+      - first_job_settled
+    clearFlags: []
+  delayed:
+    - delayMonths: 48
+      conditions: []
+      effects:
+        add:
+          family: 5
+          wealth: -3
+        setTags: []
+        removeTags: []
+        setFlags: []
+        clearFlags: []
+      note: 寄回家的钱翻盖了老家的砖瓦房，母亲在电话里笑得合不拢嘴，催你过年一定回来。
+  textVariants:
+    - text: 流水线上的日夜加班换来一张张汇款单，村里人都夸你家出了个有出息、顾家的孩子。
+  attributionNote: 异地务工红利支撑起家庭生计
+  milestoneScore: 26
+- id: act_go_pearl_river_factory_save
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      health: -5
+      spirit: -3
+    setTags:
+      - job:factory
+      - career:factory
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - remittance_worker
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在异乡出租屋里省吃俭用，你把大部分工资存起来寄回老家，自己却几年没添一件新衣。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_stay_hometown_county_work_local1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 7
+      wealth: 3
+      health: 2
+    setTags:
+      - job:farming
+      - career:farming
+    removeTags:
+      - loc:migrant
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你没去远方漂泊，留在老家照看田地、农闲赶集卖点土产，一家人守在一起其乐融融。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_stay_hometown_county_work_local2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 6
+      wealth: 2
+      network: 3
+    setTags:
+      - job:freelance
+    removeTags:
+      - loc:migrant
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在县城打零工虽然发不了大财，但父母生病时你能第一时间端茶送水。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_start_cross_border_biz_boom
+  weight: 1.2
+  conditions:
+    - op: attrGte
+      attr: network
+      value: 40
+  effects:
+    add:
+      wealth: 18
+      network: 10
+      spirit: 7
+      health: -3
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags:
+      - cross_border_biz
+      - entrepreneur
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你跑口岸、谈汇率、盯货柜，生意从周边省份一路做到了东南亚和中亚，办公室里多了几部不同时区的电话。
+  attributionNote: 人脉资源在口岸贸易中变现
+  milestoneScore: 38
+- id: act_start_cross_border_biz_loss
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -14
+      spirit: -7
+      knowledge: 6
+      network: 3
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags:
+      - cross_border_biz
+      - startup_failed
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一批货压在海关/口岸政策变动里砸在了手上，亏了本的你交了一笔昂贵的学费，对国际生意再不敢轻易下重注。
+  attributionNote: ""
+  milestoneScore: 22
+- id: act_do_domestic_small_biz_ok1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      network: 4
+      spirit: 2
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags:
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 做熟不做生，你在省内批发市场摆摊倒货，挣的是看得见摸得着的辛苦钱。
+  attributionNote: ""
+  milestoneScore: 14
+- id: act_do_domestic_small_biz_ok2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      family: 4
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 小本生意薄利多销，守着摊位也能把小家照顾得妥妥帖帖。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_chase_big_city_dream_breakthrough
+  weight: 1.1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 46
+  effects:
+    add:
+      spirit: 10
+      network: 8
+      wealth: 9
+      knowledge: 4
+    setTags:
+      - loc:urban
+      - job:tech
+      - career:tech
+    removeTags:
+      - loc:local
+      - job:none
+    setFlags:
+      - had_big_dream
+      - migrant_experience
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 住着城中村隔断间啃着馒头熬过第一年，你凭本事挤进了梦想的行业，站在写字楼落地窗前看夜景时觉得一切都值。
+  attributionNote: ""
+  milestoneScore: 34
+- id: act_chase_big_city_dream_settler
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 5
+      wealth: 4
+      network: 6
+      family: -2
+    setTags:
+      - loc:migrant
+      - job:freelance
+    removeTags:
+      - loc:local
+    setFlags:
+      - had_big_dream
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 大城市没有想象中遍地黄金，但你在这里留下了足迹，从籍籍无名的外乡人变成了能独当一面的“新市民”。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_chase_creative_dream_work
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 45
+  effects:
+    add:
+      knowledge: 8
+      spirit: 8
+      network: 5
+      wealth: -3
+    setTags:
+      - job:freelance
+      - career:service
+    removeTags: []
+    setFlags:
+      - had_big_dream
+      - published_writer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 跑剧组做场记、给杂志写稿、在画室打零工，艰苦的文艺江湖里你终于写出了第一批署名作品。
+  attributionNote: ""
+  milestoneScore: 30
+- id: act_chase_creative_dream_taste
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      knowledge: 5
+      wealth: -4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - had_big_dream
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 梦想没有立刻开花结果，你在底层摸爬滚打却结识了一群有趣的人，青春因为有了热爱而滚烫。
+  attributionNote: ""
+  milestoneScore: 18
+- id: act_settle_local_practical_steady1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 6
+      wealth: 4
+      health: 2
+    setTags:
+      - job:farming
+      - career:farming
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你把心收回了家，踏实经营自家的田地与家务，四季分明的小日子过得有滋有味。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_settle_local_practical_steady2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      network: 3
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 本地工厂/单位里熟人熟脸，工作上手很快，你也开始为自己的小日子精打细算。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_learn_beef_noodle_master
+  weight: 1.4
+  conditions:
+    - op: attrGte
+      attr: spirit
+      value: 35
+  effects:
+    add:
+      knowledge: 5
+      wealth: 11
+      network: 6
+      spirit: 8
+    setTags:
+      - job:merchant
+      - career:service
+    removeTags: []
+    setFlags:
+      - food_craft_master
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 揉面、溜条、拉面一气呵成，辣子泼得喷香，几年后你盘下铺面挂起自己的牛肉面招牌，每天天不亮就有人排队。
+  attributionNote: 兰州本地饮食文化底蕴成就个人手艺
+  milestoneScore: 36
+- id: act_learn_beef_noodle_cook
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 7
+      network: 4
+    setTags:
+      - job:tech
+      - career:service
+    removeTags: []
+    setFlags:
+      - food_craft_master
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 学成出师后你在几家老面馆掌勺拉面，老主顾吃一口面就知道是出自你手。
+  attributionNote: ""
+  milestoneScore: 24
+- id: act_leave_noodle_study_work_office
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 4
+      wealth: 4
+    setTags:
+      - job:cadre
+    removeTags: []
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你没学拉面，找了份单位后勤或文员的差事，端上了规矩安稳的饭碗。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_leave_noodle_study_work_factory
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      health: -2
+    setTags:
+      - job:factory
+      - career:factory
+    removeTags: []
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你去了兰州的化工厂或机械厂当工人，在机器旁挣一份踏实的薪水。
+  attributionNote: ""
+  milestoneScore: 12
+- id: act_join_rural_special_teacher_village
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      spirit: 8
+      knowledge: 4
+      network: 5
+      family: -1
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags:
+      - job:student
+    setFlags:
+      - village_teacher
+      - became_teacher
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 崎岖的山路也没能挡住你每月去家访的脚步，你在乡村黑板上一笔一画写下外面的世界，成了孩子们心里的大英雄。
+  attributionNote: ""
+  milestoneScore: 34
+- id: act_join_rural_special_teacher_return
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      spirit: 4
+      network: 4
+    setTags:
+      - job:teacher
+      - career:teacher
+    removeTags:
+      - job:student
+    setFlags:
+      - became_teacher
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几年基层服务期满考核优秀，你顺利转入正式编制，在讲台上扎下了根。
+  attributionNote: ""
+  milestoneScore: 26
+- id: act_take_urban_campus_offer_corp1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      knowledge: 4
+      spirit: 3
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你拎着装着被褥的箱子住进了公司公寓，城市写字楼的节奏虽然快，但薪水与上升空间让你充满干劲。
+  attributionNote: ""
+  milestoneScore: 20
+- id: act_take_urban_campus_offer_corp2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 6
+      network: 4
+    setTags:
+      - job:merchant
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了城里的贸易公司跑业务，天南海北地出差让你迅速褪去了学生气。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_train_for_craft_contest_win
+  weight: 1.3
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 38
+  effects:
+    add:
+      knowledge: 8
+      wealth: 9
+      spirit: 8
+      network: 4
+    setTags:
+      - job:tech
+      - career:tech
+    removeTags:
+      - job:factory
+    setFlags:
+      - master_engineer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 一把卡尺量出分毫不差的精度，你在技术比武中拿下名次获评技师，从普通工人晋升为厂里的技术中坚。
+  attributionNote: 长期一线积累在比武中爆发
+  milestoneScore: 32
+- id: act_train_for_craft_contest_skill
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      spirit: 4
+      wealth: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - self_taught
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 虽然比赛只拿了三等奖，你的手活精度在车间里已数一数二，带起徒弟来有模有样。
+  attributionNote: ""
+  milestoneScore: 16
+- id: act_do_routine_line_work_steady1
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      health: 1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每天保质保量完成定额，你不争先进也不落后，工资按时到账就很知足。
+  attributionNote: ""
+  milestoneScore: 10
+- id: act_do_routine_line_work_steady2
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 3
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 按部就班的日子里，你把精力留给了下班后的烟火生活。
+  attributionNote: ""
+  milestoneScore: 8

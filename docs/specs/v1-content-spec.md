@@ -26,6 +26,7 @@
   - `{ "op": "locationIn", "values": string[] }`
   - `{ "op": "familyClassIn", "values": ("poor" | "modest" | "middle" | "well_off")[] }`
   - `{ "op": "eraTagIn", "values": string[] }`
+  - `{ "op": "causeOfDeathIs", "value": "natural" | "health" }`（用于结局判定：`natural` 表示已死亡且健康值仍 > 0 的自然寿终，`health` 表示健康耗尽归零导致的病逝）
 - 效果节点（`Effects`）：`{ "add"?: Partial<Record<AttrKey, number>>, "setTags"?: string[], "removeTags"?: string[], "setFlags"?: string[], "clearFlags"?: string[] }`。
 
 ## 3. 出生年份、地点与家庭生成
@@ -40,5 +41,13 @@
 - 覆盖 1900–2100 年。
 - 2026 年及以前发生的事件：必须有非空 `sources`（书名/档案/官方文献名等可查证出处）；只查到年份的资料 `precision` 只能是 `year`，`start` 写 `"YYYY"`（4 位年份），不得写具体月日。
 - 2027 年及以后的事件：必须 `isProjection: true`，文本写成趋势推演。
-- 内容校验器额外检查：所有 `Situation` 的 `actionIds` 引用存在；`Action` 的 `outcomeIds` 引用存在；`Situation` 与 `Ending` 静态条件非永假（年龄区间、年份区间等下界不大于上界）且通过批量模拟动态覆盖验证可达性。
-- 首版纵向切片：出生年份 `1978`、`2008`；地点 `shanghai`、`lanzhou`；男女两种性别。切片包含约 30 个处境模板（其中 0–6 岁命运卡模板 ≥ 6 个）、8 个结局。
+- 内容校验器额外检查：所有 `Situation` 的 `actionIds` 引用存在；`Action` 的 `outcomeIds` 引用存在；`Situation` 与 `Ending` 静态条件非永假（年龄区间、年份区间等下界不大于上界）、存在 `conditions: []` 且 `priority <= 0` 的无条件兜底结局，并通过批量模拟动态覆盖验证可达性。
+
+## 5. 首版完整内容规模（`contentVersion: "1.0.0-v1"`）
+
+- 起点：10 个出生年份 × 8 个地点 = 80 张起点卡；男女均可选。
+- 时间线事件：`80` 个 WorldEvent（其中 2027 年及以后 4 个推演事件显式标记 `isProjection: true`，历史事件均附 `sources`）。
+- 处境：`120` 个（`fate` 命运卡 8 个 + `choice` 抉择 112 个），按童年求学、青年起步、中年家庭/迁徙/婚姻/创业、晚年与年代地域特色四批扩充，文件分别为 `situations/slice-situations.yaml` 与 `situations/exp-01..04-*.yaml`。
+- 行为与结果：`262` 个 Action、`478` 个 Outcome、`500` 条结果叙事变体。
+- 结局：`48` 个 Ending，分为病逝细分层（P195–210）、标志成就/个人轨迹层（P165–189）、变故与关系层、退休身份与生活方式层、病逝通用层与寿终普通生活出口（`priority: 6`）及无条件 P0 兜底结局 `end_long_life_ordinary`（`priority: 0`）。
+- 履历标签：除 `job:*`（当前职业，互斥，退休后会被 `job:retired` 替换）外，使用不参与互斥分组的 `career:factory` / `career:farming` / `career:teacher` / `career:medical` / `career:tech` / `career:service` 记录曾经从事过的职业轨迹，使“退休老工人”“返乡务农”等结局在身份变更后仍能准确判定。

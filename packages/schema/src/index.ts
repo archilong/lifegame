@@ -50,7 +50,8 @@ export type Condition =
   | { op: "genderIs"; value: Gender }
   | { op: "locationIn"; values: string[] }
   | { op: "familyClassIn"; values: FamilyClass[] }
-  | { op: "eraTagIn"; values: string[] };
+  | { op: "eraTagIn"; values: string[] }
+  | { op: "causeOfDeathIs"; value: "natural" | "health" };
 
 const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("attrGte"), attr: AttrKeySchema, value: z.number() }),
@@ -68,6 +69,7 @@ const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("locationIn"), values: z.array(z.string().min(1)).min(1) }),
   z.object({ op: z.literal("familyClassIn"), values: z.array(FamilyClassSchema).min(1) }),
   z.object({ op: z.literal("eraTagIn"), values: z.array(z.string().min(1)).min(1) }),
+  z.object({ op: z.literal("causeOfDeathIs"), value: z.enum(["natural", "health"]) }),
 ]);
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
@@ -182,7 +184,13 @@ export const OutcomeSchema = z.object({
   id: z.string().min(1),
   weight: z.number().positive().default(1),
   conditions: z.array(ConditionSchema).default([]),
-  effects: EffectsSchema.default({ add: {}, setTags: [], removeTags: [], setFlags: [], clearFlags: [] }),
+  effects: EffectsSchema.default({
+    add: {},
+    setTags: [],
+    removeTags: [],
+    setFlags: [],
+    clearFlags: [],
+  }),
   delayed: z.array(DelayedEffectSpecSchema).default([]),
   textVariants: z.array(TextVariantSchema).min(1),
   attributionNote: z.string().default(""),

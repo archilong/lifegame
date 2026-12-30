@@ -1,0 +1,1467 @@
+- {
+    id: o_prodigy_contest_win,
+    weight: 1.4,
+    conditions: [{ op: attrGte, attr: knowledge, value: 52 }],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 6, network: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [child_prodigy],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        { text: "你捧回一张县里的竞赛奖状，校长把它贴进了橱窗，全家把那张纸看了又看。" },
+        {
+          text: "竞赛获奖的消息传到街坊耳朵里，连平时最严肃的老学究都夸你“是块读书的好料”。",
+          conditions: [{ op: locationIn, values: [lanzhou, wuhan] }],
+        },
+      ],
+    attributionNote: "早年学业积累在竞赛中得到放大",
+    milestoneScore: 30,
+  }
+- {
+    id: o_prodigy_contest_ordinary,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [child_prodigy],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "去了更大的考场才发现强手如林，虽然没得奖，眼界倒是开阔了不少。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_balanced_school_steady,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 6, health: 2, family: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你不贪多求快，把课本上的每一道例题都吃透，成绩稳稳排在班级中上游。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_balanced_school_curiosity,
+    weight: 1,
+    conditions: [{ op: familyClassIn, values: [middle, well_off] }],
+    effects:
+      {
+        add: { knowledge: 7, spirit: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "家里给你添了几本课外读物，课本之外的天地让你觉得学习并不是苦差事。" }],
+    attributionNote: "殷实的家庭条件支持了课外阅读",
+    milestoneScore: 12,
+  }
+- {
+    id: o_teach_siblings_warm,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, family: 6 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [sibling_bond],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你在小炕桌/小板凳上教弟弟妹妹认字，教别人的时候自己反而记得更牢。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_teach_siblings_know,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 5, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "给家里晚辈讲题练出了好口才，你发现自己讲起道理来一套一套的。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+
+- {
+    id: o_library_borrow_devour,
+    weight: 1.2,
+    conditions: [{ op: locationIn, values: [shanghai, beijing, wuhan, guangzhou] }],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "大城市的图书馆藏书丰富，你每个周末都泡在那里，从小说读到历史故事，眼界大开。" }],
+    attributionNote: "城市公共文化资源丰富了阅读",
+    milestoneScore: 16,
+  }
+- {
+    id: o_library_borrow_limited,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 5, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "文化馆那几排旧书架被你翻了个遍，纸页发黄的书香陪伴了你的少年时光。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_copy_books_diligent,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 6, spirit: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "一笔一画抄下来的书格外珍贵，封面上的牛皮纸也被你包得方方正正。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_copy_books_tired,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 3, health: -3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "抄到半夜手腕酸疼、眼睛发涩，抄了大半本终于放弃，但几个章节已经印在了脑子里。" }],
+    attributionNote: "",
+    milestoneScore: 8,
+  }
+- {
+    id: o_help_parents_earn_relief,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 6, wealth: 3, health: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你把割草卖的几毛钱交给母亲时，她摸着你的头半天没说出话来。" }],
+    attributionNote: "贫寒家庭中的互助增强了亲情",
+    milestoneScore: 12,
+  }
+- {
+    id: o_help_parents_earn_lag,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { wealth: 4, knowledge: -3, health: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [hardship_burden],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "家里的饭桌上是宽裕了一点，可你的功课渐渐跟不上同学的进度了。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_watch_craftsman_skill,
+    weight: 1.3,
+    conditions: [{ op: attrGte, attr: spirit, value: 40 }],
+    effects:
+      {
+        add: { knowledge: 4, spirit: 5, health: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [craft_interest, self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "老匠人看你心细手稳，愿意收你进门做半个徒弟，一门精巧的手艺在你心里扎了根。" }],
+    attributionNote: "",
+    milestoneScore: 20,
+  }
+- {
+    id: o_watch_craftsman_curiosity,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 3, spirit: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [craft_interest],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你没正经拜师，但常年蹲着看也学会了磨刀、理线等入门门道。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_go_back_study_focus,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 5, spirit: 1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你把心思收回到课堂，期末成绩单上的红勾多了好几个。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_go_back_study_focus2,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, family: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "父母见你安心念书很欣慰，晚饭特意给你卧了一个鸡蛋。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_work_study_hard_family,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { wealth: 5, family: 6, health: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [hardship_burden],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你帮家里分担了油盐钱，街坊夸你懂事，只是常常写完作业已是深夜。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_work_study_hard_exhaust,
+    weight: 1,
+    conditions: [{ op: attrLte, attr: health, value: 45 }],
+    effects:
+      {
+        add: { health: -6, knowledge: -4, wealth: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [weak_childhood],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "连轴转的劳作拖垮了你的身体，一场病下来，请了好几天的假。" }],
+    attributionNote: "原本体弱让过度劳累雪上加霜",
+    milestoneScore: 8,
+  }
+- {
+    id: o_study_first_help_less_ok,
+    weight: 1,
+    conditions: [{ op: attrGte, attr: knowledge, value: 48 }],
+    effects:
+      {
+        add: { knowledge: 6, family: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你用期末的好名次向父母证明了读书的价值，他们终于不再逼你多干活。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_study_first_help_less_guilt,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -3, family: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "功课是保住了，可看见父母疲惫的背影，你心里总有些说不出的愧疚。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_understand_parents_grow,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 6, health: 2, family: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "你早早学会了做饭、洗衣和照顾自己，比同龄孩子沉稳得多，把父母的辛苦记在心里。" }],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_understand_parents_lonely,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: -4, knowledge: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child, hardship_burden],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你表现得很懂事，可每到除夕村口传来鞭炮声时，总忍不住去路口张望。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_blame_parents_rebel,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: -6, knowledge: -5, family: -8 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child],
+        clearFlags: [],
+      },
+    delayed:
+      [
+        {
+          delayMonths: 48,
+          conditions: [],
+          effects:
+            {
+              add: { family: -4, spirit: -2 },
+              setTags: [],
+              removeTags: [],
+              setFlags: [],
+              clearFlags: [],
+            },
+          note: "少年时赌气拉下的距离，让后来几年的亲子关系始终有些别扭。",
+        },
+      ],
+    textVariants:
+      [
+        {
+          text: "父母从外地赶回来开了几次家长会，你越赌气成绩掉得越快，父子/母女之间像隔了一堵墙。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_blame_parents_thaw,
+    weight: 1,
+    conditions: [{ op: attrGte, attr: family, value: 50 }],
+    effects:
+      {
+        add: { family: 3, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "母亲在电话里哭着跟你解释了很久，你们之间的疙瘩终于慢慢解开了。" }],
+    attributionNote: "原本亲密的底子化解了隔阂",
+    milestoneScore: 10,
+  }
+- {
+    id: o_write_parents_letter_close,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 8, knowledge: 4, spirit: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child, sibling_bond],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "一封封按星期寄出的家信和汇款单一起来回，千山万水也割不断你和父母的牵挂。" }],
+    attributionNote: "",
+    milestoneScore: 18,
+  }
+- {
+    id: o_write_parents_letter_close2,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 6, knowledge: 5 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [left_behind_child],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "写信倒逼你练出了一手好字和清楚的表达，语文老师常在班里念你的作文。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+
+- {
+    id: o_join_art_team_stage,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 8, network: 5, knowledge: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [art_sports_tried, had_big_dream],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "舞台的聚光灯照亮你的那一刻，台下掌声雷动，你第一次在心里种下了一个文艺梦。" }],
+    attributionNote: "",
+    milestoneScore: 22,
+  }
+- {
+    id: o_join_art_team_hobby,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 6, knowledge: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [art_sports_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "虽然没能成为专业演员，画画和唱歌成了你一辈子解压的好朋友。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_join_sports_team_strong,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { health: 10, spirit: 5, network: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [art_sports_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "操场上的晨跑练出了一副好身板，田径比赛的名次也让班主任对你刮目相看。" }],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_join_sports_team_injury,
+    weight: 0.8,
+    conditions: [],
+    effects:
+      {
+        add: { health: -4, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [art_sports_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "一次跨栏训练扭伤了脚踝，医生叮嘱以后剧烈运动要量力而行。" }],
+    attributionNote: "",
+    milestoneScore: 8,
+  }
+- {
+    id: o_focus_main_subjects_up,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 6, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "抓大放小的策略很管用，你的期末排名往前蹿了一大截。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_focus_main_subjects_up2,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 5, family: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "把心思收回到课本后，父母逢人便夸你稳重省心。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_girl_insist_study_win,
+    weight: 1.5,
+    conditions: [{ op: attrGte, attr: knowledge, value: 42 }],
+    effects:
+      {
+        add: { spirit: 8, knowledge: 6, family: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "你第一次当着全家人的面说出“我想继续念”，你的倔强让父母最终点了头，那年春天你背上了新书包。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 26,
+  }
+- {
+    id: o_girl_insist_study_struggle,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 3, family: -4, knowledge: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "家里勉强同意让你再读半年试试，你攥紧了书角，暗暗发誓一定要用成绩争口气。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_girl_help_home_filial,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 8, health: 2, knowledge: -3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice, filial_piety],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "你退学/少读几年后成了母亲最得力的帮手，喂猪、做饭、带弟妹样样利落，只是夜深人静时会翻翻旧课本。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_girl_help_home_late_study,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 5, knowledge: 2, spirit: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你把大部分时间给了家务，只偶尔在纳鞋底或烧火的间隙认几个字。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_girl_study_night_self,
+    weight: 1.2,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 7, spirit: 5, health: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice, self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "煤油灯熏黑了鼻孔也没挡住你认字，三年下来你硬是把中学课本啃完了大半。" }],
+    attributionNote: "",
+    milestoneScore: 22,
+  }
+- {
+    id: o_girl_study_night_tired,
+    weight: 0.8,
+    conditions: [{ op: attrLte, attr: health, value: 45 }],
+    effects:
+      {
+        add: { health: -5, knowledge: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [girl_schooling_choice],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "白天劳作晚上熬夜让你常常头晕，自学进度断断续续，但你从未真正放下书本。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_go_sentdown_rural_harden,
+    weight: 1.2,
+    conditions: [{ op: attrGte, attr: health, value: 45 }],
+    effects:
+      {
+        add: { health: 3, spirit: 7, network: 6, knowledge: -3, family: -3 },
+        setTags: [loc:migrant],
+        removeTags: [loc:local],
+        setFlags: [sentdown_youth, migrant_experience],
+        clearFlags: [],
+      },
+    delayed:
+      [
+        {
+          delayMonths: 84,
+          conditions: [],
+          effects:
+            {
+              add: { knowledge: 3, network: 3 },
+              setTags: [],
+              removeTags: [],
+              setFlags: [],
+              clearFlags: [],
+            },
+          note: "在乡下一起扛过锄头的知青伙伴，回城后成了彼此一辈子的交情。",
+        },
+      ],
+    textVariants:
+      [{ text: "黄土坡/黑土地上的几年插队把你磨得吃苦耐劳，和老乡与知青伙伴结下了过命的交情。" }],
+    attributionNote: "艰苦岁月锻炼出韧劲与人脉",
+    milestoneScore: 26,
+  }
+- {
+    id: o_go_sentdown_rural_hard,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { health: -7, spirit: -4, family: -4, knowledge: -2 },
+        setTags: [loc:migrant],
+        removeTags: [loc:local],
+        setFlags: [sentdown_youth, migrant_experience, hardship_burden],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "离乡后的口粮不足、水土不服和想家让你度日如年，不知道这样的日子什么时候才是个头。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_try_stay_city_factory_in,
+    weight: 1,
+    conditions: [{ op: familyClassIn, values: [middle, well_off] }],
+    effects:
+      {
+        add: { wealth: 6, network: 3, health: -1 },
+        setTags: [job:factory, career:factory],
+        removeTags: [job:student],
+        setFlags: [sentdown_youth, state_owned_worker, first_job_settled],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "家里托了关系让你留在城里的街道小厂/国营厂当了学徒工，避开了下乡的风浪。" }],
+    attributionNote: "家庭人脉帮忙争取到留城名额",
+    milestoneScore: 22,
+  }
+- {
+    id: o_try_stay_city_factory_sent,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { health: -4, spirit: -3, network: 3 },
+        setTags: [loc:migrant],
+        removeTags: [loc:local],
+        setFlags: [sentdown_youth, migrant_experience],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "留城名额有限没轮到你，最终还是上了去乡下的卡车，好在一批老同学与你同行。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+
+- {
+    id: o_secret_study_books_know,
+    weight: 1.3,
+    conditions: [{ op: attrGte, attr: spirit, value: 38 }],
+    effects:
+      {
+        add: { knowledge: 9, spirit: 5 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "没有老师督促，你靠着对数字和文字的痴迷自学完了代数与物理，心里那盏求知的灯一直没灭。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 22,
+  }
+- {
+    id: o_secret_study_books_scarce,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "能找到的书零零碎碎，你东拼西凑地读，学到的多是些杂学知识，却也乐在其中。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_learn_workshop_skill_hand,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, wealth: 5, network: 3 },
+        setTags: [job:factory, career:factory],
+        removeTags: [job:student],
+        setFlags: [self_taught, first_job_settled],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "老师傅手把手教你锉铁块、看图纸，没读成多少书却练出了一身过硬的钳工本领。" }],
+    attributionNote: "",
+    milestoneScore: 18,
+  }
+- {
+    id: o_learn_workshop_skill_base,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 3, network: 4 },
+        setTags: [job:factory, career:factory],
+        removeTags: [job:student],
+        setFlags: [self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "车间里活多书少，你跟着师傅打下手，学会了不少机器维修的基本功。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+
+- {
+    id: o_enter_zhongzhuan_admit,
+    weight: 1.4,
+    conditions: [{ op: attrGte, attr: knowledge, value: 42 }],
+    effects:
+      {
+        add: { knowledge: 5, wealth: 7, spirit: 5 },
+        setTags: [edu:senior],
+        removeTags: [],
+        setFlags: [vocational_training, career:tech],
+        clearFlags: [],
+      },
+    delayed:
+      [
+        {
+          delayMonths: 72,
+          conditions: [],
+          effects:
+            {
+              add: { wealth: 8, network: 3 },
+              setTags: [job:tech],
+              removeTags: [job:student],
+              setFlags: [first_job_settled],
+              clearFlags: [],
+            },
+          note: "中专毕业后按政策分到对口单位，十九二十岁就有了稳定工资。",
+        },
+      ],
+    textVariants:
+      [{ text: "你如愿考进中专，不仅户口迁进了城，每月还有助学金发，全家人都松了一口气。" }],
+    attributionNote: "",
+    milestoneScore: 24,
+  }
+- {
+    id: o_enter_zhongzhuan_miss,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "中专报考人数太多分数线水涨船高，你差了几分落榜，只能转头再谋出路。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_insist_high_school_pass,
+    weight: 1.2,
+    conditions: [{ op: attrGte, attr: knowledge, value: 50 }],
+    effects:
+      {
+        add: { knowledge: 7, spirit: 4 },
+        setTags: [edu:senior],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你把目光放得更长远，顺利升入重点高中，朝大学的门槛又迈进了一步。" }],
+    attributionNote: "",
+    milestoneScore: 20,
+  }
+- {
+    id: o_insist_high_school_ordinary,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -1 },
+        setTags: [edu:senior],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你进了普通高中的平行班，高考那座独木桥依然横在前方。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+
+- {
+    id: o_repeat_gaokao_year_pass,
+    weight: 1.2,
+    conditions: [{ op: attrGte, attr: knowledge, value: 48 }],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 8, family: 4 },
+        setTags: [edu:college, job:student],
+        removeTags: [job:none, job:factory],
+        setFlags: [gaokao_winner, college_grad, gaokao_failed_once],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "复读教室里那一年的孤灯与试卷没有白费，第二年夏天你终于拿到了梦寐以求的大学录取通知书！",
+        },
+      ],
+    attributionNote: "扎实的学识基础在复读中兑现",
+    milestoneScore: 42,
+  }
+- {
+    id: o_repeat_gaokao_year_again,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: -8, knowledge: 3, wealth: -4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [gaokao_failed_once, had_big_dream],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "二战高考依然名落孙山，你把试卷叠好收进抽屉最底层，决定不再死磕这一条路。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_find_work_after_exam_factory,
+    weight: 1.2,
+    conditions: [{ op: yearLte, value: 2005 }],
+    effects:
+      {
+        add: { wealth: 7, network: 3, knowledge: -1 },
+        setTags: [job:factory, career:factory],
+        removeTags: [job:student],
+        setFlags: [gaokao_failed_once, first_job_settled],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "你没再留恋校园，托人进了一家工厂/建筑队挣钱，第一个月领到工资时觉得自食其力也挺好。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_find_work_after_exam_temp,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { wealth: 5, network: 3, spirit: -2 },
+        setTags: [job:freelance],
+        removeTags: [job:student],
+        setFlags: [gaokao_failed_once, first_job_settled],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "在人才市场转了一个多月后，你先找了份销售/文员/零工的活干着，边挣钱边看清社会。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_self_study_exam_good,
+    weight: 1,
+    conditions: [{ op: attrGte, attr: knowledge, value: 50 }],
+    effects:
+      {
+        add: { knowledge: 7, spirit: 4 },
+        setTags: [edu:college],
+        removeTags: [],
+        setFlags: [self_taught, college_grad, gaokao_failed_once],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "白天下班后骑车赶去夜校听课，几年后你捧回了自学考试的大专/本科文凭，含金量一点也不含糊。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 28,
+  }
+- {
+    id: o_self_study_exam_slow,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 5, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [self_taught, gaokao_failed_once],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "自考的十几门课啃起来不容易，你一门一门慢慢考，学习已经成了生活的一部分。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+
+- {
+    id: o_pay_town_school_better,
+    weight: 1.3,
+    conditions: [{ op: attrGte, attr: knowledge, value: 45 }],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [town_school_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "县城中学的教学进度快、习题多，你咬紧牙关跟上了节奏，眼界和成绩一起往上蹿。" }],
+    attributionNote: "更好的师资放大了个人努力",
+    milestoneScore: 20,
+  }
+- {
+    id: o_pay_town_school_pressure,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -4, family: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [town_school_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "借读生要额外交钱又受冷眼，每次伸手向家里要生活费你都张不开嘴，压力让你有些喘不过气。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_stay_hometown_school_warm,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 6, health: 3, knowledge: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [town_school_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "在家附近上学不用挤宿舍，每天能吃到热饭，乡土熟人社会给了你踏实的安全感。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_stay_hometown_school_plain,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 3, spirit: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [town_school_tried],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "留在家乡学校读书虽然清苦，但和老师同学熟稔，日子自在平稳。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_become_old_apprentice_master,
+    weight: 1.2,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 6, network: 5, wealth: 4 },
+        setTags: [career:service],
+        removeTags: [],
+        setFlags: [first_job_settled, self_taught],
+        clearFlags: [],
+      },
+    delayed:
+      [
+        {
+          delayMonths: 36,
+          conditions: [],
+          effects:
+            {
+              add: { wealth: 6, network: 3 },
+              setTags: [job:freelance],
+              removeTags: [],
+              setFlags: [],
+              clearFlags: [],
+            },
+          note: "学徒期满出师后，你靠师傅给引荐的客户开始独立接活，收入渐渐稳定。",
+        },
+      ],
+    textVariants:
+      [
+        { text: "师傅把真本事倾囊相授，三年后你顺利出师，街坊都知道你有一门拿得出手的绝活。" },
+        {
+          text: "从磨刀、量尺到独立做成第一套活计，你比同龄人早一步在社会里站稳了脚跟。",
+          conditions: [{ op: yearLte, value: 1960 }],
+        },
+      ],
+    attributionNote: "手艺传承与师傅人脉",
+    milestoneScore: 24,
+  }
+- {
+    id: o_become_old_apprentice_chores,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { health: -2, spirit: 2, knowledge: 3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [first_job_settled, self_taught],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "头两年净是给师傅倒痰盂、跑腿打杂，真正的手艺活儿只让你在旁边看着，熬人却磨性子。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_refuse_apprentice_study_scholar,
+    weight: 1.2,
+    conditions: [{ op: attrGte, attr: knowledge, value: 48 }],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 4 },
+        setTags: [edu:senior],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你执拗地留在了书桌前，靠着优异的成绩一路升学，走出了老街的深巷。" }],
+    attributionNote: "",
+    milestoneScore: 20,
+  }
+- {
+    id: o_refuse_apprentice_study_average,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 4, spirit: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "拒绝学徒后你又多读了几年书，虽然没考上名校，多认的字后来总算派上了用场。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_dorm_make_friends_popular,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { network: 8, spirit: 5, family: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "宿舍八个人处得像亲兄弟/亲姐妹，熄灯后的卧谈会聊理想聊未来，你成了人缘最好的那一个。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_dorm_make_friends_distract,
+    weight: 0.8,
+    conditions: [],
+    effects:
+      {
+        add: { network: 7, spirit: 5, knowledge: -4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "周末总被室友拉着去打球或逛夜市，哥们义气是有了，成绩却悄悄滑落了几名。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_dorm_focus_study_top,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 8, spirit: 2, health: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "宿舍的喧嚣仿佛与你无关，你在英语单词和物理公式里找到了自己的节奏。" }],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_dorm_focus_study_eyes,
+    weight: 0.8,
+    conditions: [],
+    effects:
+      {
+        add: { knowledge: 6, health: -3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "长期熬夜手电看书让你早早戴上了厚眼镜，不过考试名次确实漂亮。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_dorm_call_home_comfort,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 6, spirit: 5, network: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "家书里夹着的干粮和五块钱让你知道家里一直惦记着你，想家的夜里也有了底气。" }],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_dorm_call_home_dependent,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { family: 4, spirit: 1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [boarding_first],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "每个周末你都急着往家赶，在熟悉的小屋里吃顿饱饭又满血复活。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+
+- {
+    id: o_seek_teacher_help_fair,
+    weight: 1.2,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 4, network: 2, knowledge: 2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [
+        {
+          text: "班主任把事情查了个水落石出，当众批评了闹事的学生，你学会了遇到麻烦可以寻求公道。",
+        },
+      ],
+    attributionNote: "",
+    milestoneScore: 12,
+  }
+- {
+    id: o_seek_teacher_help_labeled,
+    weight: 0.8,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: -2, network: -3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "老师批评了对方，但班里有人给你扣上了“爱告状”的帽子，你倒也不太在乎。" }],
+    attributionNote: "",
+    milestoneScore: 8,
+  }
+- {
+    id: o_stand_up_self_respect,
+    weight: 1,
+    conditions: [{ op: attrGte, attr: health, value: 45 }],
+    effects:
+      {
+        add: { spirit: 8, network: 4, health: -2 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "你硬气地顶了回去，对方看你不好惹便不再找茬，经过这事你在班里反倒有了几分威信。" }],
+    attributionNote: "",
+    milestoneScore: 16,
+  }
+- {
+    id: o_stand_up_self_hurt,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { health: -7, spirit: -4, wealth: -3 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "推搡中你摔破了膝盖还被记了过，躺在家里养伤时才觉得冲动实在不划算。" }],
+    attributionNote: "",
+    milestoneScore: 10,
+  }
+- {
+    id: o_make_peace_peer_friend,
+    weight: 1.2,
+    conditions: [{ op: attrGte, attr: spirit, value: 40 }],
+    effects:
+      {
+        add: { network: 6, spirit: 4 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants:
+      [{ text: "你把话说开了，对方其实也是一时意气用事，不打不相识，后来你们竟成了最好的朋友。" }],
+    attributionNote: "",
+    milestoneScore: 14,
+  }
+- {
+    id: o_make_peace_peer_ignore,
+    weight: 1,
+    conditions: [],
+    effects:
+      {
+        add: { spirit: 3, network: -1 },
+        setTags: [],
+        removeTags: [],
+        setFlags: [peer_conflict_resolved],
+        clearFlags: [],
+      },
+    delayed: [],
+    textVariants: [{ text: "你不跟他们一般见识，各走各的路，时间一长那点芥蒂也就淡了。" }],
+    attributionNote: "",
+    milestoneScore: 8,
+  }

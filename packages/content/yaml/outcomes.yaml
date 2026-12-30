@@ -543,6 +543,7 @@
       knowledge: 2
     setTags:
       - job:factory
+      - career:factory
     removeTags: []
     setFlags:
       - state_owned_worker
@@ -692,6 +693,7 @@
       spirit: 3
     setTags:
       - job:factory
+      - career:factory
     removeTags: []
     setFlags:
       - state_owned_worker
@@ -829,6 +831,7 @@
       network: 4
     setTags:
       - job:factory
+      - career:factory
     removeTags:
       - job:student
       - job:none
@@ -1554,7 +1557,8 @@
       spirit: 4
     setTags: []
     removeTags: []
-    setFlags: []
+    setFlags:
+      - chronic_managed
     clearFlags: []
   delayed: []
   textVariants:
@@ -1797,6 +1801,7 @@
       wealth: 3
     setTags:
       - job:farming
+      - career:farming
     removeTags:
       - job:factory
     setFlags: []

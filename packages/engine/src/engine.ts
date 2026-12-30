@@ -27,7 +27,7 @@ import { stableStringify } from "./serialize.js";
 
 export const MAX_SIM_AGE = 105;
 export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 22;
-export const MIN_CHOICE_GAP_FLOOR_MONTHS = 30;
+export const MIN_CHOICE_GAP_FLOOR_MONTHS = 32;
 
 export interface ChoiceOptionView {
   action: Action;
@@ -298,7 +298,10 @@ function naturalAttrDrift(session: LifeSession): void {
   const state = session.state;
   if (state.age >= 66 && state.currentMonthIndex % 12 === 0) {
     const decay = state.age >= 88 ? 5 : state.age >= 80 ? 4 : state.age >= 73 ? 3 : 1.5;
-    state.attrs.health = clampAttr(state.attrs.health - decay);
+    // 晚年机能自然衰退：健康基数越低，基础代谢衰退越慢，避免人人都在 80 岁前后耗尽健康
+    const effectiveDecay =
+      state.attrs.health < 22 ? decay * 0.25 : state.attrs.health < 40 ? decay * 0.5 : decay;
+    state.attrs.health = clampAttr(state.attrs.health - effectiveDecay);
   }
   // 年少与中年平稳期的家底自然恢复/压力微调（温和，避免永久负循环）
   if (state.currentMonthIndex % 12 === 0 && state.age >= 18 && state.age < 65) {
@@ -314,6 +317,29 @@ function stepOneMonth(session: LifeSession, content: ContentBundle): void {
   syncWorldAndLocation(session, content);
   settleDelayed(session, content);
   naturalAttrDrift(session);
+  // 85 岁以后若身体底子尚在，存在自然寿终（非病死）的可能，健康越好越能活到高寿
+  if (
+    !session.state.ended &&
+    session.state.age >= 85 &&
+    session.state.attrs.health > 0 &&
+    session.state.currentMonthIndex % 12 === 0
+  ) {
+    const naturalDeathProb =
+      session.state.age >= 99
+        ? 0.55
+        : session.state.age >= 94
+          ? 0.3
+          : session.state.age >= 90
+            ? 0.16
+            : 0.08;
+    if (nextInt(session, 0, 999) < Math.round(naturalDeathProb * 1000)) {
+      session.state.causeOfDeath = session.state.causeOfDeath ?? "寿终正寝";
+      session.state.alive = false;
+      session.state.ended = true;
+      finishLife(session, content);
+      return;
+    }
+  }
   if (session.state.age >= MAX_SIM_AGE) {
     session.state.causeOfDeath = session.state.causeOfDeath ?? "寿终正寝";
     session.state.alive = false;
@@ -365,16 +391,34 @@ export function settleChoiceInternal(
   for (const key of effectAttrs) {
     const luck = jitter > 0 ? nextInt(session, -jitter, jitter) : 0;
     luckByAttr[key] = luck;
+    // 正向基础收益只受正向时代/地域/家庭修正加成，负向代价只被负向环境放大（不被减负放大伤害）
+    const rawBase = combinedBase[key] ?? 0;
+    const scaleMod = (m: number) => {
+      if (m === 0) return 0;
+      if (rawBase >= 0) return m > 0 ? m : m * 0.5;
+      return m < 0 ? m : -m * 0.4;
+    };
     const target = clampAttr(
       (state.attrs[key] ?? 50) +
         (combinedBase[key] ?? 0) +
-        mods.era[key] +
-        mods.region[key] +
-        mods.family[key] +
+        scaleMod(mods.era[key]) +
+        scaleMod(mods.region[key]) +
+        scaleMod(mods.family[key]) +
         mods.accumulation[key] +
         luck,
     );
-    finalDelta[key] = target - (state.attrs[key] ?? 50);
+    let delta = target - (state.attrs[key] ?? 50);
+    // 属性高位边际递减：避免长期正面选择把所有精神/亲情/人脉都推到满值失去区分度
+    if (delta > 0) {
+      const before = state.attrs[key] ?? 50;
+      const overflow70 = Math.max(0, before + delta - 70);
+      const overflow85 = Math.max(0, before + delta - 85);
+      delta -= overflow70 * 0.45 + overflow85 * 0.35;
+      delta = Math.round(delta);
+      finalDelta[key] = Math.min(delta, 100 - before);
+    } else {
+      finalDelta[key] = delta;
+    }
   }
   const attrsResult = applyDirectEffects(state, { ...outcome.effects, add: finalDelta });
   for (const key of Object.keys(combinedBase) as AttrKey[]) {

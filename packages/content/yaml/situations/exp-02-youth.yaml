@@ -1,0 +1,472 @@
+- id: exp_y_enter_village_teacher
+  kind: choice
+  title: 乡村代课与民办教师的机会
+  conditions:
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 28
+    - op: yearGte
+      value: 1952
+    - op: yearLte
+      value: 2005
+    - op: hasAnyTag
+      tags:
+        - edu:senior
+        - edu:junior
+        - edu:college
+    - op: flagNotSet
+      flag: village_teacher
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 老家村小学缺老师，校长托人捎信问你有没有兴趣来代课，工钱不高，但孩子们一双双眼睛亮得很。
+  actionIds:
+    - act_stay_village_teach
+    - act_go_city_factory_instead
+- id: exp_y_urban_teacher_exam
+  kind: choice
+  title: 师范毕业分配到学校
+  conditions:
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 30
+    - op: yearGte
+      value: 1980
+    - op: yearLte
+      value: 2026
+    - op: hasTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: became_teacher
+  weight: 22
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 毕业季你也拿到了教师资格证，家乡重点中学正在招新教师，讲台似乎是一条安稳又有意义的出路。
+  actionIds:
+    - act_become_teacher_college
+    - act_seek_business_job_instead
+- id: exp_y_military_enlist
+  kind: choice
+  title: 征兵体检合格的通知
+  conditions:
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 24
+    - op: yearGte
+      value: 1900
+    - op: yearLte
+      value: 2040
+    - op: notTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: military_veteran
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 街道/村里来动员征兵，你的体格检查样样合格，绿色军装在橱窗里显得格外精神。
+  actionIds:
+    - act_enlist_army_serve
+    - act_stay_civilian_work
+- id: exp_y_medical_nursing_entry
+  kind: choice
+  title: 医院扩招与卫校分配
+  conditions:
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 26
+    - op: yearGte
+      value: 1965
+    - op: yearLte
+      value: 2035
+    - op: hasAnyTag
+      tags:
+        - edu:senior
+        - edu:college
+    - op: flagNotSet
+      flag: healthcare_life
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 当地医院/卫生院急需护理和检验人员，报名通知贴在公告栏上，白衣天使的光环下是倒班与辛苦。
+  actionIds:
+    - act_enter_hospital_work
+    - act_choose_office_job
+- id: exp_y_engineer_entry
+  kind: choice
+  title: 进设计院还是下车间
+  conditions:
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 30
+    - op: yearGte
+      value: 1955
+    - op: yearLte
+      value: 2030
+    - op: hasAnyTag
+      tags:
+        - edu:college
+        - edu:senior
+    - op: flagNotSet
+      flag: master_engineer
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 毕业分配去向摆在你面前：去机关设计院画图纸体面清闲，去基层大车间跟项目苦累却能学到真东西。
+  actionIds:
+    - act_workshop_engineer_frontline
+    - act_design_institute_drafter
+- id: exp_y_green_energy_boom
+  kind: choice
+  title: 风电光伏与新能源的招人潮
+  conditions:
+    - op: yearGte
+      value: 2006
+    - op: yearLte
+      value: 2070
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 38
+    - op: flagNotSet
+      flag: green_energy_job
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 新能源产业园在郊外拔地而起，风电场、光伏组件和电池厂的招工启事贴满人才市场，薪水比老厂高出两成。
+  actionIds:
+    - act_join_green_energy
+    - act_stay_traditional_industry
+- id: exp_y_ai_era_first_wave
+  kind: choice
+  title: 人工智能浪潮下的入行抉择
+  conditions:
+    - op: yearGte
+      value: 2023
+    - op: yearLte
+      value: 2100
+    - op: ageGte
+      value: 19
+    - op: ageLte
+      value: 42
+    - op: flagNotSet
+      flag: ai_era_builder
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 大模型和智能体一夜之间改写了办公室的工作方式，身边有人靠新工具一人干十人的活，也有人担心饭碗被替代。
+  actionIds:
+    - act_embrace_ai_toolchain
+    - act_resist_ai_keep_old
+- id: exp_y_west_development_call
+  kind: choice
+  title: 西部大开发与支边的召唤
+  conditions:
+    - op: yearGte
+      value: 1958
+    - op: yearLte
+      value: 2025
+    - op: ageGte
+      value: 19
+    - op: ageLte
+      value: 32
+    - op: locationIn
+      values:
+        - lanzhou
+        - chengdu
+        - shenyang
+        - beijing
+        - shanghai
+    - op: flagNotSet
+      flag: west_dev_builder
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 国家号召青年到西部、到边疆和三线建设最需要的地方去，报名表前热血与不舍在心里拉扯。
+  actionIds:
+    - act_go_west_build
+    - act_stay_home_region_work
+- id: exp_y_food_stall_startup
+  kind: choice
+  title: 摆个小吃摊还是进厂拿死工资
+  conditions:
+    - op: yearGte
+      value: 1980
+    - op: yearLte
+      value: 2035
+    - op: ageGte
+      value: 19
+    - op: ageLte
+      value: 32
+    - op: flagNotSet
+      flag: food_craft_master
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 你从小就会做一手好面食或特色菜，夜市早市人流如织，亲戚撺掇你凑钱盘个摊位自己当老板。
+  actionIds:
+    - act_open_food_stall
+    - act_join_restaurant_kitchen
+    - act_play_safe_entry_job
+- id: exp_y_overseas_study_chance
+  kind: choice
+  title: 自费留学或公派出国的窗口
+  conditions:
+    - op: yearGte
+      value: 1979
+    - op: yearLte
+      value: 2030
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 33
+    - op: hasTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: overseas_return
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 一位海外导师回信愿意接收你读研/访学，只是签证、外语和昂贵的路费像三座大山横在面前。
+  actionIds:
+    - act_go_abroad_study_return
+    - act_stay_domestic_grad_job
+    - act_abroad_work_years_return
+- id: exp_y_late_self_exam_degree
+  kind: choice
+  title: 工作后再圆大学梦
+  conditions:
+    - op: yearGte
+      value: 1982
+    - op: yearLte
+      value: 2045
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 44
+    - op: notTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: late_degree
+  weight: 8
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 单位评职称卡了学历，成人高考、电大和夜大学的招生简章让你心里那个熄灭的读书梦又亮了起来。
+  actionIds:
+    - act_attend_night_college
+    - act_focus_skill_not_paper
+- id: exp_y_craft_master_pursuit
+  kind: choice
+  title: 拜师学一门精细老手艺
+  conditions:
+    - op: ageGte
+      value: 17
+    - op: ageLte
+      value: 28
+    - op: yearGte
+      value: 1900
+    - op: yearLte
+      value: 2030
+    - op: flagNotSet
+      flag: craftsman_intangible
+  weight: 6
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 当地非遗工坊或老字号招收年轻学徒，绣娘、核雕、漆器、泥塑师傅肯收有心人，只是前五年几乎赚不到钱。
+  actionIds:
+    - act_apprentice_intangible_craft
+    - act_learn_modern_trade
+- id: exp_y_remittance_migrant
+  kind: choice
+  title: 南下打工潮的车票
+  conditions:
+    - op: yearGte
+      value: 1984
+    - op: yearLte
+      value: 2025
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 30
+    - op: familyClassIn
+      values:
+        - poor
+        - modest
+    - op: flagNotSet
+      flag: remittance_worker
+  weight: 11
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 同村堂哥来信说广东、江浙的厂里包吃住一个月能挣老家大半年的钱，火车票和蛇皮袋已经备齐。
+  actionIds:
+    - act_go_pearl_river_factory
+    - act_stay_hometown_county_work
+- id: exp_y_cross_border_trade
+  kind: choice
+  title: 口岸与外贸的生意门路
+  conditions:
+    - op: yearGte
+      value: 1985
+    - op: yearLte
+      value: 2030
+    - op: ageGte
+      value: 21
+    - op: ageLte
+      value: 38
+    - op: locationIn
+      values:
+        - guangzhou
+        - shanghai
+        - lanzhou
+        - suzhou
+    - op: flagNotSet
+      flag: cross_border_biz
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 广交会、边贸市场和外贸公司的报关单把世界拉近到眼前，有人拉你合伙做跨境批发生意。
+  actionIds:
+    - act_start_cross_border_biz
+    - act_do_domestic_small_biz
+- id: exp_y_big_dream_departure
+  kind: choice
+  title: 离开故乡去追一个大梦
+  conditions:
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 27
+    - op: flagNotSet
+      flag: had_big_dream
+  weight: 7
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 你不甘心一辈子困在熟悉的街巷里，哪怕前途未卜，也想去大城市/远方闯出一个名堂。
+  actionIds:
+    - act_chase_big_city_dream
+    - act_chase_creative_dream
+    - act_settle_local_practical
+- id: exp_y_lanzhou_noodle_craft
+  kind: choice
+  title: 黄河边的拉面手艺
+  conditions:
+    - op: locationIn
+      values:
+        - lanzhou
+    - op: ageGte
+      value: 16
+    - op: ageLte
+      value: 30
+    - op: yearGte
+      value: 1960
+    - op: yearLte
+      value: 2100
+    - op: flagNotSet
+      flag: food_craft_master
+  weight: 14
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 清晨四点的面香飘满小巷，老面馆师傅掂着面团问你要不要学这门“一清二白三红四绿”的老手艺。
+  actionIds:
+    - act_learn_beef_noodle
+    - act_leave_noodle_study_work
+- id: exp_y_teach_rural_after_college
+  kind: choice
+  title: 特岗教师与基层服务计划
+  conditions:
+    - op: yearGte
+      value: 2006
+    - op: yearLte
+      value: 2030
+    - op: ageGte
+      value: 21
+    - op: ageLte
+      value: 29
+    - op: hasTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: became_teacher
+  weight: 40
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: true
+  textVariants:
+    - text: 大学毕业在即，国家特岗计划和三支一扶正在招募基层教师，服务期满有政策优惠，但要去偏远的乡镇。
+  actionIds:
+    - act_join_rural_special_teacher
+    - act_take_urban_campus_offer
+- id: exp_y_tech_cert_master
+  kind: choice
+  title: 从学徒工练成技术大拿
+  conditions:
+    - op: ageGte
+      value: 21
+    - op: ageLte
+      value: 34
+    - op: hasTag
+      tag: career:factory
+    - op: flagNotSet
+      flag: master_engineer
+  weight: 9
+  cooldownMonths: 48
+  maxPerLife: 1
+  minGapMonths: 32
+  bypassGap: false
+  textVariants:
+    - text: 厂里组织高级技工/技师比武，老师傅说你的手感好，只要肯啃那些外文图纸就能冲一冲技术骨干。
+  actionIds:
+    - act_train_for_craft_contest
+    - act_do_routine_line_work

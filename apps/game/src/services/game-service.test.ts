@@ -5,8 +5,15 @@ import {
   advance,
   chooseAndAdvance,
   proceedNextChoice,
+  getChoices,
   content,
 } from "./game-service";
+
+function pickFirstAvailable(session: Parameters<typeof getChoices>[0]): string {
+  const views = getChoices(session);
+  return (views.find((v) => v.available) ?? views[0]!).action.id;
+}
+
 describe("game service offline loop (open -> save -> choose -> settle -> collection -> replay)", () => {
   it("completes full loop for all 4 slice start combinations with local persistence", () => {
     for (const birthYear of [1978, 2008]) {
@@ -29,7 +36,7 @@ describe("game service offline loop (open -> save -> choose -> settle -> collect
           while (!s.state.ended && steps < 120) {
             steps++;
             if (s.currentSituation) {
-              chooseAndAdvance(storage, s, s.currentSituation.actionIds[0]!);
+              chooseAndAdvance(storage, s, pickFirstAvailable(s));
             }
             if (s.state.ended) break;
             proceedNextChoice(storage, s);
@@ -51,7 +58,7 @@ describe("game service offline loop (open -> save -> choose -> settle -> collect
           advance(second);
           while (!second.state.ended) {
             if (second.currentSituation)
-              chooseAndAdvance(storage, second, second.currentSituation.actionIds[0]!);
+              chooseAndAdvance(storage, second, pickFirstAvailable(second));
             if (!second.state.ended) proceedNextChoice(storage, second);
           }
           expect(loadCollection(storage).records.length).toBe(2);

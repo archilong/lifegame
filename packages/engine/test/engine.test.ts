@@ -9,7 +9,10 @@ import {
   getCurrentChoices,
   replay,
   serializeSession,
+  settleChoiceInternal,
 } from "../src/index.js";
+import { evaluateCondition } from "../src/conditions.js";
+import { applyTagChanges } from "../src/tags.js";
 
 function buildMiniContent(): ContentBundle {
   const raw = {
@@ -360,5 +363,65 @@ describe("engine core", () => {
     const rSh = choose(sh, content, "study");
     const rLz = choose(lz, content, "study");
     expect(rSh.attribution.region.value).toBeGreaterThan(rLz.attribution.region.value);
+  });
+
+  it("evaluates causeOfDeathIs natural vs health-depleted correctly", () => {
+    const content = buildMiniContent();
+    const s = createLife(
+      content,
+      { gender: "female", birthYear: 1937, birthMonth: 1, birthDay: 1, locationId: "lanzhou" },
+      55,
+    );
+    s.state.alive = false;
+    s.state.ended = true;
+    s.state.attrs.health = 28;
+    s.state.causeOfDeath = "寿终正寝";
+    expect(evaluateCondition({ op: "causeOfDeathIs", value: "natural" }, s.state)).toBe(true);
+    expect(evaluateCondition({ op: "causeOfDeathIs", value: "health" }, s.state)).toBe(false);
+
+    s.state.attrs.health = 0;
+    s.state.causeOfDeath = "健康耗尽，因病离世";
+    expect(evaluateCondition({ op: "causeOfDeathIs", value: "natural" }, s.state)).toBe(false);
+    expect(evaluateCondition({ op: "causeOfDeathIs", value: "health" }, s.state)).toBe(true);
+
+    // 仍存活时不应被判定为已寿终或病逝
+    s.state.alive = true;
+    s.state.ended = false;
+    s.state.attrs.health = 0;
+    expect(evaluateCondition({ op: "causeOfDeathIs", value: "health" }, s.state)).toBe(false);
+  });
+
+  it("applies diminishing returns on positive attribute growth above 70 and 85", () => {
+    const content = buildMiniContent();
+    const school = content.situations.find((x) => x.id === "school")!;
+    const study = content.actions.find((x) => x.id === "study")!;
+
+    const low = createLife(
+      content,
+      { gender: "male", birthYear: 1978, birthMonth: 3, birthDay: 1, locationId: "lanzhou" },
+      321,
+    );
+    const high = createLife(
+      content,
+      { gender: "male", birthYear: 1978, birthMonth: 3, birthDay: 1, locationId: "lanzhou" },
+      321,
+    );
+    // 通过 study 加学识：固定同种子保持运气与修正项一致，比较 50 与 88 的起始学识增量
+    low.state.attrs.knowledge = 50;
+    high.state.attrs.knowledge = 88;
+    const rLow = settleChoiceInternal(low, content, school, study, false);
+    const rHigh = settleChoiceInternal(high, content, school, study, false);
+    expect(rLow.finalDelta.knowledge!).toBeGreaterThan(rHigh.finalDelta.knowledge!);
+    expect(high.state.attrs.knowledge).toBeLessThanOrEqual(100);
+  });
+
+  it("keeps career history tags when job tag changes to retired", () => {
+    const first = applyTagChanges([], ["job:factory", "career:factory"], []);
+    expect(first.tags).toContain("job:factory");
+    expect(first.tags).toContain("career:factory");
+    const retired = applyTagChanges(first.tags, ["job:retired"], []);
+    expect(retired.tags).not.toContain("job:factory");
+    expect(retired.tags).toContain("job:retired");
+    expect(retired.tags).toContain("career:factory");
   });
 });
