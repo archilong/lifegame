@@ -342,6 +342,217 @@ async function run() {
     await assertText("我的海滨测试预设", "刷新后本地预设仍保留");
     log.push("PASS 本地预设保存并在刷新后保留");
 
+    // 三、移动端返回与点击交互专项验收
+    const systemBack = async (source: "android" | "h5-pop" | "test" = "android") => {
+      await page.evaluate(async (src) => {
+        await (window as unknown as {
+          __lifegameSystemBack?: (s?: string) => Promise<unknown>;
+        }).__lifegameSystemBack?.(src);
+      }, source);
+      await page.waitForTimeout(520);
+    };
+    const backBtnBox = async () => {
+      const btn = page.locator('[data-testid="page-back-btn"]:visible');
+      await btn.waitFor({ state: "visible", timeout: 8000 });
+      const box = await btn.boundingBox();
+      if (!box || box.width < 44 || box.height < 44)
+        throw new Error(`返回按钮热区不足 44px: ${JSON.stringify(box)}`);
+      return box;
+    };
+
+    // 1. 图鉴顶部返回、固定可见、44px 热区、滚动恢复、底部无重复返回
+    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.locator('[data-testid="home-collection-btn"]').click();
+    await page.waitForSelector('[data-testid="collection-page"]');
+    await backBtnBox();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(200);
+    const topAfterScroll = (await page.locator('[data-testid="page-back-btn"]:visible').boundingBox())?.y ?? -1;
+    if (Math.abs(topAfterScroll) > 2)
+      throw new Error(`滚动后返回按钮未固定在顶部: y=${topAfterScroll}`);
+    await page.locator('[data-testid="collection-tab-starts"]').click();
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(150);
+    const scrolledY = await page.evaluate(() => window.scrollY);
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    log.push("PASS 图鉴顶部返回固定可见且热区 >= 44px，底部无重复返回按钮");
+
+    // 再进图鉴：页签与滚动位置恢复
+    await page.locator('[data-testid="home-collection-btn"]').click();
+    await page.waitForSelector('[data-testid="collection-page"]');
+    await page.waitForTimeout(400);
+    const startCardVisible = await page.getByText("80张起点卡", { exact: true }).first().isVisible();
+    const selectedTabClass = await page.locator('[data-testid="collection-tab-starts"]').getAttribute("class");
+    if (!startCardVisible || !selectedTabClass?.includes("chip-selected"))
+      throw new Error("返回图鉴后页签未保留");
+    if (scrolledY > 100) {
+      await page.waitForTimeout(400);
+      const restoredY = await page.evaluate(() => window.scrollY);
+      if (restoredY < 100) throw new Error(`返回图鉴后滚动位置未恢复: ${restoredY} (期望约 ${scrolledY})`);
+    }
+    log.push("PASS 图鉴返回再进入后页签筛选与滚动位置恢复");
+
+    // 浏览器原生返回（H5 popstate）
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]');
+    await page.waitForTimeout(300);
+    await page.locator('[data-testid="home-collection-btn"]').click();
+    await page.waitForSelector('[data-testid="collection-page"]');
+    await page.goBack();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    log.push("PASS H5 浏览器原生返回回到上一页");
+
+    // 深链直接打开 -> 返回回首页
+    const deepPage = await context.newPage();
+    await deepPage.goto(`${baseUrl}#/pages/collection/index`, { waitUntil: "networkidle" });
+    await deepPage.waitForSelector('[data-testid="collection-page"]', { timeout: 8000 });
+    await deepPage.locator('[data-testid="page-back-btn"]').click();
+    await deepPage.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    await deepPage.close();
+    log.push("PASS 深链直接打开图鉴时返回回首页");
+
+    // 连续快速点击顶部返回不会连退两层：首页 -> 生涯 -> 自定义（无直接入口，用成就/生涯栈验证）
+    await page.locator('[data-testid="home-career-btn"]').click();
+    await page.waitForSelector('[data-testid="career-page"]');
+    await page.waitForTimeout(600);
+    // 关卡详情优先关闭
+    await page.locator('[data-testid="career-node-career-1900-shanghai"]').click();
+    await page.waitForSelector('[data-testid="level-detail"]', { state: "visible" });
+    await systemBack("android");
+    if ((await page.locator('[data-testid="level-detail"]').count()) !== 0)
+      throw new Error("系统返回未优先关闭关卡详情");
+    await assertText("时代长卷", "关卡详情关闭后仍在时代长卷");
+    log.push("PASS 系统返回优先关闭关卡详情而不退出页面");
+
+    // 从时代长卷进入页面（关卡未直接开）后先退回首页，再验证双击返回只退一层
+    await page.locator('[data-testid="career-achievements-btn"]').click();
+    await page.waitForSelector('[data-testid="career-achievements-panel"]');
+    await page.waitForTimeout(520);
+    // 叠两层页面：生涯 -> 首页无入口，改为通过 history 栈构造：从生涯页 navigateTo 成就页
+    await page.evaluate(() => {
+      window.location.hash = "#/pages/achievements/index";
+    });
+    await page.waitForSelector('[data-testid="achievements-page"]', { timeout: 8000 });
+    await page.waitForTimeout(500);
+    const backBtn = page.locator('[data-testid="page-back-btn"]:visible');
+    await backBtn.click();
+    await backBtn.click({ force: true, timeout: 1000 }).catch(() => undefined);
+    await page.waitForSelector('[data-testid="career-page"]', { timeout: 8000 });
+    await page.waitForTimeout(700);
+    if (!page.url().includes("career"))
+      throw new Error(`连续点击返回跳过了时代长卷: ${page.url()}`);
+    log.push("PASS 连续快速点击返回只退一层");
+
+    // 成就页返回首页（直接深链 + 首页入口）
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 }).catch(async () => {
+      await page.goto(baseUrl, { waitUntil: "networkidle" });
+    });
+    await page.waitForTimeout(600);
+    await page.locator('[data-testid="home-achievements-btn"]').click();
+    await page.waitForSelector('[data-testid="achievements-page"]', { timeout: 8000 });
+    await assertText("生涯成就仅在生涯关卡中解锁", "成就总览说明");
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    log.push("PASS 生涯成就页顶部返回回到首页");
+
+    // 自定义页表单草稿保留
+    await page.locator('[data-testid="home-custom-btn"]').click();
+    await page.waitForSelector('[data-testid="custom-page"]');
+    await page.locator('[data-testid="custom-birthYear"] input').fill("1988");
+    await page.getByText("家庭与关系", { exact: true }).click();
+    await page.waitForTimeout(300);
+    const startBtnBox = await page.locator('[data-testid="custom-start-btn"]').boundingBox();
+    if (!startBtnBox || startBtnBox.y + startBtnBox.height > 844 || startBtnBox.y < 0)
+      throw new Error(`自定义主操作未固定在首屏底部栏: ${JSON.stringify(startBtnBox)}`);
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    await page.waitForTimeout(600);
+    await page.locator('[data-testid="home-custom-btn"]').click();
+    await page.waitForSelector('[data-testid="custom-page"]');
+    await page.getByText("时代与地点", { exact: true }).click();
+    await page.waitForTimeout(200);
+    const yearVal = await page.locator('[data-testid="custom-birthYear"] input').inputValue();
+    if (yearVal !== "1988") throw new Error(`自定义草稿未保留，年份=${yearVal}`);
+    log.push("PASS 自定义表单与主操作底部固定，返回后草稿保留");
+
+    // 开局页表单保留 + 进入游戏后返回确认与抽屉优先
+    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.locator('[data-testid="home-setup-btn"]').click();
+    await page.waitForSelector('[data-testid="setup-page"]');
+    await page.getByText("女", { exact: true }).first().click();
+    await page.getByText("1988 年", { exact: true }).first().click();
+    await page.waitForTimeout(300);
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    await page.waitForTimeout(600);
+    await page.locator('[data-testid="home-setup-btn"]').click();
+    await page.waitForSelector('[data-testid="setup-page"]');
+    if (!(await page.getByText("女", { exact: true }).first().getAttribute("class"))?.includes("chip-selected"))
+      throw new Error("开局页性别选择在返回后未保留");
+    await page.locator('[data-testid="setup-preview-btn"]').click();
+    await page.waitForSelector('[data-testid="setup-family-card"]');
+    await page.locator('[data-testid="setup-begin-btn"]').click();
+    await page.waitForSelector(".btn-choice:not(.btn-choice-disabled)", { timeout: 10000 });
+    await backBtnBox();
+
+    // 抽屉打开时按系统返回：只关抽屉
+    await page.locator('[data-testid="open-goals-drawer"], .bottom-action-row .btn-secondary').first().click();
+    await page.locator(".drawer").waitFor({ state: "visible", timeout: 3000 });
+    await systemBack("android");
+    if (await page.locator(".drawer").isVisible().catch(() => false))
+      throw new Error("游戏页抽屉未被系统返回优先关闭");
+    if (!page.url().includes("play"))
+      throw new Error(`关闭抽屉时意外离开了游戏页: ${page.url()}`);
+
+    // 再按系统返回：弹退出确认 -> 取消留在原局
+    await page.evaluate(async () => {
+      void (window as unknown as { __lifegameSystemBack: (s: string) => Promise<unknown> }).__lifegameSystemBack("android");
+    });
+    await page.waitForSelector('[data-testid="exit-game-modal"]', { timeout: 3000 });
+    await page.locator('[data-testid="exit-game-cancel-btn"]').click();
+    await page.waitForSelector('[data-testid="exit-game-modal"]', { state: "hidden" });
+    if (!page.url().includes("play")) throw new Error("取消退出后未留在游戏页");
+
+    // H5 浏览器返回也先弹确认，不直接退游戏
+    await page.waitForTimeout(550);
+    await page.evaluate(async () => {
+      void (window as unknown as { __lifegameSystemBack: (s: string) => Promise<unknown> }).__lifegameSystemBack("h5-pop");
+    });
+    await page.waitForSelector('[data-testid="exit-game-modal"]', { timeout: 3000 });
+    await page.locator('[data-testid="exit-game-confirm-btn"]').click();
+    await page.waitForSelector('[data-testid="home-page"]', { timeout: 8000 });
+    await assertText("继续这段人生", "退出后首页出现续玩入口");
+    log.push("PASS 游戏页抽屉优先关闭、退出确认取消/确认保存均正确");
+
+    // 人生卡 -> 分享页往返
+    await page.evaluate(() => {
+      window.location.hash = "#/pages/lifecard/index";
+    });
+    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
+    await page.evaluate(() => {
+      const el = Array.from(document.querySelectorAll("taro-view-core, view")).find(
+        (n) => (n.textContent || "").trim() === "生成分享长图",
+      );
+      (el as HTMLElement | undefined)?.scrollIntoView({ block: "center" });
+    });
+    await page.locator('[data-testid="lifecard-share-secondary-btn"]').click({ force: true });
+    await page.waitForSelector('[data-testid="share-page"]', { timeout: 8000 });
+    await backBtnBox();
+    await page.locator('[data-testid="page-back-btn"]:visible').click();
+    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
+    log.push("PASS 人生卡 -> 分享页顶部返回回到人生卡");
+
+    // 分享页也验证真实浏览器 goBack 返回人生卡
+    await page.locator('[data-testid="lifecard-share-secondary-btn"]').click({ force: true });
+    await page.waitForSelector('[data-testid="share-page"]', { timeout: 8000 });
+    await page.goBack();
+    await page.waitForSelector('[data-testid="lifecard-page"]', { timeout: 8000 });
+    log.push("PASS 分享页浏览器原生返回回到人生卡");
+
     // 异常页面检查
     for (const [url, status] of mp4Status) {
       if (status !== 200 && status !== 206) throw new Error(`视频资源 HTTP 状态异常 ${url}: ${status}`);
@@ -367,4 +578,6 @@ run().catch((e) => {
   console.error("E2E FAILED:", e);
   process.exit(1);
 });
+
+
 

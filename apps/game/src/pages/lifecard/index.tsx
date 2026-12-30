@@ -209,23 +209,18 @@ export default function LifeCardPage() {
           {levelResult.firstClear && nextLevel && (
             <View className="ticket-card" data-testid="next-level-unlocked" style={{ marginTop: "12px" }}>
               <View className="small-title">下一关已解锁：{nextLevel.yearLabel}</View>
-              <View
-                className="btn-primary"
-                onClick={() => {
-                  const { session } = startCareerLevel(platformStorage, nextLevel.id);
-                  const out = advance(session);
-                  (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = session;
-                  Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
-                  Taro.setStorageSync("lifegame:pending-intro-video", nextLevel.introVideoId);
-                  Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
-                }}
-              >
-                前往下一关：{nextLevel.title}
-              </View>
+              <View className="muted">可在底部固定操作栏直接进入下一关，或先保存分享当前人生。</View>
             </View>
           )}
         </View>
       )}
+      <View
+        className="btn-secondary"
+        data-testid="lifecard-share-secondary-btn"
+        onClick={() => navigateForward("/pages/share/index")}
+      >
+        生成分享长图
+      </View>
       {card.lifeMode === "career" && (
         <View className="btn-secondary" onClick={() => Taro.reLaunch({ url: "/pages/career/index" })}>
           回到时代长卷入口

@@ -5,17 +5,23 @@ import { history } from "@tarojs/router";
 import {
   backController,
   setNativeExitHandler,
-  consumeProgrammaticBack,
 } from "./navigation-service";
 
 declare global {
   interface Window {
     __lifegameSystemBack?: (source?: "android" | "h5-pop" | "test") => Promise<unknown>;
+    __lifegameBackEvents?: Array<{ type: string; detail?: string }>;
   }
 }
 
 let installed = false;
-let unblockPop: (() => void) | null = null;
+let lastKnownHash = "";
+
+function debugBack(type: string, detail?: string) {
+  if (typeof window === "undefined") return;
+  window.__lifegameBackEvents = window.__lifegameBackEvents ?? [];
+  window.__lifegameBackEvents.push({ type, detail });
+}
 
 function currentRouteSafe(): string {
   try {
@@ -39,67 +45,41 @@ function safeStackDepth(): number {
   }
 }
 
-function passThroughAndReinstall(tx: { retry: () => void }) {
-  const release = unblockPop;
-  unblockPop = null;
-  if (release) release();
-  const unlisten = history.listen(() => {
-    unlisten();
-    installPopBlocker();
-  });
-  setTimeout(() => {
-    unlisten();
-    installPopBlocker();
-  }, 400);
-  tx.retry();
+function onPopCapture(e: PopStateEvent) {
+  const route = currentRouteSafe();
+  const stackDepth = safeStackDepth();
+  const mustIntercept =
+    backController.hasOpenOverlay() ||
+    route === "pages/play/index" ||
+    route === "pages/result/index" ||
+    stackDepth <= 1;
+
+  if (mustIntercept) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const restoreHash = lastKnownHash || window.location.hash;
+    const restoreUrl = `${window.location.pathname}${window.location.search}${restoreHash}`;
+    window.history.pushState(window.history.state, "", restoreUrl);
+    debugBack("intercept-pop", `${route} depth=${stackDepth}`);
+    if (route === "pages/index/index" && !backController.hasOpenOverlay()) {
+      backController.handleHomeSystemBack(false);
+    } else {
+      void backController.handleBack("h5-pop");
+    }
+    return;
+  }
+
+  lastKnownHash = window.location.hash;
+  debugBack("pass-pop", `${window.location.hash}`);
 }
 
-function installPopBlocker() {
-  if (typeof window === "undefined" || process.env.TARO_ENV !== "h5" || unblockPop) return;
-
-  const blocker = (tx: { action: string; retry: () => void }) => {
-    if (tx.action !== "POP" || consumeProgrammaticBack()) {
-      passThroughAndReinstall(tx);
-      return;
-    }
-
-    const route = currentRouteSafe();
-    if (route === "pages/index/index") {
-      if (backController.hasOpenOverlay()) {
-        void backController.handleBack("h5-pop");
-        return;
-      }
-      const outcome = backController.handleHomeSystemBack(false);
-      if (outcome.type === "exit-hint" || outcome.type === "ignored") return;
-      passThroughAndReinstall(tx);
-      return;
-    }
-
-    if (backController.hasOpenOverlay()) {
-      void backController.handleBack("h5-pop");
-      return;
-    }
-
-    const stackDepth = safeStackDepth();
-    if (route === "pages/play/index" || route === "pages/result/index" || stackDepth <= 1) {
-      void backController.handleBack("h5-pop");
-      return;
-    }
-
-    passThroughAndReinstall(tx);
-  };
-
-  unblockPop = history.block(blocker);
-}
-
-function ensureDeepLinkHasHomeEntry() {
+function installPopInterceptor() {
   if (typeof window === "undefined" || process.env.TARO_ENV !== "h5") return;
-  const rawHash = window.location.hash.replace(/^#/, "") || "/pages/index/index";
-  const currentPath = rawHash.startsWith("/") ? rawHash : `/${rawHash}`;
-  const isHome = currentPath === "/pages/index/index" || currentPath === "/" || currentPath === "/pages/index/index.html";
-  if (isHome || safeStackDepth() > 1) return;
-  history.replace("/pages/index/index");
-  history.push(currentPath);
+  lastKnownHash = window.location.hash || "#/pages/index/index";
+  window.addEventListener("popstate", onPopCapture, true);
+  history.listen(() => {
+    lastKnownHash = window.location.hash;
+  });
 }
 
 export function setupSystemBack(): void {
@@ -117,8 +97,7 @@ export function setupSystemBack(): void {
 
   if (process.env.TARO_ENV === "h5") {
     setTimeout(() => {
-      ensureDeepLinkHasHomeEntry();
-      installPopBlocker();
+      installPopInterceptor();
     }, 60);
     if (Capacitor.isNativePlatform()) {
       setNativeExitHandler(() => {
