@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View, Text } from "@tarojs/components";
 import Taro, { useDidShow } from "@tarojs/taro";
 import { content } from "../../services/game-service";
 import { loadCollection, loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
+import { navigateForward } from "../../services/navigation-service";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
 import type { LifeSession } from "@lifegame/schema";
 
 export default function IndexPage() {
@@ -16,14 +18,14 @@ export default function IndexPage() {
     setColCount(col.records.length);
     setEndCount(col.unlockedEndingIds.length);
   });
-  useEffect(() => {}, []);
+  usePreserveScroll("pages/index/index");
   const continueGame = () => {
     if (!saved) return;
     (globalThis as { __lifegameSession?: LifeSession }).__lifegameSession = saved;
-    Taro.redirectTo({ url: saved.lifeCard ? "/pages/lifecard/index" : "/pages/play/index" });
+    void Taro.redirectTo({ url: saved.lifeCard ? "/pages/lifecard/index" : "/pages/play/index" });
   };
   return (
-    <View className="app-shell">
+    <View className="app-shell app-shell-home" data-testid="home-page">
       <View className="masthead">
         <Text className="masthead-title">人生模拟器</Text>
         <Text className="masthead-sub">岁月档案 · 第一卷</Text>
@@ -49,36 +51,46 @@ export default function IndexPage() {
           <View className="muted">
             已完成 {saved.state.choiceCount} 次抉择 · 种子 {saved.seed}
           </View>
-          <View className="btn-primary" onClick={continueGame}>
+          <View className="btn-primary" hoverClass="btn-primary-active" onClick={continueGame}>
             继续这段人生
           </View>
         </View>
       )}
-      <View className="btn-primary" data-testid="home-career-btn" onClick={() => Taro.navigateTo({ url: "/pages/career/index" })}>
+      <View className="btn-primary" hoverClass="btn-primary-active" data-testid="home-career-btn" onClick={() => navigateForward("/pages/career/index")}>
         生涯模式
       </View>
-      <View className="btn-primary" data-testid="home-custom-btn" onClick={() => Taro.navigateTo({ url: "/pages/custom/index" })}>
+      <View className="btn-primary" hoverClass="btn-primary-active" data-testid="home-custom-btn" onClick={() => navigateForward("/pages/custom/index")}>
         自定义模式
       </View>
-      <View className="btn-secondary" onClick={() => Taro.navigateTo({ url: "/pages/setup/index" })}>
+      <View className="btn-secondary" hoverClass="btn-secondary-active" data-testid="home-setup-btn" onClick={() => navigateForward("/pages/setup/index")}>
         快捷自由开局（经典随机起点）
       </View>
       <View className="grid-2" style={{ marginTop: "16px" }}>
         <View
           className="btn-secondary"
-          onClick={() => Taro.navigateTo({ url: "/pages/collection/index" })}
+          hoverClass="btn-secondary-active"
+          data-testid="home-collection-btn"
+          onClick={() => {
+            Taro.setStorageSync("lifegame:view-history", "0");
+            navigateForward("/pages/collection/index");
+          }}
         >
           人生图鉴（{endCount}）
         </View>
         <View
           className="btn-secondary"
+          hoverClass="btn-secondary-active"
+          data-testid="home-history-btn"
           onClick={() => {
             Taro.setStorageSync("lifegame:view-history", "1");
-            Taro.navigateTo({ url: "/pages/collection/index" });
+            navigateForward("/pages/collection/index");
           }}
         >
           历史回看（{colCount}）
         </View>
+      </View>
+      <View className="btn-secondary" hoverClass="btn-secondary-active" data-testid="home-achievements-btn" onClick={() => navigateForward("/pages/achievements/index")}>
+        生涯成就总览
       </View>
       <View className="muted" style={{ marginTop: "28px", textAlign: "center" }}>
         本版含 {content.birthYears.length} 个出生年份 · {content.locations.length} 张地点卡 ·{" "}

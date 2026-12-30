@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { View, Text, Picker } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { FAMILY_CLASS_LABELS, ATTR_LABELS } from "@lifegame/schema";
@@ -6,17 +6,31 @@ import type { Gender, LifeSession } from "@lifegame/schema";
 import { content, startNewLife, advance } from "../../services/game-service";
 import { saveSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
+import { usePersistedState } from "../../hooks/usePersistedState";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
 const days = Array.from({ length: 31 }, (_, i) => `${i + 1} 日`);
 const months = Array.from({ length: 12 }, (_, i) => `${i + 1} 月`);
+const SETUP_FORM_KEY = "lifegame:setup-form:v1";
 export default function SetupPage() {
-  const [gender, setGender] = useState<Gender>("male");
-  const [year, setYear] = useState(1978);
-  const [monthIdx, setMonthIdx] = useState(5);
-  const [dayIdx, setDayIdx] = useState(14);
-  const [locationId, setLocationId] = useState("shanghai");
+  const [form, setForm] = usePersistedState(SETUP_FORM_KEY, {
+    gender: "male" as Gender,
+    year: 1978,
+    monthIdx: 5,
+    dayIdx: 14,
+    locationId: "shanghai",
+  });
+  const { gender, year, monthIdx, dayIdx, locationId } = form;
+  const setField = (p: Partial<typeof form>) => {
+    setForm((prev) => ({ ...prev, ...p }));
+    setBirthSession(null);
+  };
   const [previewSeed, setPreviewSeed] = useState(() => 1978001 + Math.floor(Date.now() % 9999));
   const [birthSession, setBirthSession] = useState<LifeSession | null>(null);
-  const loc = content.locations.find((l) => l.id === locationId)!;
+  const submittingRef = useRef(false);
+  usePreserveScroll("pages/setup/index");
+  const loc = content.locations.find((l) => l.id === locationId) ?? content.locations[0]!;
   const eraProfile = useMemo(() => {
     return (
       loc.profiles.find((p) => year >= p.eraStart && year <= p.eraEnd) ??
@@ -33,7 +47,8 @@ export default function SetupPage() {
     setPreviewSeed(s.seed);
   };
   const beginPlay = () => {
-    if (!birthSession) return;
+    if (!birthSession || submittingRef.current) return;
+    submittingRef.current = true;
     const out = advance(birthSession);
     saveSession(platformStorage, birthSession);
     (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = birthSession;
@@ -41,7 +56,8 @@ export default function SetupPage() {
     Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
   };
   return (
-    <View className="app-shell">
+    <View className="app-shell" data-testid="setup-page">
+      <PageHeader title="出生档案" />
       <View className="masthead">
         <Text className="masthead-title">出生档案</Text>
         <Text className="stamp">未定</Text>
@@ -53,10 +69,7 @@ export default function SetupPage() {
             <View
               key={g}
               className={`chip-select ${gender === g ? "chip-selected" : ""}`}
-              onClick={() => {
-                setGender(g);
-                setBirthSession(null);
-              }}
+              onClick={() => setField({ gender: g })}
             >
               {g === "male" ? "男" : "女"}
             </View>
@@ -70,10 +83,7 @@ export default function SetupPage() {
             <View
               key={y}
               className={`chip-select ${year === y ? "chip-selected" : ""}`}
-              onClick={() => {
-                setYear(y);
-                setBirthSession(null);
-              }}
+              onClick={() => setField({ year: y })}
             >
               {y} 年
             </View>
@@ -84,10 +94,7 @@ export default function SetupPage() {
             mode="selector"
             range={months}
             value={monthIdx}
-            onChange={(e) => {
-              setMonthIdx(Number(e.detail.value));
-              setBirthSession(null);
-            }}
+            onChange={(e) => setField({ monthIdx: Number(e.detail.value) })}
           >
             <View className="chip-select" style={{ flex: 1 }}>
               {monthIdx + 1} 月 ▾
@@ -97,10 +104,7 @@ export default function SetupPage() {
             mode="selector"
             range={days}
             value={dayIdx}
-            onChange={(e) => {
-              setDayIdx(Number(e.detail.value));
-              setBirthSession(null);
-            }}
+            onChange={(e) => setField({ dayIdx: Number(e.detail.value) })}
           >
             <View className="chip-select" style={{ flex: 1 }}>
               {dayIdx + 1} 日 ▾
@@ -115,10 +119,7 @@ export default function SetupPage() {
             <View
               key={l.id}
               className={`chip-select ${locationId === l.id ? "chip-selected" : ""}`}
-              onClick={() => {
-                setLocationId(l.id);
-                setBirthSession(null);
-              }}
+              onClick={() => setField({ locationId: l.id })}
             >
               {l.name}
             </View>
@@ -129,12 +130,8 @@ export default function SetupPage() {
           <View className="muted">{loc.description}</View>
         </View>
       </View>
-      {!birthSession ? (
-        <View className="btn-primary" onClick={() => generateFamilyCard()}>
-          查看我的出生与家庭卡
-        </View>
-      ) : (
-        <View className="paper-card">
+      {birthSession ? (
+        <View className="paper-card" data-testid="setup-family-card">
           <View style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
             <Text className="section-title" style={{ margin: 0 }}>
               家庭档案 · 不可直接编辑
@@ -196,9 +193,6 @@ export default function SetupPage() {
           <View className="muted" style={{ marginTop: "12px" }}>
             种子编号：{birthSession.seed}（同一起点再来一次可对照不同选择）
           </View>
-          <View className="btn-primary" onClick={beginPlay}>
-            收下家庭卡，开始 0–6 岁人生
-          </View>
           <View
             className="btn-secondary"
             onClick={() => generateFamilyCard((previewSeed * 31 + 17) % 2147483647)}
@@ -206,7 +200,18 @@ export default function SetupPage() {
             换一个起点（家庭重抽免费）
           </View>
         </View>
-      )}
+      ) : null}
+      <BottomActionBar>
+        {!birthSession ? (
+          <View className="btn-primary" data-testid="setup-preview-btn" onClick={() => generateFamilyCard()}>
+            查看我的出生与家庭卡
+          </View>
+        ) : (
+          <View className="btn-primary" data-testid="setup-begin-btn" onClick={beginPlay}>
+            收下家庭卡，开始 0–6 岁人生
+          </View>
+        )}
+      </BottomActionBar>
     </View>
   );
 }

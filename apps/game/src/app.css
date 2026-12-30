@@ -14,10 +14,136 @@ body {
   max-width: 750px;
   margin: 0 auto;
   min-height: 100vh;
-  padding: 28px 28px 160px;
+  padding: calc(104px + env(safe-area-inset-top)) 28px calc(190px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background-image: radial-gradient(rgba(158, 43, 37, 0.04) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+.app-shell-home {
+  padding-top: calc(24px + env(safe-area-inset-top));
+}
+.page-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 600;
+  background: rgba(243, 236, 220, 0.97);
+  border-bottom: 1px solid #cbbda5;
+  padding-top: env(safe-area-inset-top);
+}
+.page-header-inner {
+  max-width: 750px;
+  min-height: 88px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-back-btn {
+  width: 44PX;
+  height: 44PX;
+  min-width: 44PX;
+  min-height: 44PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #b4a58c;
+  background: #f8f3e6;
+  color: #26221c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.page-back-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-top: -4px;
+}
+.page-back-btn-active,
+.btn-primary-active,
+.btn-secondary-active,
+.chip-select-active,
+.page-action-btn:active {
+  opacity: 0.78;
+  transform: translateY(1px);
+}
+.page-header-placeholder {
+  width: 44PX;
+  min-width: 44PX;
+}
+.page-header-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page-header-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #26221c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-header-subtitle {
+  font-size: 20px;
+  color: #6d6254;
+}
+.page-header-right {
+  display: flex;
+  align-items: center;
+  min-height: 44PX;
+  min-width: 44PX;
+  justify-content: flex-end;
+}
+.page-action-btn {
+  min-height: 44PX;
+  min-width: 44PX;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid #8a7b66;
+  background: #f8f3e6;
+  font-size: 24px;
+  color: #26221c;
+}
+.bottom-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 500;
+  background: rgba(248, 243, 230, 0.98);
+  border-top: 2px solid #3c352c;
+  box-shadow: 0 -4px 16px rgba(38, 34, 28, 0.1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-action-bar-inner {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bottom-action-row {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: stretch;
+}
+.bottom-action-bar .btn-primary,
+.bottom-action-bar .btn-secondary {
+  margin: 0;
+}
+.btn-disabled,
+.btn-choice-disabled {
+  pointer-events: none;
 }
 .masthead {
   border-top: 4px double #26221c;
@@ -336,4 +462,98 @@ body {
 
 .transition-dot.active {
   background: #e4b86a;
+}
+
+#taro-navigation-bar {
+  display: none !important;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-choice,
+.chip-select,
+.tag-pill,
+.text-input {
+  min-height: 44PX;
+  box-sizing: border-box;
+}
+
+.btn-primary {
+  cursor: pointer;
+}
+
+.btn-secondary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44PX;
+  padding: 8px 20px;
+  margin: 6px 8px 6px 0;
+}
+
+.text-input {
+  min-height: 44PX;
+}
+
+.transition-mini-btn,
+.transition-skip-btn {
+  min-height: 44PX;
+  min-width: 44PX;
+  padding: 12px 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer-close-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.drawer-close-row > .btn-primary,
+.drawer-close-row > .btn-secondary {
+  flex: 1;
+  margin: 0;
+}
+
+.confirm-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 16, 12, 0.55);
+  z-index: 11000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+.confirm-modal-card {
+  background: #f8f3e6;
+  border: 2px solid #3c352c;
+  border-radius: 10px;
+  padding: 32px 28px 24px;
+  width: 100%;
+  max-width: 620px;
+}
+.confirm-modal-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+.confirm-modal-actions > View {
+  flex: 1;
+  margin: 0;
 }

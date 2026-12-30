@@ -35,6 +35,12 @@ importers:
       '@babel/runtime':
         specifier: ^7.26.0
         version: 7.29.20
+      '@capacitor/app':
+        specifier: ^7.1.2
+        version: 7.1.2(@capacitor/core@7.6.11)
+      '@capacitor/core':
+        specifier: ^7.6.11
+        version: 7.6.11
       '@lifegame/content':
         specifier: workspace:*
         version: link:../../packages/content
@@ -62,6 +68,9 @@ importers:
       '@tarojs/react':
         specifier: 4.3.3
         version: 4.3.3(react@18.3.1)
+      '@tarojs/router':
+        specifier: 4.3.3
+        version: 4.3.3(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)(@tarojs/taro@4.3.3(@tarojs/components@4.3.3(@tarojs/helper@4.3.3(supports-color@7.2.0))(@types/react@18.3.33)(postcss@8.5.35)(rollup@3.30.0))(@tarojs/helper@4.3.3(supports-color@7.2.0))(@tarojs/shared@4.3.3)(@types/react@18.3.33)(postcss@8.5.35)(rollup@3.30.0))
       '@tarojs/runtime':
         specifier: 4.3.3
         version: 4.3.3
@@ -114,6 +123,9 @@ importers:
       '@capacitor/android':
         specifier: ^7.0.0
         version: 7.6.11(@capacitor/core@7.6.11)
+      '@capacitor/app':
+        specifier: ^7.1.2
+        version: 7.1.2(@capacitor/core@7.6.11)
       '@capacitor/core':
         specifier: ^7.0.0
         version: 7.6.11
@@ -807,6 +819,11 @@ packages:
     resolution: {integrity: sha512-ukNpc4yWUAn6p69kL6PbhtdyCc0bhA5+0RJ2P1wb+6HsBl0/p/YH3qI7bfjNLorSxPUm5eyqO80w/c4ylvkH6w==}
     peerDependencies:
       '@capacitor/core': ^7.6.0
+
+  '@capacitor/app@7.1.2':
+    resolution: {integrity: sha512-d4I/oF/PRu4megL7/IGKYfe5j7yzSON1FRFgq6kH+m5kH6g7V+wyjHRLauCzGNjdRx4S+nWOumINds0qcRBtKg==}
+    peerDependencies:
+      '@capacitor/core': '>=7.0.0'
 
   '@capacitor/cli@7.6.11':
     resolution: {integrity: sha512-rmbToOSlm4xGB06kH45U8aFgFsVF0tOMsrgr7YpJlaRDaO/F1tf0dTOWnKsOLfOVPF4e+V2qGv4I0AmLokynPw==}
@@ -5707,6 +5724,10 @@ snapshots:
       keyv: 5.6.0
 
   '@capacitor/android@7.6.11(@capacitor/core@7.6.11)':
+    dependencies:
+      '@capacitor/core': 7.6.11
+
+  '@capacitor/app@7.1.2(@capacitor/core@7.6.11)':
     dependencies:
       '@capacitor/core': 7.6.11
 

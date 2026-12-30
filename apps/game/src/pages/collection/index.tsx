@@ -3,14 +3,30 @@ import { View, Text } from "@tarojs/components";
 import Taro, { useDidShow } from "@tarojs/taro";
 import type { CollectionData } from "@lifegame/schema";
 import { content } from "../../services/game-service";
-import { loadCollection, recordFinishedLife } from "../../services/storage";
+import { loadCollection } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
+import PageHeader from "../../components/PageHeader";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
+import { usePersistedState } from "../../hooks/usePersistedState";
+
+type TabKey = "endings" | "starts" | "history";
 export default function CollectionPage() {
-  const [tab, setTab] = useState<"endings" | "starts" | "history">("endings");
+  const [savedTab, setSavedTab] = usePersistedState("lifegame:collection-tab:v1", { tab: "endings" as TabKey });
+  const [tab, setTabState] = useState<TabKey>(() => {
+    const viewHistory = Taro.getStorageSync("lifegame:view-history");
+    if (viewHistory === "1") return "history";
+    return savedTab.tab;
+  });
+  const setTab = (next: TabKey) => {
+    setTabState(next);
+    setSavedTab({ tab: next });
+  };
   const [col, setCol] = useState<CollectionData>(() => loadCollection(platformStorage));
   useDidShow(() => setCol(loadCollection(platformStorage)));
+  usePreserveScroll("pages/collection/index");
   return (
-    <View className="app-shell">
+    <View className="app-shell" data-testid="collection-page">
+      <PageHeader title="岁月图鉴" />
       <View className="masthead">
         <Text className="masthead-title">岁月图鉴</Text>
         <Text className="stamp">
@@ -27,6 +43,7 @@ export default function CollectionPage() {
         ).map(([k, label]) => (
           <View
             key={k}
+            data-testid={`collection-tab-${k}`}
             className={`chip-select ${tab === k ? "chip-selected" : ""}`}
             onClick={() => setTab(k)}
           >
@@ -105,10 +122,6 @@ export default function CollectionPage() {
             </View>
           ))
         ))}
-      <View className="btn-secondary" onClick={() => Taro.navigateBack()}>
-        返回
-      </View>
     </View>
   );
-  void recordFinishedLife;
 }

@@ -1,12 +1,20 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { View, Text, ScrollView } from "@tarojs/components";
 import Taro, { useDidShow } from "@tarojs/taro";
 import { ATTR_KEYS, ATTR_LABELS } from "@lifegame/schema";
 import type { PlaybackPlan, ResolutionResult, LifeSession } from "@lifegame/schema";
 import { tagLabel } from "@lifegame/engine";
 import { content, getChoices, chooseAndAdvance, proceedNextChoice } from "../../services/game-service";
-import { loadSession } from "../../services/storage";
+import { loadSession, saveSession } from "../../services/storage";
 import { platformStorage, getSessionHolder } from "../../services/platform-storage";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
+import { useBackOverlay } from "../../hooks/useBackOverlay";
+import {
+  backController,
+  setActiveExitConfirmRequester,
+  setActivePlaySaver,
+} from "../../services/navigation-service";
 import {
   buildOutroPlan,
   buildPlanByVideoId,
@@ -27,7 +35,55 @@ export default function PlayPage() {
   const [fateCards, setFateCards] = useState<
     Array<{ situationTitle: string; actionLabel: string; text: string; month: string }>
   >([]);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const lockRef = useRef(false);
+  const sessionRef = useRef<LifeSession | null>(null);
+  sessionRef.current = session;
+  const exitConfirmResolveRef = useRef<((ok: boolean) => void) | null>(null);
+
+  const settleExitConfirm = useCallback((ok: boolean) => {
+    const resolve = exitConfirmResolveRef.current;
+    exitConfirmResolveRef.current = null;
+    setExitConfirmOpen(false);
+    resolve?.(ok);
+  }, []);
+
+  useEffect(() => {
+    setActiveExitConfirmRequester(
+      () =>
+        new Promise<boolean>((resolve) => {
+          exitConfirmResolveRef.current = resolve;
+          setExitConfirmOpen(true);
+        }),
+    );
+    setActivePlaySaver(() => {
+      const s = sessionRef.current;
+      if (s && !s.lifeCard && !s.state.ended) saveSession(platformStorage, s);
+    });
+    return () => {
+      setActiveExitConfirmRequester(null);
+      setActivePlaySaver(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (process.env.TARO_ENV !== "weapp") return;
+    if (session && !session.state.ended && !session.lifeCard) {
+      Taro.enableAlertBeforeUnload({ message: "退出本局？进度已保存" });
+    } else {
+      Taro.disableAlertBeforeUnload();
+    }
+    return () => {
+      Taro.disableAlertBeforeUnload();
+    };
+  }, [session, session?.state.ended, session?.lifeCard]);
+
+  useBackOverlay(exitConfirmOpen, () => settleExitConfirm(false));
+  useBackOverlay(fateOpen, () => setFateOpen(false));
+  useBackOverlay(drawerOpen, () => setDrawerOpen(false));
+  useBackOverlay(goalOpen, () => setGoalOpen(false));
+  useBackOverlay(whyOpen, () => setWhyOpen(false));
+  void backController;
 
   useDidShow(() => {
     let s = getSessionHolder().__lifegameSession ?? null;
@@ -54,6 +110,7 @@ export default function PlayPage() {
   if (!session)
     return (
       <View className="app-shell">
+        <PageHeader title="人生进行" />
         <Text>载入中…</Text>
       </View>
     );
@@ -118,6 +175,7 @@ export default function PlayPage() {
 
   return (
     <View className="app-shell">
+      <PageHeader title={`${session.state.currentMonth} · ${session.state.age} 岁`} subtitle={session.lifeMode === "career" ? "生涯关卡进行中" : "人生进行中"} />
       <View className="masthead">
         <Text className="masthead-title">{session.state.currentMonth}</Text>
         <Text className="stamp">{session.state.age} 岁</Text>
@@ -178,17 +236,6 @@ export default function PlayPage() {
         </View>
       )}
       <View className="small-title">你打算怎么做？（选择前只看定性提示）</View>
-      <View
-        className="btn-secondary"
-        id="debug-pure-btn"
-        onClick={() => {
-          const p = buildPlanByVideoId("tv_study_bright", "测试纯状态");
-          setPlan(p);
-          console.log("pure setPlan called");
-        }}
-      >
-        测试纯状态更新
-      </View>
       {views.map((v) => (
         <View
           key={v.action.id}
@@ -213,7 +260,8 @@ export default function PlayPage() {
           )}
         </View>
       ))}
-      <View style={{ display: "flex", gap: "16px" }}>
+      <BottomActionBar>
+        <View className="bottom-action-row">
         <View className="btn-secondary" style={{ flex: 1 }} onClick={() => setDrawerOpen(true)}>
           属性与人生档案
         </View>
@@ -227,7 +275,37 @@ export default function PlayPage() {
             童年命运卡（{fateCards.length}）
           </View>
         )}
-      </View>
+        </View>
+      </BottomActionBar>
+      {exitConfirmOpen && (
+        <View className="confirm-modal-mask" data-testid="exit-game-modal" onClick={() => settleExitConfirm(false)}>
+          <View className="confirm-modal-card" onClick={(e) => e.stopPropagation()}>
+            <View className="section-title">退出本局？</View>
+            <View className="body-text" style={{ fontSize: "27px" }}>
+              进度已保存，下次可从首页“继续这段人生”接着玩。
+            </View>
+            <View className="confirm-modal-actions">
+              <View
+                className="btn-secondary"
+                data-testid="exit-game-cancel-btn"
+                onClick={() => settleExitConfirm(false)}
+              >
+                继续游戏
+              </View>
+              <View
+                className="btn-primary"
+                data-testid="exit-game-confirm-btn"
+                onClick={() => {
+                  saveSession(platformStorage, session);
+                  settleExitConfirm(true);
+                }}
+              >
+                保存并退出
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
       {fateOpen && (
         <View className="drawer-mask" onClick={() => setFateOpen(false)}>
           <View className="drawer" onClick={(e) => e.stopPropagation()}>
