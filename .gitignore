@@ -1,6 +1,8 @@
 node_modules/
 .pnpm-store/
 dist/
+dist-weapp/
+dist-tsc/
 build/
 .output/
 temp/

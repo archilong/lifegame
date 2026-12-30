@@ -90,12 +90,36 @@ export function compileContentFromDir(dir: string): {
   const outParsed = parseAll(outcomes, OutcomeSchema, "Outcome", errors);
   const endParsed = parseAll(endings, EndingSchema, "Ending", errors);
 
-  assertUniqueIds(locParsed.map((l) => l.id), "location", errors);
-  assertUniqueIds(weParsed.map((e) => e.id), "worldEvent", errors);
-  assertUniqueIds(sitParsed.map((s) => s.id), "situation", errors);
-  assertUniqueIds(actParsed.map((a) => a.id), "action", errors);
-  assertUniqueIds(outParsed.map((o) => o.id), "outcome", errors);
-  assertUniqueIds(endParsed.map((e) => e.id), "ending", errors);
+  assertUniqueIds(
+    locParsed.map((l) => l.id),
+    "location",
+    errors,
+  );
+  assertUniqueIds(
+    weParsed.map((e) => e.id),
+    "worldEvent",
+    errors,
+  );
+  assertUniqueIds(
+    sitParsed.map((s) => s.id),
+    "situation",
+    errors,
+  );
+  assertUniqueIds(
+    actParsed.map((a) => a.id),
+    "action",
+    errors,
+  );
+  assertUniqueIds(
+    outParsed.map((o) => o.id),
+    "outcome",
+    errors,
+  );
+  assertUniqueIds(
+    endParsed.map((e) => e.id),
+    "ending",
+    errors,
+  );
 
   const actionIds = new Set(actParsed.map((a) => a.id));
   const outcomeIds = new Set(outParsed.map((o) => o.id));
@@ -248,7 +272,6 @@ function checkConditionsNonContradictory(conditions: Condition[], label: string,
   if (yearBounds.min > yearBounds.max)
     errors.push(`${label} 年份条件矛盾：${yearBounds.min} > ${yearBounds.max}，不可达`);
   for (const [attr, b] of Object.entries(attrBounds)) {
-    if (b.min > b.max)
-      errors.push(`${label} 属性 ${attr} 条件矛盾：${b.min} > ${b.max}，不可达`);
+    if (b.min > b.max) errors.push(`${label} 属性 ${attr} 条件矛盾：${b.min} > ${b.max}，不可达`);
   }
 }

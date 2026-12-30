@@ -170,7 +170,11 @@ export function canSituationTrigger(session: LifeSession, sit: Situation): boole
     return false;
   }
   if (sit.kind === "choice") {
-    const requiredGap = Math.max(sit.minGapMonths, MIN_CHOICE_GAP_FLOOR_MONTHS, DEFAULT_MIN_CHOICE_GAP_MONTHS);
+    const requiredGap = Math.max(
+      sit.minGapMonths,
+      MIN_CHOICE_GAP_FLOOR_MONTHS,
+      DEFAULT_MIN_CHOICE_GAP_MONTHS,
+    );
     if (state.currentMonthIndex - state.lastChoiceMonthIndex < requiredGap) return false;
   }
   return evaluateAll(sit.conditions, state);
@@ -194,9 +198,22 @@ export function getCurrentChoices(
       for (const key of ATTR_KEYS) {
         const v = action.costs[key] ?? 0;
         if (v < 0) {
-          const label = key === "knowledge" || key === "network" || key === "spirit" ? { health: "", knowledge: "", network: "", spirit: "", wealth: "家底", family: "亲情" }[key] : "";
+          const label =
+            key === "knowledge" || key === "network" || key === "spirit"
+              ? {
+                  health: "",
+                  knowledge: "",
+                  network: "",
+                  spirit: "",
+                  wealth: "家底",
+                  family: "亲情",
+                }[key]
+              : "";
           if (key === "wealth") costLabels.push(`耗家底 ${Math.abs(v)}`);
-          else costLabels.push(`耗${key === "health" ? "健康" : key === "family" ? "亲情" : "心力"} ${Math.abs(v)}`);
+          else
+            costLabels.push(
+              `耗${key === "health" ? "健康" : key === "family" ? "亲情" : "心力"} ${Math.abs(v)}`,
+            );
           void label;
         }
       }
@@ -334,7 +351,9 @@ export function settleChoiceInternal(
     const v = (direct[key] ?? 0) + (outcome.effects.add[key] ?? 0);
     if (v !== 0) combinedBase[key] = v;
   }
-  const effectAttrs = (Object.keys(combinedBase) as AttrKey[]).filter((k) => (combinedBase[k] ?? 0) !== 0);
+  const effectAttrs = (Object.keys(combinedBase) as AttrKey[]).filter(
+    (k) => (combinedBase[k] ?? 0) !== 0,
+  );
   const mods = computeModifiers(
     state,
     getActiveWorldEvents(session, content),
@@ -413,7 +432,7 @@ export function settleChoiceInternal(
     score,
     delta: { ...finalDelta },
   });
-    if (state.attrs.health <= 0) {
+  if (state.attrs.health <= 0) {
     state.alive = false;
     state.ended = true;
     state.causeOfDeath = "健康耗尽，因病离世";
@@ -457,10 +476,7 @@ function pickAutoAction(session: LifeSession, options: ChoiceOptionView[]): Acti
   return action.action;
 }
 
-function pickRandomSituation(
-  session: LifeSession,
-  candidates: Situation[],
-): Situation {
+function pickRandomSituation(session: LifeSession, candidates: Situation[]): Situation {
   return pickWeighted(session, candidates, (s) => {
     // 提高未见过的处境权重，减少单局重复感
     const seen = (session.state.triggeredCounts[s.id] ?? 0) > 0 ? 0.35 : 1;
@@ -482,7 +498,10 @@ export function advanceToNextChoice(session: LifeSession, content: ContentBundle
     // 0-6 岁命运卡优先检查
     if (state.age < 6 && state.fateCardCount < state.fateTargetCount) {
       const ageInMonths = state.currentMonthIndex - state.birthMonthIndex;
-      if (ageInMonths >= state.nextFateMonthOffset && state.currentMonthIndex > state.birthMonthIndex) {
+      if (
+        ageInMonths >= state.nextFateMonthOffset &&
+        state.currentMonthIndex > state.birthMonthIndex
+      ) {
         const fates = content.situations.filter(
           (s) => s.kind === "fate" && canSituationTrigger(session, s),
         );
@@ -587,7 +606,12 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
     turningPoints.push({
       month: state.currentMonth,
       age: state.age,
-      title: turningPoints.length === 0 ? "出生人间" : turningPoints.length === 1 ? "岁月流转" : "归于尘土",
+      title:
+        turningPoints.length === 0
+          ? "出生人间"
+          : turningPoints.length === 1
+            ? "岁月流转"
+            : "归于尘土",
       text: `在${state.archiveName}度过平凡而真实的一段光阴。`,
     });
   }
@@ -665,18 +689,16 @@ export function replay(
     }
     const outcomeResult = choose(replaySession, content, record.actionId);
     if (outcomeResult.outcomeId !== record.outcomeId) {
-      throw new Error(
-        `回放结果不一致：期待 ${record.outcomeId}，实际 ${outcomeResult.outcomeId}`,
-      );
+      throw new Error(`回放结果不一致：期待 ${record.outcomeId}，实际 ${outcomeResult.outcomeId}`);
     }
   }
-  if (!source.state.ended && source.state.currentMonthIndex > replaySession.state.currentMonthIndex) {
+  if (
+    !source.state.ended &&
+    source.state.currentMonthIndex > replaySession.state.currentMonthIndex
+  ) {
     // 存档发生在两次选择之间的平静月份：推进相同月数（中间无选择因此只有延迟回响与世界事件）
     const targetMonthIndex = source.state.currentMonthIndex;
-    while (
-      !replaySession.state.ended &&
-      replaySession.state.currentMonthIndex < targetMonthIndex
-    ) {
+    while (!replaySession.state.ended && replaySession.state.currentMonthIndex < targetMonthIndex) {
       stepOneMonth(replaySession, content);
     }
   }

@@ -1,0 +1,14 @@
+{
+  "miniprogramRoot": "dist-weapp/",
+  "projectname": "lifegame",
+  "description": "人生模拟器微信小程序",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "postcss": false,
+    "minified": true
+  },
+  "compileType": "miniprogram"
+}

@@ -1,4 +1,9 @@
-import type { FamilyBackground, FamilyClass, LocationCard, LocationEraProfile } from "@lifegame/schema";
+import type {
+  FamilyBackground,
+  FamilyClass,
+  LocationCard,
+  LocationEraProfile,
+} from "@lifegame/schema";
 import { pickWeighted, nextInt } from "./rng.js";
 import { nextFloat } from "./rng.js";
 
@@ -58,8 +63,10 @@ export function generateFamilyBackground(
   gender: "male" | "female" = "male",
 ): FamilyBackground {
   const weights = profile.familyWeights;
-  const cls = pickWeighted(rng, ["poor", "modest", "middle", "well_off"] as const, (k) =>
-    weights[k] * (gender === "female" && k === "modest" ? 1.05 : 1),
+  const cls = pickWeighted(
+    rng,
+    ["poor", "modest", "middle", "well_off"] as const,
+    (k) => weights[k] * (gender === "female" && k === "modest" ? 1.05 : 1),
   ) as FamilyClass;
   const ruralProb = profile.tier === "rural" ? 0.88 : profile.tier === "county" ? 0.45 : 0.16;
   const hukou: "urban" | "rural" = nextFloat(rng) < ruralProb ? "rural" : "urban";
@@ -90,7 +97,10 @@ export function generateFamilyBackground(
   const siblings = nextInt(rng, 0, maxSiblings);
   const classBuffer = { poor: 18, modest: 38, middle: 62, well_off: 84 }[cls];
   const economicBuffer = Math.max(5, Math.min(100, classBuffer + nextInt(rng, -10, 10)));
-  const careBurden = Math.min(100, siblings * 7 + (structure === "extended" ? 18 : 5) + nextInt(rng, -5, 10));
+  const careBurden = Math.min(
+    100,
+    siblings * 7 + (structure === "extended" ? 18 : 5) + nextInt(rng, -5, 10),
+  );
   const relationship = Math.max(
     15,
     Math.min(98, (cls === "well_off" ? 68 : cls === "middle" ? 65 : 58) + nextInt(rng, -20, 25)),
@@ -116,7 +126,13 @@ function pick<T>(r: { rngState: number }, arr: T[]): T {
 
 export function familyInitialAttrs(family: FamilyBackground, seedRng: { rngState: number }) {
   const healthBase =
-    family.class === "poor" ? 55 : family.class === "modest" ? 61 : family.class === "middle" ? 66 : 72;
+    family.class === "poor"
+      ? 55
+      : family.class === "modest"
+        ? 61
+        : family.class === "middle"
+          ? 66
+          : 72;
   return {
     health: clamp100(healthBase + nextInt(seedRng, -4, 4)),
     knowledge: nextInt(seedRng, 6, 12),
