@@ -87,4 +87,25 @@ describe("content validator catches invalid content", () => {
     const res = deepValidateContent(b);
     expect(res.unreachableEndings).toContain("impossible_ending");
   });
+  it("detects missing, dangling, over-length or wrong-narration transition videos", () => {
+    const missing = baseBundle();
+    delete missing.actions[0]!.transitionVideoId;
+    expect(deepValidateContent(missing).errors.some((e) => e.includes("缺少 transitionVideoId"))).toBe(
+      true,
+    );
+
+    const dangling = baseBundle();
+    dangling.actions[0]!.transitionVideoId = "tv_missing";
+    expect(
+      deepValidateContent(dangling).errors.some((e) => e.includes("不存在的视频 tv_missing")),
+    ).toBe(true);
+
+    const badDuration = baseBundle();
+    badDuration.transitionVideos[0]!.durationMs = 5000;
+    expect(deepValidateContent(badDuration).errors.some((e) => e.includes("时长"))).toBe(true);
+
+    const badNarration = baseBundle();
+    badNarration.transitionVideos[0]!.narrationText = "短";
+    expect(deepValidateContent(badNarration).errors.some((e) => e.includes("旁白汉字数"))).toBe(true);
+  });
 });

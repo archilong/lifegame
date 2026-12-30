@@ -1,0 +1,390 @@
+- id: career-1900-shanghai
+  order: 1
+  chapterId: chapter-pilot
+  yearLabel: "1900 · 上海"
+  locationLabel: 上海
+  title: 沪上微光·乱世学艺撑起家
+  introText: 庚子年的上海，黄浦江畔码头号子不绝。你生在一个码头工人与小贩混杂的人家，风雨飘摇里，手里的一门手艺就是全家的饭碗。
+  coreQuestion: 在动荡的上海，学一门手艺、撑起一个家。
+  start:
+    birthYear: 1900
+    birthMonth: 3
+    birthDay: 16
+    gender: female
+    locationId: shanghai
+    startingAge: 0
+    familyClass: poor
+    attrs:
+      health: 56
+      knowledge: 10
+      network: 16
+      spirit: 52
+      wealth: 28
+      family: 62
+    tags: [mar:single, loc:local]
+    flags: [dockworker_child]
+    members:
+      - relation: 父亲
+        job: 码头苦力/小贩
+        education: 不识字
+        health: 45
+        alive: true
+        livingTogether: true
+        closeness: 55
+        support: 50
+        careBurden: none
+        familyClass: poor
+        educationAttitude: neutral
+        migrationAttitude: oppose
+      - relation: 母亲
+        job: 缝补帮佣
+        education: 不识字
+        health: 50
+        alive: true
+        livingTogether: true
+        closeness: 78
+        support: 75
+        careBurden: none
+        familyClass: poor
+        educationAttitude: support
+        migrationAttitude: oppose
+    personality: [坚韧, 顾家]
+    note: 第一关固定起点：1900 年上海码头人家
+    seed: 19000316
+    worldRules:
+      historyMode: on
+      projectionsEnabled: true
+      eventDensity: standard
+      luckBias: standard
+      resultTransparency: qualitative
+      videoQuality: standard
+      audio: on
+  objectives:
+    - id: obj_1900_skill
+      title: 学一门手艺
+      description: 学会识字、读书或掌握一门安身立命的手艺
+      conditions:
+        - op: any
+          args:
+            - { op: "hasAnyTag", tags: [edu:primary, edu:junior, edu:senior, edu:college] }
+            - { op: "flagSet", flag: self_taught }
+            - { op: "flagSet", flag: craft_interest }
+            - { op: "flagSet", flag: vocational_training }
+    - id: obj_1900_livelihood
+      title: 三十岁前有生计
+      description: 在 30 岁时拥有职业身份或稳定谋生能力
+      conditions:
+        - op: any
+          args:
+            - { op: "hasAnyTag", tags: [job:factory, job:merchant, job:teacher, job:tech, job:freelance, career:service] }
+            - { op: "flagSet", flag: first_job_settled }
+            - { op: "flagSet", flag: early_earner }
+        - op: ageGte
+          value: 30
+    - id: obj_1900_family
+      title: 晚年守住亲情
+      description: 活到晚年且亲情保持在 55 以上
+      conditions:
+        - { op: "ageGte", value: 70 }
+        - { op: "attrGte", attr: family, value: 55 }
+  achievements:
+    - id: ach_1900_clear
+      scope: level
+      levelId: career-1900-shanghai
+      title: 沪上走过一遭
+      description: 完成 1900·上海关卡的任意结局
+      hint: 走完这一生，无论结局如何
+      conditions: [{ op: "ageGte", value: 1 }]
+      isHidden: false
+      type: clear
+      shareText: 我在《人生模拟器》1900 上海关卡走完了自己的一生。
+    - id: ach_1900_skill_livelihood
+      scope: level
+      levelId: career-1900-shanghai
+      title: 手中吃饭的本事
+      description: 学会识字/手艺，并在晚年拥有一定家底
+      hint: 手上有活，心里不慌
+      conditions:
+        - op: any
+          args:
+            - { op: "hasAnyTag", tags: [edu:primary, edu:junior, edu:senior, edu:college] }
+            - { op: "flagSet", flag: self_taught }
+            - { op: "flagSet", flag: craft_interest }
+        - { op: "attrGte", attr: wealth, value: 22 }
+        - { op: "ageGte", value: 60 }
+      isHidden: false
+      type: objective
+      shareText: 乱世里靠一双手艺吃上了饭。
+    - id: ach_1900_unorthodox_home
+      scope: level
+      levelId: career-1900-shanghai
+      title: 布衣灯火暖
+      description: 未进大学，却把亲情与家人留在身边
+      hint: 不体面的一条路，未必没有灯火
+      conditions:
+        - { op: "notTag", tag: edu:college }
+        - { op: "attrGte", attr: family, value: 60 }
+        - { op: "ageGte", value: 55 }
+      isHidden: true
+      type: contrast
+      shareText: 没走最体面的路，但我把家人留在了身边。
+  historyNotes:
+    - 1900 年的上海是近代通商口岸与民族工商业聚集地，码头、纺织厂与小手工业吸纳了大量普通劳动者。
+    - 清末民初女子教育与职业教育逐步萌芽，但普通家庭女孩读书识字的机会仍然稀缺。
+  sources:
+    - 《上海通史》（上海人民出版社）
+    - 《中国近代手工业史资料》
+  introVideoId: tv_career_1900_intro
+  outroVideoId: tv_career_1900_outro
+
+- id: career-1978-wuhan
+  order: 2
+  chapterId: chapter-pilot
+  yearLabel: "1978 · 武汉"
+  locationLabel: 武汉
+  title: 江城春风·书页与车间之间
+  introText: 1978 年的武汉，长江边的工厂汽笛与校园里的读书声同时响起。高考恢复的春风吹进工人新村，是继续读书、进厂做工，还是先顾家？
+  coreQuestion: 高考恢复后，是继续读书、进厂，还是先顾家？
+  start:
+    birthYear: 1978
+    birthMonth: 5
+    birthDay: 10
+    gender: male
+    locationId: wuhan
+    startingAge: 0
+    familyClass: modest
+    attrs:
+      health: 64
+      knowledge: 16
+      network: 20
+      spirit: 58
+      wealth: 40
+      family: 64
+    tags: [mar:single, loc:local]
+    flags: [factory_family]
+    members:
+      - relation: 父亲
+        job: 国营厂钳工
+        education: 初中
+        health: 65
+        alive: true
+        livingTogether: true
+        closeness: 62
+        support: 66
+        careBurden: none
+        familyClass: modest
+        educationAttitude: neutral
+        migrationAttitude: neutral
+      - relation: 母亲
+        job: 纺织厂女工
+        education: 小学
+        health: 62
+        alive: true
+        livingTogether: true
+        closeness: 76
+        support: 78
+        careBurden: none
+        familyClass: modest
+        educationAttitude: support
+        migrationAttitude: oppose
+    personality: [踏实, 要强]
+    note: 第二关固定起点：1978 年武汉工厂家庭
+    seed: 19780510
+    worldRules:
+      historyMode: on
+      projectionsEnabled: true
+      eventDensity: standard
+      luckBias: standard
+      resultTransparency: qualitative
+      videoQuality: standard
+      audio: on
+  objectives:
+    - id: obj_1978_college
+      title: 考上大学
+      description: 获得大学学历标签
+      conditions: [{ op: "hasTag", tag: edu:college }]
+    - id: obj_1978_backbone
+      title: 成为技术骨干
+      description: 成为工厂或单位里的技术骨干
+      conditions:
+        - op: any
+          args:
+            - { op: "flagSet", flag: master_engineer }
+            - { op: "hasTag", tag: career:tech }
+            - { op: "hasTag", tag: job:tech }
+    - id: obj_1978_family
+      title: 不忘家人支持
+      description: 在晚年仍保持亲情与家庭支持
+      conditions:
+        - { op: "attrGte", attr: family, value: 58 }
+        - { op: "ageGte", value: 60 }
+  achievements:
+    - id: ach_1978_clear
+      scope: level
+      levelId: career-1978-wuhan
+      title: 江城岁月答卷
+      description: 完成 1978·武汉关卡的任意结局
+      hint: 走完这一生，无论结局如何
+      conditions: [{ op: "ageGte", value: 1 }]
+      isHidden: false
+      type: clear
+      shareText: 我完成了 1978 武汉关卡的完整人生。
+    - id: ach_1978_college
+      scope: level
+      levelId: career-1978-wuhan
+      title: 榜上题名
+      description: 在 1978 武汉关卡中实现大学梦（目标达成）
+      hint: 书桌上那盏灯没有白亮
+      conditions: [{ op: "flagSet", flag: milestone_obj_1978_college }]
+      isHidden: false
+      type: objective
+      shareText: 恢复高考后，我凭努力拿到了大学文凭。
+    - id: ach_1978_worker_engineer
+      scope: level
+      levelId: career-1978-wuhan
+      title: 车间走出的工程师
+      description: 没有上大学，却成为技术骨干
+      hint: 不在校园里，也能练出真本事
+      conditions:
+        - { op: "notTag", tag: edu:college }
+        - { op: "flagSet", flag: milestone_obj_1978_backbone }
+      isHidden: true
+      type: contrast
+      shareText: 没上大学的我，靠钻技术成了厂里的骨干。
+  historyNotes:
+    - 1977 年恢复高等学校招生考试，1978 年全国统一高考举行，数千万青年重新拿起书本。
+    - 武汉是华中工业重镇，钢铁、机械与纺织企业集中，工厂技术岗位在当时具有很高的社会稳定性。
+  sources:
+    - 《中华人民共和国教育史》
+    - 《武汉地方志·工业志》
+  introVideoId: tv_career_1978_intro
+  outroVideoId: tv_career_1978_outro
+
+- id: career-1998-suzhou
+  order: 3
+  chapterId: chapter-pilot
+  yearLabel: "1998 · 苏州"
+  locationLabel: 苏州
+  title: 姑苏潮涌·远方与乡土之间
+  introText: 1998 年的苏州，古城水巷外是拔地而起的工业园区。南边的外资厂、东边的上海滩都在招人，离开还是留下，供弟妹读书还是守住家业？
+  coreQuestion: 离开县城，供弟妹读书，还是守住家业？
+  start:
+    birthYear: 1998
+    birthMonth: 8
+    birthDay: 20
+    gender: female
+    locationId: suzhou
+    startingAge: 0
+    familyClass: modest
+    attrs:
+      health: 66
+      knowledge: 18
+      network: 22
+      spirit: 60
+      wealth: 42
+      family: 66
+    tags: [mar:single, loc:local]
+    flags: [sibling_bond, town_youth]
+    members:
+      - relation: 父亲
+        job: 乡镇企业职员
+        education: 高中
+        health: 66
+        alive: true
+        livingTogether: true
+        closeness: 64
+        support: 60
+        careBurden: none
+        familyClass: modest
+        educationAttitude: support
+        migrationAttitude: neutral
+      - relation: 母亲
+        job: 丝绸门市部售货员
+        education: 初中
+        health: 64
+        alive: true
+        livingTogether: true
+        closeness: 78
+        support: 74
+        careBurden: none
+        familyClass: modest
+        educationAttitude: support
+        migrationAttitude: oppose
+    personality: [恋家, 不服输]
+    note: 第三关固定起点：1998 年苏州县城/乡镇家庭
+    seed: 19980820
+    worldRules:
+      historyMode: on
+      projectionsEnabled: true
+      eventDensity: standard
+      luckBias: standard
+      resultTransparency: qualitative
+      videoQuality: standard
+      audio: on
+  objectives:
+    - id: obj_1998_leave
+      title: 走出去看看
+      description: 在青年时期获得外出迁徙/城市发展的身份标签
+      conditions:
+        - op: any
+          args:
+            - { op: "hasAnyTag", tags: [loc:migrant, loc:urban] }
+            - { op: "flagSet", flag: migrant_experience }
+    - id: obj_1998_siblings
+      title: 供弟妹完成学业
+      description: 与兄弟姐妹相互扶持，或支持子女教育
+      conditions:
+        - op: any
+          args:
+            - { op: "flagSet", flag: sibling_bond }
+            - { op: "hasTag", tag: care:children }
+    - id: obj_1998_keep_home
+      title: 守住家庭和家业
+      description: 晚年亲情与家底都在较高水平
+      conditions:
+        - { op: "attrGte", attr: family, value: 62 }
+        - { op: "attrGte", attr: wealth, value: 42 }
+        - { op: "ageGte", value: 60 }
+  achievements:
+    - id: ach_1998_clear
+      scope: level
+      levelId: career-1998-suzhou
+      title: 姑苏春水人生
+      description: 完成 1998·苏州关卡的任意结局
+      hint: 走完这一生，无论结局如何
+      conditions: [{ op: "ageGte", value: 1 }]
+      isHidden: false
+      type: clear
+      shareText: 我完成了 1998 苏州关卡的完整人生。
+    - id: ach_1998_city_goer
+      scope: level
+      levelId: career-1998-suzhou
+      title: 走向新城的人
+      description: 在 40 岁前达成“走出去看看”目标
+      hint: 世界很大，出去闯一闯
+      conditions: [{ op: "flagSet", flag: milestone_obj_1998_leave }]
+      isHidden: false
+      type: objective
+      shareText: 我离开熟悉的街巷，在新的城市扎下了根。
+    - id: ach_1998_stay_anchor
+      scope: level
+      levelId: career-1998-suzhou
+      title: 守土有光
+      description: 没有留下迁徙身份，但亲情、家底与心气俱佳
+      hint: 留下来的人，也能把日子过热
+      conditions:
+        - { op: "notTag", tag: loc:migrant }
+        - { op: "attrGte", attr: family, value: 58 }
+        - { op: "attrGte", attr: wealth, value: 45 }
+        - { op: "attrGte", attr: spirit, value: 58 }
+      isHidden: true
+      type: contrast
+      shareText: 我没有远走他乡，也把自己的日子经营得热气腾腾。
+  historyNotes:
+    - 1990 年代中后期，苏州工业园区与苏州新区快速发展，外向型制造业吸纳了大量周边城乡青年就业。
+    - 乡镇企业转制与城市化进程中，青年面临“外出打拼”与“留守家业”的典型选择。
+  sources:
+    - 《苏州工业园区志》
+    - 《中国乡镇企业发展史》
+  introVideoId: tv_career_1998_intro
+  outroVideoId: tv_career_1998_outro

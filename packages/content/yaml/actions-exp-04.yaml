@@ -8,6 +8,7 @@
   outcomeIds:
     - act_retire_mentor_go_mentor_good
     - act_retire_mentor_go_mentor_tired
+  transitionVideoId: tv_letter_arrive
 - id: act_retire_enjoy_leisure
   label: 婉言谢绝，好好享受退休的清闲
   hintType: safe
@@ -17,6 +18,7 @@
   outcomeIds:
     - act_retire_enjoy_leisure_retire_leisure_ok
     - act_retire_enjoy_leisure_retire_leisure_garden
+  transitionVideoId: tv_care_hands
 - id: act_senior_univ_enroll
   label: 报个班去和同龄人一起上课
   hintType: safe
@@ -27,6 +29,7 @@
   outcomeIds:
     - act_senior_univ_enroll_senior_univ_learn
     - act_senior_univ_enroll_senior_univ_friend
+  transitionVideoId: tv_study_bright
 - id: act_senior_stay_home_rest
   label: 觉得折腾不动，在家看看电视也自在
   hintType: safe
@@ -36,6 +39,7 @@
   outcomeIds:
     - act_senior_stay_home_rest_senior_home_tv
     - act_senior_stay_home_rest_senior_home_radio
+  transitionVideoId: tv_stay_lamp
 - id: act_join_square_dance_team
   label: 大大方方进队伍一起跳
   hintType: safe
@@ -45,6 +49,7 @@
   outcomeIds:
     - act_join_square_dance_team_dance_fit
     - act_join_square_dance_team_dance_social
+  transitionVideoId: tv_care_hands
 - id: act_join_chess_cards_group
   label: 不跳舞，改去凉亭下棋打牌
   hintType: safe
@@ -54,6 +59,7 @@
   outcomeIds:
     - act_join_chess_cards_group_chess_group_win
     - act_join_chess_cards_group_chess_group_gossip
+  transitionVideoId: tv_depart_train
 - id: act_grandkid_listen_parents
   label: 尊重孩子爸妈的新规矩，只做辅助
   hintType: safe
@@ -64,6 +70,7 @@
   outcomeIds:
     - act_grandkid_listen_parents_grandkid_harmony
     - act_grandkid_listen_parents_grandkid_boundary
+  transitionVideoId: tv_stay_lamp
 - id: act_grandkid_insist_old_way
   label: 按老经验来，都是这么把孩子拉扯大的
   hintType: chance
@@ -73,6 +80,7 @@
   outcomeIds:
     - act_grandkid_insist_old_way_grandkid_old_works
     - act_grandkid_insist_old_way_grandkid_old_fight
+  transitionVideoId: tv_stay_lamp
 - id: act_house_renewal_support
   label: 支持改造/出资分摊，盼着居住条件变好
   hintType: confident
@@ -83,6 +91,7 @@
   outcomeIds:
     - act_house_renewal_support_house_renewal_win
     - act_house_renewal_support_house_renewal_move
+  transitionVideoId: tv_turn_road
 - id: act_house_renewal_hesitate
   label: 舍不得老窝或不愿掏钱，先观望拖着
   hintType: safe
@@ -92,6 +101,7 @@
   outcomeIds:
     - act_house_renewal_hesitate_house_renewal_drift
     - act_house_renewal_hesitate_house_renewal_keep
+  transitionVideoId: tv_saving_coin
 - id: act_choose_elder_care_home
   label: 想开一点，去条件好的养老机构生活
   hintType: confident
@@ -102,6 +112,7 @@
   outcomeIds:
     - act_choose_elder_care_home_care_home_good
     - act_choose_elder_care_home_care_home_plain
+  transitionVideoId: tv_depart_train
 - id: act_stay_home_with_carer
   label: 守着老宅请居家保姆照料
   hintType: safe
@@ -116,6 +127,7 @@
   outcomeIds:
     - act_stay_home_with_carer_home_carer_good
     - act_stay_home_with_carer_home_carer_cost
+  transitionVideoId: tv_stay_lamp
 - id: act_stay_home_self_rely
   label: 尽量自理，能不麻烦儿女就不麻烦
   hintType: costly
@@ -126,6 +138,7 @@
   outcomeIds:
     - act_stay_home_self_rely_home_self_ok
     - act_stay_home_self_rely_home_self_fall
+  transitionVideoId: tv_care_hands
 - id: act_elder_fraud_hand_over
   label: 被热情和收益打动，投一笔养老钱进去
   hintType: risky
@@ -136,6 +149,7 @@
   outcomeIds:
     - act_elder_fraud_hand_over_elder_fraud_lose
     - act_elder_fraud_hand_over_elder_fraud_small
+  transitionVideoId: tv_depart_train
 - id: act_elder_fraud_refuse_consult
   label: 守住钱袋子不动心，先打电话问子女
   hintType: safe
@@ -145,6 +159,7 @@
   outcomeIds:
     - act_elder_fraud_refuse_consult_elder_fraud_avoid
     - act_elder_fraud_refuse_consult_elder_fraud_community
+  transitionVideoId: tv_letter_arrive
 - id: act_banquet_joy_all
   label: 高高兴兴和大家一起热闹
   hintType: safe
@@ -155,6 +170,7 @@
   outcomeIds:
     - act_banquet_joy_all_banquet_joy
     - act_banquet_joy_all_banquet_photo
+  transitionVideoId: tv_stay_lamp
 - id: act_banquet_simple_meal
   label: 不爱铺张，只叫最亲的几个人吃顿家常菜
   hintType: safe
@@ -164,6 +180,7 @@
   outcomeIds:
     - act_banquet_simple_meal_banquet_simple_warm
     - act_banquet_simple_meal_banquet_red_packet
+  transitionVideoId: tv_merchant_door
 - id: act_will_clear_fair
   label: 把存折密码、房产分配和心愿写清楚告诉儿女
   hintType: safe
@@ -174,6 +191,7 @@
   outcomeIds:
     - act_will_clear_fair_will_clear_peace
     - act_will_clear_fair_will_clear_tidy
+  transitionVideoId: tv_factory_gear
 - id: act_will_donate_books_money
   label: 拿出一部分积蓄或藏书捐给社区/学校
   hintType: chance
@@ -184,6 +202,7 @@
   outcomeIds:
     - act_will_donate_books_money_will_donate_meaning
     - act_will_donate_books_money_will_donate_family
+  transitionVideoId: tv_study_bright
 - id: act_revisit_old_place_go
   label: 让家人陪着回老地方走一走看一看
   hintType: confident
@@ -194,6 +213,7 @@
   outcomeIds:
     - act_revisit_old_place_go_revisit_old_tears
     - act_revisit_old_place_go_revisit_old_new
+  transitionVideoId: tv_stay_lamp
 - id: act_revisit_old_in_mind
   label: 腿脚不便就不折腾了，在梦里回一回
   hintType: safe
@@ -203,6 +223,7 @@
   outcomeIds:
     - act_revisit_old_in_mind_revisit_mind_photo
     - act_revisit_old_in_mind_revisit_mind_quiet
+  transitionVideoId: tv_care_hands
 - id: act_polypharm_geriatric_clinic
   label: 挂老年医学科综合门诊，让医生精简药方
   hintType: confident
@@ -213,6 +234,7 @@
   outcomeIds:
     - act_polypharm_geriatric_clinic_polypharm_simplify
     - act_polypharm_geriatric_clinic_polypharm_stabilize
+  transitionVideoId: tv_study_bright
 - id: act_polypharm_cut_pills_self
   label: 觉得“是药三分毒”，自己把药量减半
   hintType: risky
@@ -222,6 +244,7 @@
   outcomeIds:
     - act_polypharm_cut_pills_self_polypharm_cut_bad
     - act_polypharm_cut_pills_self_polypharm_cut_neutral
+  transitionVideoId: tv_health_walk
 - id: act_solitude_keep_free
   label: 一个人过惯了，自由自在最重要
   hintType: safe
@@ -231,6 +254,7 @@
   outcomeIds:
     - act_solitude_keep_free_solitude_free_glow
     - act_solitude_keep_free_solitude_free_ok
+  transitionVideoId: tv_care_hands
 - id: act_solitude_try_companion
   label: 试着和投缘的老伴搭伙互相照应
   hintType: chance
@@ -240,6 +264,7 @@
   outcomeIds:
     - act_solitude_try_companion_companion_warm
     - act_solitude_try_companion_companion_friction
+  transitionVideoId: tv_stay_lamp
 - id: act_customs_embrace_new
   label: 顺应新风气剪去长辫/支持女子放足上学
   hintType: chance
@@ -249,6 +274,7 @@
   outcomeIds:
     - act_customs_embrace_new_customs_new_free
     - act_customs_embrace_new_customs_new_knowledge
+  transitionVideoId: tv_study_bright
 - id: act_customs_hold_tradition
   label: 守着祖上传下来的规矩不折腾
   hintType: safe
@@ -258,6 +284,7 @@
   outcomeIds:
     - act_customs_hold_tradition_customs_trad_safe
     - act_customs_hold_tradition_customs_trad_out
+  transitionVideoId: tv_stay_lamp
 - id: act_women_work_mill_go
   label: 不顾非议进纱厂/丝厂做工挣工钱
   hintType: risky
@@ -268,6 +295,7 @@
   outcomeIds:
     - act_women_work_mill_go_women_mill_earn
     - act_women_work_mill_go_women_mill_exhaust
+  transitionVideoId: tv_factory_gear
 - id: act_women_work_stay_family
   label: 留在家里帮衬女红针线活，少抛头露面
   hintType: safe
@@ -277,6 +305,7 @@
   outcomeIds:
     - act_women_work_stay_family_women_home_embroidery
     - act_women_work_stay_family_women_home_quiet
+  transitionVideoId: tv_stay_lamp
 - id: act_war_move_inland_rear
   label: 收拾细软随人群内迁大后方
   hintType: risky
@@ -288,6 +317,7 @@
   outcomeIds:
     - act_war_move_inland_rear_war_rear_survive
     - act_war_move_inland_rear_war_rear_loss
+  transitionVideoId: tv_depart_train
 - id: act_war_stay_local_hole_up
   label: 舍不得祖产留下看家，听天由命
   hintType: safe
@@ -299,6 +329,7 @@
   outcomeIds:
     - act_war_stay_local_hole_up_war_stay_rough
     - act_war_stay_local_hole_up_war_stay_lucky
+  transitionVideoId: tv_factory_gear
 - id: act_ration_plan_frugal
   label: 精打细算掺粗粮、腌咸菜把日子过匀
   hintType: safe
@@ -308,6 +339,7 @@
   outcomeIds:
     - act_ration_plan_frugal_ration_frugal_steady
     - act_ration_plan_frugal_ration_frugal_save
+  transitionVideoId: tv_care_hands
 - id: act_ration_barter_coupons
   label: 拿鸡蛋/布票跟老乡换点细粮副食
   hintType: chance
@@ -317,6 +349,7 @@
   outcomeIds:
     - act_ration_barter_coupons_ration_barter_gain
     - act_ration_barter_coupons_ration_barter_bad
+  transitionVideoId: tv_stay_lamp
 - id: act_famine_share_grain
   label: 把口粮让给老人小孩，自己挖野菜充饥
   hintType: costly
@@ -327,6 +360,7 @@
   outcomeIds:
     - act_famine_share_grain_famine_filial_survive
     - act_famine_share_grain_famine_filial_weak
+  transitionVideoId: tv_stay_lamp
 - id: act_famine_forage_work_exchange
   label: 去郊外挖草根、帮人干重活换口粮
   hintType: chance
@@ -337,6 +371,7 @@
   outcomeIds:
     - act_famine_forage_work_exchange_famine_forage_find
     - act_famine_forage_work_exchange_famine_forage_fail
+  transitionVideoId: tv_depart_train
 - id: act_counter_job_take
   label: 进商店当营业员站柜台
   hintType: safe
@@ -346,6 +381,7 @@
   outcomeIds:
     - act_counter_job_take_counter_job_popular
     - act_counter_job_take_counter_job_plain
+  transitionVideoId: tv_merchant_door
 - id: act_counter_job_decline_tech
   label: 不愿做买卖伺候人，去学一门技术手艺
   hintType: safe
@@ -355,6 +391,7 @@
   outcomeIds:
     - act_counter_job_decline_tech_counter_decline_tech_ok
     - act_counter_job_decline_tech_counter_decline_farm
+  transitionVideoId: tv_study_bright
 - id: act_tve_contract_workshop
   label: 承包车间/合伙办厂闯市场
   hintType: chance
@@ -366,6 +403,7 @@
   outcomeIds:
     - act_tve_contract_workshop_tve_boom
     - act_tve_contract_workshop_tve_loss
+  transitionVideoId: tv_factory_gear
 - id: act_tve_join_as_worker
   label: 进镇办/村办企业当工人或班组管理
   hintType: safe
@@ -375,6 +413,7 @@
   outcomeIds:
     - act_tve_join_as_worker_tve_worker_good
     - act_tve_join_as_worker_tve_worker_plain
+  transitionVideoId: tv_factory_gear
 - id: act_pudong_seize_development
   label: 投身浦东开发的热潮，去外企/开发区打拼
   hintType: chance
@@ -385,6 +424,7 @@
   outcomeIds:
     - act_pudong_seize_development_pudong_gold
     - act_pudong_seize_development_pudong_steady
+  transitionVideoId: tv_depart_train
 - id: act_pudong_keep_puxi_stable
   label: 守着浦西的老房子和老单位不动
   hintType: safe
@@ -394,6 +434,7 @@
   outcomeIds:
     - act_pudong_keep_puxi_stable_puxi_stable_warm
     - act_pudong_keep_puxi_stable_puxi_stable_regret
+  transitionVideoId: tv_saving_coin
 - id: act_ne_revival_equipment_upgrade
   label: 去学数控/智能制造进现代装备厂
   hintType: confident
@@ -404,6 +445,7 @@
   outcomeIds:
     - act_ne_revival_equipment_upgrade_ne_smart_mfg
     - act_ne_revival_equipment_upgrade_ne_skill_ok
+  transitionVideoId: tv_study_bright
 - id: act_ne_revival_local_biz
   label: 在沈阳做餐饮、物流或汽车配套小生意
   hintType: chance
@@ -414,6 +456,7 @@
   outcomeIds:
     - act_ne_revival_local_biz_ne_biz_bbq
     - act_ne_revival_local_biz_ne_biz_tough
+  transitionVideoId: tv_merchant_door
 - id: act_tech35_deep_expert
   label: 往深钻核心业务与架构，做不可替代的专家
   hintType: confident
@@ -424,6 +467,7 @@
   outcomeIds:
     - act_tech35_deep_expert_tech35_expert_survive
     - act_tech35_deep_expert_tech35_expert_tired
+  transitionVideoId: tv_stay_lamp
 - id: act_tech35_layoff_startup
   label: 主动拿赔偿离开大厂，去中小企业或自己干
   hintType: chance
@@ -434,6 +478,7 @@
   outcomeIds:
     - act_tech35_layoff_startup_tech35_exit_win
     - act_tech35_layoff_startup_tech35_exit_flounder
+  transitionVideoId: tv_depart_train
 - id: act_gig_delivery_fulltime
   label: 加入骑手/网约车大军全职跑单
   hintType: chance
@@ -445,6 +490,7 @@
   outcomeIds:
     - act_gig_delivery_fulltime_gig_rider_good
     - act_gig_delivery_fulltime_gig_rider_exhaust
+  transitionVideoId: tv_depart_train
 - id: act_gig_delivery_parttime_skill
   label: 只当兼职补贴，同时攒钱学门手艺
   hintType: safe
@@ -454,6 +500,7 @@
   outcomeIds:
     - act_gig_delivery_parttime_skill_gig_part_skill_ok
     - act_gig_delivery_parttime_skill_gig_part_steady
+  transitionVideoId: tv_study_bright
 - id: act_demo_take_cash_house
   label: 选择回迁房加部分补偿款稳妥落户
   hintType: safe
@@ -463,6 +510,7 @@
   outcomeIds:
     - act_demo_take_cash_house_demo_rehouse_win
     - act_demo_take_cash_house_demo_rehouse_delay
+  transitionVideoId: tv_depart_train
 - id: act_demo_take_pure_cash
   label: 选择一次性货币补偿拿钱自由安排
   hintType: chance
@@ -472,6 +520,7 @@
   outcomeIds:
     - act_demo_take_pure_cash_demo_cash_biz
     - act_demo_take_pure_cash_demo_cash_spent
+  transitionVideoId: tv_saving_coin
 - id: act_school_house_buy_cramped
   label: 卖掉宽敞点的旧居换学区房老破小
   hintType: costly
@@ -487,6 +536,7 @@
   outcomeIds:
     - act_school_house_buy_cramped_school_house_pass
     - act_school_house_buy_cramped_school_house_cramped
+  transitionVideoId: tv_study_bright
 - id: act_school_house_skip
   label: 量力而行不买天价老破小，在家多陪孩子
   hintType: safe
@@ -496,6 +546,7 @@
   outcomeIds:
     - act_school_house_skip_school_house_home_edu
     - act_school_house_skip_school_house_regret
+  transitionVideoId: tv_merchant_door
 - id: act_park_date_open_mind
   label: 抱着开放心态去见一面，聊聊看
   hintType: safe
@@ -505,6 +556,7 @@
   outcomeIds:
     - act_park_date_open_mind_park_marry_good
     - act_park_date_open_mind_park_marry_pragmatic
+  transitionVideoId: tv_depart_train
 - id: act_park_refuse_arrange
   label: 明确拒绝被当成商品挂牌，坚持自己找
   hintType: safe
@@ -515,6 +567,7 @@
   outcomeIds:
     - act_park_refuse_arrange_park_refuse_free
     - act_park_refuse_arrange_park_refuse_self
+  transitionVideoId: tv_merchant_door
 - id: act_second_child_have
   label: 咬咬牙再生一个，给老大添个手足
   hintType: costly
@@ -526,6 +579,7 @@
   outcomeIds:
     - act_second_child_have_second_child_warm
     - act_second_child_have_second_child_tired
+  transitionVideoId: tv_stay_lamp
 - id: act_second_child_one_enough
   label: 跟长辈好好沟通，把精力专注养好一个孩子
   hintType: safe
@@ -535,6 +589,7 @@
   outcomeIds:
     - act_second_child_one_enough_one_child_focus
     - act_second_child_one_enough_one_child_travel
+  transitionVideoId: tv_health_walk
 - id: act_inlaw_rent_nearby
   label: 在附近给长辈租一套小房，一碗汤的距离
   hintType: safe
@@ -549,6 +604,7 @@
   outcomeIds:
     - act_inlaw_rent_nearby_inlaw_nearby_peace
     - act_inlaw_rent_nearby_inlaw_nearby_ok
+  transitionVideoId: tv_saving_coin
 - id: act_inlaw_talk_with_spouse
   label: 先和伴侣统一战线，温和沟通定好家规
   hintType: confident
@@ -558,6 +614,7 @@
   outcomeIds:
     - act_inlaw_talk_with_spouse_inlaw_talk_win
     - act_inlaw_talk_with_spouse_inlaw_talk_still_tense
+  transitionVideoId: tv_stay_lamp
 - id: act_civil_exam_serious_try
   label: 认真备考几个月冲一冲公务员/事业编
   hintType: chance
@@ -568,6 +625,7 @@
   outcomeIds:
     - act_civil_exam_serious_try_civil_exam_win
     - act_civil_exam_serious_try_civil_exam_miss
+  transitionVideoId: tv_study_bright
 - id: act_civil_exam_stay_market
   label: 不去挤独木桥，继续在市场上拼本事
   hintType: confident
@@ -577,6 +635,7 @@
   outcomeIds:
     - act_civil_exam_stay_market_civil_stay_market_up
     - act_civil_exam_stay_market_civil_stay_market_hard
+  transitionVideoId: tv_depart_train
 - id: act_new_farmer_scale_plant
   label: 回乡流转土地科学种养，线上线下一起卖
   hintType: chance
@@ -588,6 +647,7 @@
   outcomeIds:
     - act_new_farmer_scale_plant_new_farmer_boom
     - act_new_farmer_scale_plant_new_farmer_harvest_plain
+  transitionVideoId: tv_study_bright
 - id: act_new_farmer_decline_stay
   label: 还是留在城里干熟悉的行当稳当
   hintType: safe
@@ -597,6 +657,7 @@
   outcomeIds:
     - act_new_farmer_decline_stay_decline_farmer_keep_job
     - act_new_farmer_decline_stay_decline_farmer_save
+  transitionVideoId: tv_depart_train
 - id: act_health_savings_routine
   label: 办健身卡/买跑鞋，把运动和体检写进日程
   hintType: safe
@@ -607,6 +668,7 @@
   outcomeIds:
     - act_health_savings_routine_health_savings_strong
     - act_health_savings_routine_health_savings_habit
+  transitionVideoId: tv_depart_train
 - id: act_health_savings_work_hard
   label: 趁还能干得动多挣点钱留着以后看病
   hintType: risky
@@ -617,3 +679,4 @@
   outcomeIds:
     - act_health_savings_work_hard_health_work_cash
     - act_health_savings_work_hard_health_work_collapsing
+  transitionVideoId: tv_saving_coin

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { defineConfig } from "@tarojs/cli";
+import { transitionsStaticPlugin } from "./transitions-plugin";
 
 export default defineConfig(async (merge) => {
   const isWeapp = process.env.TARO_ENV === "weapp";
@@ -36,6 +37,16 @@ export default defineConfig(async (merge) => {
       },
     },
     h5: {
+      publicDir: path.resolve(__dirname, "../public"),
+      compiler: {
+        type: "vite",
+        vitePlugins: [
+          transitionsStaticPlugin(
+            path.resolve(__dirname, "../public/transitions"),
+            path.resolve(__dirname, "../dist"),
+          ),
+        ],
+      },
       publicPath: "./",
       staticDirectory: "static",
       router: { mode: "hash" },

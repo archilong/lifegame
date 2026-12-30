@@ -177,6 +177,7 @@ export const ActionSchema = z.object({
   unavailableReason: z.string().optional(),
   riskJitter: z.number().int().min(0).max(15).default(3),
   outcomeIds: z.array(z.string().min(1)).min(1),
+  transitionVideoId: z.string().min(1).optional(),
 });
 export type Action = z.infer<typeof ActionSchema>;
 
@@ -195,8 +196,210 @@ export const OutcomeSchema = z.object({
   textVariants: z.array(TextVariantSchema).min(1),
   attributionNote: z.string().default(""),
   milestoneScore: z.number().min(0).default(0),
+  transitionVideoId: z.string().min(1).optional(),
 });
 export type Outcome = z.infer<typeof OutcomeSchema>;
+
+export const TransitionVideoSchema = z.object({
+  id: z.string().min(1),
+  tier: z.enum(["choice_echo", "stage_enter", "level_intro", "level_outro"]),
+  durationMs: z.number().int().min(1800).max(2400),
+  videoUrl: z.string().min(1),
+  audioUrl: z.string().min(1),
+  posterUrl: z.string().min(1),
+  subtitleUrl: z.string().optional(),
+  narrationText: z.string().min(4).max(14),
+  subtitleText: z.string().min(1),
+  tags: z.array(z.string().min(1)).default([]),
+  priority: z.number().int().default(10),
+  cooldown: z.number().int().min(0).default(2),
+  version: z.string().min(1),
+  contentVersion: z.string().optional(),
+  sourceNote: z.string().min(1),
+  levelId: z.string().optional(),
+});
+export type TransitionVideo = z.infer<typeof TransitionVideoSchema>;
+
+export const StageTransitionRuleSchema = z.object({
+  id: z.string().min(1),
+  fromStage: z.string().min(1).optional(),
+  toStage: z.string().min(1),
+  conditions: z.array(ConditionSchema).default([]),
+  videoId: z.string().min(1),
+});
+export type StageTransitionRule = z.infer<typeof StageTransitionRuleSchema>;
+
+export const NarrativeBeatSchema = z.object({
+  actionId: z.string().min(1),
+  outcomeId: z.string().min(1),
+  stageBefore: z.string().min(1),
+  stageAfter: z.string().min(1),
+  resultSummary: z.string().min(1),
+  age: z.number(),
+  locationId: z.string().min(1),
+  isEnded: z.boolean().default(false),
+  levelId: z.string().optional(),
+});
+export type NarrativeBeat = z.infer<typeof NarrativeBeatSchema>;
+
+export const PlaybackPlanSchema = z.object({
+  videoId: z.string().min(1),
+  tier: z.enum(["choice_echo", "stage_enter", "level_intro", "level_outro"]),
+  videoUrl: z.string().min(1),
+  audioUrl: z.string().min(1),
+  posterUrl: z.string().min(1),
+  subtitleText: z.string().min(1),
+  durationMs: z.number().int().min(1800).max(2400),
+  canSkip: z.boolean().default(true),
+  fallbackPoster: z.string().min(1),
+  fallbackText: z.string().min(1),
+  resultSummary: z.string().min(1),
+  levelId: z.string().optional(),
+});
+export type PlaybackPlan = z.infer<typeof PlaybackPlanSchema>;
+export type PlaybackState =
+  | "idle"
+  | "resolving"
+  | "blackout"
+  | "playing"
+  | "waitingAudio"
+  | "revealing"
+  | "skipped"
+  | "error";
+
+export const CustomLocationSchema = z.object({
+  displayName: z.string().min(1).max(40),
+  baseLocationId: z.string().min(1),
+  settlement: z.enum(["city", "county", "village"]),
+  tags: z.array(z.string().min(1)).max(12).default([]),
+  narrativeNote: z.string().max(200).default(""),
+});
+export type CustomLocation = z.infer<typeof CustomLocationSchema>;
+
+export const CustomFamilyMemberSchema = z.object({
+  relation: z.string().min(1),
+  job: z.string().default(""),
+  education: z.string().default(""),
+  health: z.number().min(0).max(100).default(60),
+  alive: z.boolean().default(true),
+  livingTogether: z.boolean().default(true),
+  closeness: z.number().min(0).max(100).default(60),
+  support: z.number().min(0).max(100).default(60),
+  careBurden: z.enum(["none", "care", "long_care"]).default("none"),
+  familyClass: FamilyClassSchema.default("modest"),
+  educationAttitude: z.enum(["oppose", "neutral", "support"]).default("neutral"),
+  migrationAttitude: z.enum(["oppose", "neutral", "support"]).default("neutral"),
+});
+export type CustomFamilyMember = z.infer<typeof CustomFamilyMemberSchema>;
+
+export const WorldRulesSchema = z.object({
+  historyMode: z.enum(["on", "off"]).default("on"),
+  projectionsEnabled: z.boolean().default(true),
+  eventDensity: z.enum(["sparse", "standard", "dense"]).default("standard"),
+  luckBias: z.enum(["hardship", "standard", "smooth"]).default("standard"),
+  resultTransparency: z.enum(["qualitative", "numeric"]).default("qualitative"),
+  videoQuality: z.enum(["standard", "data_saver"]).default("standard"),
+  audio: z.enum(["on", "muted"]).default("on"),
+});
+export type WorldRules = z.infer<typeof WorldRulesSchema>;
+
+export const CustomProfileSchema = z.object({
+  customLocation: CustomLocationSchema.optional(),
+  members: z.array(CustomFamilyMemberSchema).default([]),
+  personality: z.array(z.string().min(1)).max(6).default([]),
+  priorLifeSummary: z.string().default(""),
+  note: z.string().max(300).default(""),
+});
+export type CustomProfile = z.infer<typeof CustomProfileSchema>;
+
+export const CustomStartConfigSchema = z.object({
+  birthYear: z.number().int().min(1500).max(2300),
+  birthMonth: z.number().int().min(1).max(12),
+  birthDay: z.number().int().min(1).max(31),
+  gender: GenderSchema,
+  locationId: z.string().min(1),
+  startingAge: z.number().int().min(0).max(80).default(0),
+  familyClass: FamilyClassSchema.default("modest"),
+  attrs: z
+    .object({
+      health: z.number().min(0).max(100),
+      knowledge: z.number().min(0).max(100),
+      network: z.number().min(0).max(100),
+      spirit: z.number().min(0).max(100),
+      wealth: z.number().min(0).max(100),
+      family: z.number().min(0).max(100),
+    })
+    .optional(),
+  tags: z.array(z.string().min(1)).max(30).default([]),
+  flags: z.array(z.string().min(1)).max(40).default([]),
+  members: z.array(CustomFamilyMemberSchema).default([]),
+  customLocation: CustomLocationSchema.optional(),
+  personality: z.array(z.string().min(1)).max(6).default([]),
+  note: z.string().max(300).default(""),
+  seed: z.number().int(),
+  worldRules: WorldRulesSchema.default({
+    historyMode: "on",
+    projectionsEnabled: true,
+    eventDensity: "standard",
+    luckBias: "standard",
+    resultTransparency: "qualitative",
+    videoQuality: "standard",
+    audio: "on",
+  }),
+});
+export type CustomStartConfig = z.infer<typeof CustomStartConfigSchema>;
+
+export const ObjectiveSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  conditions: z.array(ConditionSchema).min(1),
+});
+export type Objective = z.infer<typeof ObjectiveSchema>;
+
+export const AchievementSchema = z.object({
+  id: z.string().min(1),
+  scope: z.enum(["level", "chapter", "global"]).default("level"),
+  levelId: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  hint: z.string().min(1),
+  conditions: z.array(ConditionSchema).min(1),
+  isHidden: z.boolean().default(false),
+  type: z.enum(["clear", "objective", "contrast"]).default("clear"),
+  shareText: z.string().min(1),
+});
+export type Achievement = z.infer<typeof AchievementSchema>;
+
+export const CareerLevelSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(1),
+  chapterId: z.string().min(1),
+  yearLabel: z.string().min(1),
+  locationLabel: z.string().min(1),
+  title: z.string().min(1),
+  introText: z.string().min(1),
+  coreQuestion: z.string().min(1),
+  start: CustomStartConfigSchema,
+  objectives: z.array(ObjectiveSchema).length(3),
+  achievements: z.array(AchievementSchema).length(3),
+  historyNotes: z.array(z.string().min(1)).min(1),
+  sources: z.array(z.string().min(4)).min(1),
+  introVideoId: z.string().min(1),
+  outroVideoId: z.string().min(1),
+});
+export type CareerLevel = z.infer<typeof CareerLevelSchema>;
+
+export const ChapterSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  theme: z.string().min(1),
+  levelIds: z.array(z.string().min(1)).min(1),
+});
+export type Chapter = z.infer<typeof ChapterSchema>;
+
+export const LifeModeSchema = z.enum(["career", "custom"]);
+export type LifeMode = z.infer<typeof LifeModeSchema>;
 
 export const EndingSchema = z.object({
   id: z.string().min(1),
@@ -308,6 +511,15 @@ export const LifeStateSchema = z.object({
     accumulation: z.number(),
     luck: z.number(),
   }),
+  historyModeOff: z.boolean().optional(),
+  projectionsEnabled: z.boolean().optional(),
+  eventDensity: z.enum(["sparse", "standard", "dense"]).optional(),
+  luckBias: z.enum(["hardship", "standard", "smooth"]).optional(),
+  careerMilestones: z.array(z.string()).default([]),
+  displayLocationName: z.string().optional(),
+  baseLocationId: z.string().optional(),
+  customRegionMods: z.record(z.string(), z.number()).optional(),
+  worldRules: WorldRulesSchema.optional(),
 });
 export type LifeState = z.infer<typeof LifeStateSchema>;
 
@@ -418,6 +630,9 @@ export const LifeCardSchema = z.object({
   seed: z.number().int(),
   choiceCount: z.number().int(),
   causeOfDeath: z.string().optional(),
+  lifeMode: LifeModeSchema.optional(),
+  displayLocationName: z.string().optional(),
+  priorLifeSummary: z.string().optional(),
 });
 export type LifeCard = z.infer<typeof LifeCardSchema>;
 
@@ -438,6 +653,9 @@ export const LifeRecordSchema = z.object({
   currentMonth: z.string(),
   choices: z.array(ChoiceRecordSchema),
   lifeCard: LifeCardSchema.optional(),
+  lifeMode: LifeModeSchema.optional(),
+  careerLevelId: z.string().optional(),
+  customConfig: CustomStartConfigSchema.optional(),
 });
 export type LifeRecord = z.infer<typeof LifeRecordSchema>;
 
@@ -464,6 +682,9 @@ export const LifeSessionSchema = z.object({
   lifeCard: LifeCardSchema.nullable(),
   seenWorldEventIds: z.array(z.string()),
   monthsAdvanced: z.number().int(),
+  lifeMode: LifeModeSchema.optional(),
+  careerLevelId: z.string().optional(),
+  customConfig: CustomStartConfigSchema.optional(),
 });
 export type LifeSession = z.infer<typeof LifeSessionSchema>;
 
@@ -476,6 +697,10 @@ export const ContentBundleSchema = z.object({
   actions: z.array(ActionSchema),
   outcomes: z.array(OutcomeSchema),
   endings: z.array(EndingSchema).min(1),
+  transitionVideos: z.array(TransitionVideoSchema).default([]),
+  stageTransitionRules: z.array(StageTransitionRuleSchema).default([]),
+  chapters: z.array(ChapterSchema).default([]),
+  careerLevels: z.array(CareerLevelSchema).default([]),
 });
 export type ContentBundle = z.infer<typeof ContentBundleSchema>;
 

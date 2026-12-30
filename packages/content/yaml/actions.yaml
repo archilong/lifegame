@@ -7,6 +7,7 @@
   outcomeIds:
     - o_fate_breastmilk_care_good
     - o_fate_breastmilk_care_poor_struggle
+  transitionVideoId: tv_stay_lamp
 - id: fate_grandparents
   label: 祖辈搭把手带大
   hintType: safe
@@ -15,6 +16,7 @@
   riskJitter: 2
   outcomeIds:
     - o_fate_grandparents_warm
+  transitionVideoId: tv_care_hands
 - id: fate_run_wild
   label: 撒腿疯跑
   hintType: safe
@@ -24,6 +26,7 @@
   outcomeIds:
     - o_fate_run_wild_strong
     - o_fate_run_wild_scrape
+  transitionVideoId: tv_depart_train
 - id: fate_stay_home
   label: 在家翻书认字
   hintType: safe
@@ -32,6 +35,7 @@
   riskJitter: 1
   outcomeIds:
     - o_fate_stay_home_bookish
+  transitionVideoId: tv_study_bright
 - id: fate_family_tighten
   label: 全家勒紧裤腰带
   hintType: safe
@@ -41,6 +45,7 @@
   outcomeIds:
     - o_fate_family_tighten_tight
     - o_fate_family_tighten_warm_tough
+  transitionVideoId: tv_stay_lamp
 - id: fate_relatives_help
   label: 向亲友邻里借周转
   hintType: chance
@@ -50,6 +55,7 @@
   outcomeIds:
     - o_fate_relatives_help_helped
     - o_fate_relatives_help_rejected
+  transitionVideoId: tv_turn_road
 - id: fate_go_clinic
   label: 去诊所/医院看
   hintType: safe
@@ -59,6 +65,7 @@
   riskJitter: 2
   outcomeIds:
     - o_fate_go_clinic_cured
+  transitionVideoId: tv_depart_train
 - id: fate_home_remedy
   label: 在家硬扛/土方退烧
   hintType: risky
@@ -68,6 +75,7 @@
   outcomeIds:
     - o_fate_home_remedy_pull_through
     - o_fate_home_remedy_weak_body
+  transitionVideoId: tv_stay_lamp
 - id: fate_study_room
   label: 多给孩子讲故事
   hintType: safe
@@ -77,6 +85,7 @@
   outcomeIds:
     - o_fate_study_room_educated_parents
     - o_fate_study_room_normal_parent
+  transitionVideoId: tv_stay_lamp
 - id: fate_chores
   label: 跟着大人干活学手艺
   hintType: safe
@@ -85,6 +94,7 @@
   riskJitter: 2
   outcomeIds:
     - o_fate_chores_handy
+  transitionVideoId: tv_study_bright
 - id: fate_move_settle
   label: 在新地方安家
   hintType: chance
@@ -94,6 +104,7 @@
   outcomeIds:
     - o_fate_move_settle_better
     - o_fate_move_settle_harder
+  transitionVideoId: tv_stay_lamp
 - id: fate_war_endure
   label: 跟着家人忍苦熬过去
   hintType: costly
@@ -102,6 +113,7 @@
   riskJitter: 3
   outcomeIds:
     - o_fate_war_endure_endure
+  transitionVideoId: tv_depart_train
 - id: fate_help_sibling
   label: 学着照看弟妹
   hintType: safe
@@ -110,6 +122,7 @@
   riskJitter: 1
   outcomeIds:
     - o_fate_help_sibling_elder
+  transitionVideoId: tv_study_bright
 - id: fate_jealous
   label: 有点失落耍脾气
   hintType: safe
@@ -118,6 +131,7 @@
   riskJitter: 2
   outcomeIds:
     - o_fate_jealous_adjust
+  transitionVideoId: tv_care_hands
 - id: act_study_hard_primary
   label: 用功读书争上游
   hintType: confident
@@ -127,6 +141,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_study_hard_primary_good_student
+  transitionVideoId: tv_study_bright
 - id: act_play_and_work
   label: 放学后帮家里干活
   hintType: safe
@@ -136,6 +151,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_play_and_work_handy_child
+  transitionVideoId: tv_study_bright
 - id: act_drop_out_early
   label: 厌学去混社会
   hintType: risky
@@ -145,6 +161,7 @@
   riskJitter: 4
   outcomeIds:
     - o_act_drop_out_early_rough_street
+  transitionVideoId: tv_study_bright
 - id: act_enter_middle
   label: 考/升普通中学
   hintType: safe
@@ -154,6 +171,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_enter_middle_junior_ok
+  transitionVideoId: tv_study_bright
 - id: act_vocational_school
   label: 读中专/技校学手艺
   hintType: confident
@@ -162,6 +180,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_vocational_school_trade_skill
+  transitionVideoId: tv_study_bright
 - id: act_gaokao_77
   label: 拼命复习冲刺高考
   hintType: chance
@@ -178,6 +197,7 @@
   outcomeIds:
     - o_act_gaokao_77_pass
     - o_act_gaokao_77_fail_broad
+  transitionVideoId: tv_study_bright
 - id: act_factory_secure
   label: 珍惜顶职/招工进厂名额
   hintType: safe
@@ -186,6 +206,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_factory_secure_iron_rice_bowl
+  transitionVideoId: tv_factory_gear
 - id: act_go_senior_high
   label: 读普通高中冲大学
   hintType: confident
@@ -196,6 +217,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_go_senior_high_senior
+  transitionVideoId: tv_study_bright
 - id: act_start_work_early
   label: 辍学外出打工/做生意
   hintType: costly
@@ -205,6 +227,7 @@
   riskJitter: 4
   outcomeIds:
     - o_act_start_work_early_earn_early
+  transitionVideoId: tv_study_bright
 - id: act_apply_practical_major
   label: 报实用工科/师范/医学
   hintType: confident
@@ -218,6 +241,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_apply_practical_major_college_good
+  transitionVideoId: tv_study_bright
 - id: act_go_vocational_dazhuan
   label: 读大专/高职学应用技术
   hintType: safe
@@ -227,6 +251,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_go_vocational_dazhuan_college_voc
+  transitionVideoId: tv_study_bright
 - id: act_repeat_year
   label: 复读一年再冲名校
   hintType: risky
@@ -239,6 +264,7 @@
   outcomeIds:
     - o_act_repeat_year_repeat_success
     - o_act_repeat_year_repeat_fail
+  transitionVideoId: tv_study_bright
 - id: act_wait_state_assign
   label: 等街道分配国营单位
   hintType: chance
@@ -248,6 +274,7 @@
   outcomeIds:
     - o_act_wait_state_assign_assigned
     - o_act_wait_state_assign_stuck
+  transitionVideoId: tv_care_hands
 - id: act_self_employed_1980
   label: 自谋出路做个体户
   hintType: costly
@@ -256,6 +283,7 @@
   riskJitter: 5
   outcomeIds:
     - o_act_self_employed_1980_bustle
+  transitionVideoId: tv_merchant_door
 - id: act_civil_service_exam
   label: 考公务员/事业编求稳
   hintType: chance
@@ -267,6 +295,7 @@
   outcomeIds:
     - o_act_civil_service_exam_pass_exam
     - o_act_civil_service_exam_fail_exam
+  transitionVideoId: tv_study_bright
 - id: act_join_export_factory_mgmt
   label: 去企业做外贸/技术岗
   hintType: confident
@@ -275,6 +304,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_join_export_factory_mgmt_tech_job
+  transitionVideoId: tv_depart_train
 - id: act_factory_line
   label: 进工厂做产业工人
   hintType: safe
@@ -283,6 +313,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_factory_line_factory_work
+  transitionVideoId: tv_factory_gear
 - id: act_south_migrant_work
   label: 去沿海城市闯荡
   hintType: chance
@@ -294,6 +325,7 @@
   outcomeIds:
     - o_act_south_migrant_work_coastal_win
     - o_act_south_migrant_work_coastal_hard
+  transitionVideoId: tv_depart_train
 - id: act_public_unit_stable
   label: 托人进国企/事业单位
   hintType: confident
@@ -307,6 +339,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_public_unit_stable_unit_in
+  transitionVideoId: tv_care_hands
 - id: act_resign_business
   label: 停薪留职或辞职下海
   hintType: risky
@@ -317,6 +350,7 @@
   outcomeIds:
     - o_act_resign_business_biz_success
     - o_act_resign_business_biz_loss
+  transitionVideoId: tv_stay_lamp
 - id: act_keep_iron_bowl
   label: 守住单位不折腾
   hintType: safe
@@ -325,6 +359,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_keep_iron_bowl_steady_unit
+  transitionVideoId: tv_stay_lamp
 - id: act_side_hustle
   label: 下班兼职做点小买卖
   hintType: costly
@@ -335,6 +370,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_side_hustle_side_gain
+  transitionVideoId: tv_merchant_door
 - id: act_accept_layoff_comp
   label: 拿买断工龄补偿另谋出路
   hintType: costly
@@ -344,6 +380,7 @@
   outcomeIds:
     - o_act_accept_layoff_comp_reboot_small
     - o_act_accept_layoff_comp_reboot_hard
+  transitionVideoId: tv_factory_gear
 - id: act_relearn_skill
   label: 借钱上夜校转岗再学习
   hintType: chance
@@ -354,6 +391,7 @@
   riskJitter: 4
   outcomeIds:
     - o_act_relearn_skill_new_skill
+  transitionVideoId: tv_study_bright
 - id: act_marry_practical
   label: 与知根知底的人踏实结婚
   hintType: safe
@@ -364,6 +402,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_marry_practical_good_marriage
+  transitionVideoId: tv_marriage_red
 - id: act_marry_for_love
   label: 不顾门第差距追随心仪的人
   hintType: chance
@@ -375,6 +414,7 @@
   outcomeIds:
     - o_act_marry_for_love_love_happy
     - o_act_marry_for_love_love_friction
+  transitionVideoId: tv_care_hands
 - id: act_delay_marriage_career
   label: 先拼事业暂不结婚
   hintType: safe
@@ -383,6 +423,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_delay_marriage_career_career_focus
+  transitionVideoId: tv_marriage_red
 - id: act_have_child
   label: 生儿育女担起养育责任
   hintType: costly
@@ -394,6 +435,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_have_child_child_joy
+  transitionVideoId: tv_health_walk
 - id: act_dink_life
   label: 过二人世界暂不要孩子
   hintType: safe
@@ -402,6 +444,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_dink_life_dink_free
+  transitionVideoId: tv_stay_lamp
 - id: act_buy_house_mortgage
   label: 掏空积蓄贷款买房
   hintType: costly
@@ -417,6 +460,7 @@
   outcomeIds:
     - o_act_buy_house_mortgage_house_appreciate
     - o_act_buy_house_mortgage_house_flat
+  transitionVideoId: tv_merchant_door
 - id: act_rent_and_save
   label: 先租房把现金握在手里
   hintType: safe
@@ -425,6 +469,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_rent_and_save_cash_keep
+  transitionVideoId: tv_saving_coin
 - id: act_personal_care_parent
   label: 亲自请假照护/接到身边
   hintType: costly
@@ -436,6 +481,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_personal_care_parent_filial
+  transitionVideoId: tv_health_walk
 - id: act_hire_caregiver
   label: 花钱请护工并定期探望
   hintType: safe
@@ -445,6 +491,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_hire_caregiver_hired_care
+  transitionVideoId: tv_factory_gear
 - id: act_siblings_share
   label: 召集兄弟姐妹商量分摊
   hintType: chance
@@ -454,6 +501,7 @@
   outcomeIds:
     - o_act_siblings_share_siblings_good
     - o_act_siblings_share_siblings_fight
+  transitionVideoId: tv_merchant_door
 - id: act_quit_smoke_exercise
   label: 戒烟限酒坚持锻炼调养
   hintType: safe
@@ -464,6 +512,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_quit_smoke_exercise_recover_health
+  transitionVideoId: tv_health_walk
 - id: act_ignore_health_work
   label: 硬扛着多挣点钱
   hintType: risky
@@ -473,6 +522,7 @@
   outcomeIds:
     - o_act_ignore_health_work_earn_sick
     - o_act_ignore_health_work_hospital_stay
+  transitionVideoId: tv_saving_coin
 - id: act_upgrade_skill_cert
   label: 考职称/证书或学新技能
   hintType: confident
@@ -484,6 +534,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_upgrade_skill_cert_skill_up
+  transitionVideoId: tv_study_bright
 - id: act_network_faction
   label: 经营人脉争管理岗位
   hintType: chance
@@ -496,6 +547,7 @@
   outcomeIds:
     - o_act_network_faction_promoted
     - o_act_network_faction_politics_hurt
+  transitionVideoId: tv_care_hands
 - id: act_lie_flat_stable
   label: 不争不抢守好本分
   hintType: safe
@@ -504,6 +556,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_lie_flat_stable_steady_mind
+  transitionVideoId: tv_stay_lamp
 - id: act_internet_startup
   label: 投身互联网/电商创业
   hintType: risky
@@ -519,6 +572,7 @@
   outcomeIds:
     - o_act_internet_startup_startup_boom
     - o_act_internet_startup_startup_burn
+  transitionVideoId: tv_merchant_door
 - id: act_digital_skill_online
   label: 利用网络接单做副业/远程工作
   hintType: safe
@@ -527,6 +581,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_digital_skill_online_online_side
+  transitionVideoId: tv_factory_gear
 - id: act_retire_enjoy
   label: 按时退休含饴弄孙/游山玩水
   hintType: safe
@@ -535,6 +590,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_retire_enjoy_retire_good
+  transitionVideoId: tv_care_hands
 - id: act_retire_rework
   label: 退而不休继续发挥余热
   hintType: confident
@@ -543,6 +599,7 @@
   riskJitter: 3
   outcomeIds:
     - o_act_retire_rework_mentor_work
+  transitionVideoId: tv_care_hands
 - id: act_care_grandkids
   label: 搭把手带孙辈
   hintType: costly
@@ -553,6 +610,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_care_grandkids_grand_joy
+  transitionVideoId: tv_care_hands
 - id: act_keep_own_life
   label: 适当补贴但保留自己生活
   hintType: safe
@@ -561,6 +619,7 @@
   riskJitter: 2
   outcomeIds:
     - o_act_keep_own_life_boundary_ok
+  transitionVideoId: tv_stay_lamp
 - id: act_regular_checkup
   label: 遵医嘱规律吃药定期检查
   hintType: safe
@@ -570,6 +629,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_regular_checkup_control_well
+  transitionVideoId: tv_health_walk
 - id: act_buy_supplements
   label: 听信讲座买昂贵保健品
   hintType: risky
@@ -580,6 +640,7 @@
   outcomeIds:
     - o_act_buy_supplements_supp_placebo
     - o_act_buy_supplements_supp_harm
+  transitionVideoId: tv_merchant_door
 - id: act_write_memoir
   label: 把经历写下来留给后人
   hintType: safe
@@ -588,6 +649,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_write_memoir_memoir
+  transitionVideoId: tv_stay_lamp
 - id: act_old_friends_gather
   label: 约老伙计们叙旧喝茶
   hintType: safe
@@ -596,6 +658,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_old_friends_gather_friends_old
+  transitionVideoId: tv_stay_lamp
 - id: act_help_relatives_wisely
   label: 量力而行帮亲友一把
   hintType: costly
@@ -606,6 +669,7 @@
   outcomeIds:
     - o_act_help_relatives_wisely_kind_return
     - o_act_help_relatives_wisely_borrowing_trouble
+  transitionVideoId: tv_care_hands
 - id: act_focus_own_family
   label: 关起门来把自己的日子过好
   hintType: safe
@@ -615,6 +679,7 @@
   outcomeIds:
     - o_act_focus_own_family_focus_home
     - o_act_focus_own_family_rural_farming
+  transitionVideoId: tv_care_hands
 - id: act_take_physical_challenge
   label: 接下一单辛苦活多挣一份钱
   hintType: risky
@@ -626,6 +691,7 @@
   outcomeIds:
     - o_act_take_physical_challenge_hard_earn
     - o_act_take_physical_challenge_overwork_sick
+  transitionVideoId: tv_saving_coin
 - id: act_read_and_study
   label: 读书学手艺充实自己
   hintType: safe
@@ -635,6 +701,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_read_and_study_self_growth
+  transitionVideoId: tv_study_bright
 - id: act_rest_with_friends
   label: 休息放松和朋友聚会
   hintType: safe
@@ -643,6 +710,7 @@
   riskJitter: 1
   outcomeIds:
     - o_act_rest_with_friends_relax_ok
+  transitionVideoId: tv_care_hands
 - id: fate_keep_old_tie
   label: 常回老家看看旧邻
   hintType: safe
@@ -651,6 +719,7 @@
   riskJitter: 1
   outcomeIds:
     - o_fate_keep_old_tie
+  transitionVideoId: tv_stay_lamp
 - id: fate_child_keep_curiosity
   label: 躲在被窝里认字听故事
   hintType: safe
@@ -659,3 +728,4 @@
   riskJitter: 1
   outcomeIds:
     - o_fate_child_keep_curiosity
+  transitionVideoId: tv_care_hands

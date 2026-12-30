@@ -1,0 +1,34 @@
+- id: str_youth
+  fromStage: childhood
+  toStage: youth
+  conditions:
+    - op: ageGte
+      value: 14
+    - op: ageLte
+      value: 24
+  videoId: tv_stage_youth
+- id: str_work
+  fromStage: youth
+  toStage: career
+  conditions:
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 44
+  videoId: tv_stage_work
+- id: str_midlife
+  fromStage: career
+  toStage: midlife
+  conditions:
+    - op: ageGte
+      value: 40
+    - op: ageLte
+      value: 59
+  videoId: tv_stage_midlife
+- id: str_late
+  fromStage: midlife
+  toStage: late
+  conditions:
+    - op: ageGte
+      value: 60
+  videoId: tv_stage_late

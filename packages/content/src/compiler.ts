@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import {
   ActionSchema,
@@ -8,9 +9,14 @@ import {
   EndingSchema,
   LocationCardSchema,
   OutcomeSchema,
+  TransitionVideoSchema,
+  StageTransitionRuleSchema,
+  ChapterSchema,
+  CareerLevelSchema,
   SituationSchema,
   WorldEventSchema,
 } from "@lifegame/schema";
+import { transitionVideoManifest } from "./generated-videos.js";
 import type { Condition } from "@lifegame/schema";
 
 export interface ValidationReport {
@@ -46,7 +52,7 @@ function readYamlFiles(dir: string): { file: string; data: unknown }[] {
   return out;
 }
 
-export function compileContentFromDir(dir: string): {
+export function compileContentFromDir(dir: string, publicAssetDir?: string): {
   bundle: ContentBundle;
   report: ValidationReport;
 } {
@@ -59,6 +65,9 @@ export function compileContentFromDir(dir: string): {
   const actions: unknown[] = [];
   const outcomes: unknown[] = [];
   const endings: unknown[] = [];
+  const chapters: unknown[] = [];
+  const careerLevels: unknown[] = [];
+  const stageTransitionRules: unknown[] = [];
   let contentVersion = "0.1.0-slice";
   let birthYears = [1900, 1912, 1937, 1949, 1962, 1978, 1988, 1998, 2008, 2020];
 
@@ -80,6 +89,9 @@ export function compileContentFromDir(dir: string): {
     else if (rec.hintType) actions.push(rec);
     else if (rec.textVariants && rec.effects) outcomes.push(rec);
     else if (rec.epitaph) endings.push(rec);
+    else if (rec.chapterId && rec.introVideoId) careerLevels.push(rec);
+    else if (rec.theme && rec.levelIds) chapters.push(rec);
+    else if (rec.fromStage || rec.toStage) stageTransitionRules.push(rec);
     else warnings.push(`${file}: 未识别的内容条目 ${JSON.stringify(Object.keys(rec))}`);
   }
 
@@ -89,6 +101,20 @@ export function compileContentFromDir(dir: string): {
   const actParsed = parseAll(actions, ActionSchema, "Action", errors);
   const outParsed = parseAll(outcomes, OutcomeSchema, "Outcome", errors);
   const endParsed = parseAll(endings, EndingSchema, "Ending", errors);
+  const chParsed = parseAll(chapters, ChapterSchema, "Chapter", errors);
+  const levelParsed = parseAll(careerLevels, CareerLevelSchema, "CareerLevel", errors);
+  const ruleParsed = parseAll(
+    stageTransitionRules,
+    StageTransitionRuleSchema,
+    "StageTransitionRule",
+    errors,
+  );
+  const tvParsed = parseAll(
+    transitionVideoManifest,
+    TransitionVideoSchema,
+    "TransitionVideo",
+    errors,
+  );
 
   assertUniqueIds(
     locParsed.map((l) => l.id),
@@ -173,6 +199,50 @@ export function compileContentFromDir(dir: string): {
   for (const e of endParsed) {
     checkConditionsNonContradictory(e.conditions, `Ending ${e.id}`, errors);
   }
+  const tvIds = new Set(tvParsed.map((t) => t.id));
+  for (const t of tvParsed) {
+    const hanCount = t.narrationText.replace(/[^一-鿿]/g, "").length;
+    if (hanCount < 4 || hanCount > 10) {
+      errors.push(`TransitionVideo ${t.id} 旁白汉字数 ${hanCount} 不在 4-10 字范围内`);
+    }
+    if (process.env.LIFEGAME_SKIP_ASSET_CHECK !== "1") {
+      const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+      const assetRoot = publicAssetDir ?? path.join(repoRoot, "apps/game/public");
+      for (const rel of [t.videoUrl, t.posterUrl, t.subtitleUrl].filter(Boolean) as string[]) {
+        if (!existsSync(path.join(assetRoot, rel))) {
+          errors.push(`TransitionVideo ${t.id} 的资源文件不存在: ${rel}`);
+        }
+      }
+    }
+  }
+  for (const a of actParsed) {
+    if (!a.transitionVideoId) {
+      errors.push(`Action ${a.id} 缺少 transitionVideoId`);
+    } else if (!tvIds.has(a.transitionVideoId)) {
+      errors.push(`Action ${a.id} 引用了不存在的 TransitionVideo: ${a.transitionVideoId}`);
+    }
+  }
+  for (const o of outParsed) {
+    if (o.transitionVideoId && !tvIds.has(o.transitionVideoId)) {
+      errors.push(`Outcome ${o.id} 引用了不存在的 TransitionVideo: ${o.transitionVideoId}`);
+    }
+  }
+  for (const r of ruleParsed) {
+    if (!tvIds.has(r.videoId)) errors.push(`StageTransitionRule ${r.id} 引用了不存在的视频: ${r.videoId}`);
+  }
+  assertUniqueIds(
+    levelParsed.map((l) => l.id),
+    "careerLevel",
+    errors,
+  );
+  const allAchIds = levelParsed.flatMap((l) => l.achievements.map((a) => a.id));
+  assertUniqueIds(allAchIds, "achievement", errors);
+  for (const lv of levelParsed) {
+    const intro = tvParsed.find((t) => t.id === lv.introVideoId);
+    const outro = tvParsed.find((t) => t.id === lv.outroVideoId);
+    if (!intro || intro.tier !== "level_intro") errors.push(`关卡 ${lv.id} 缺少有效的 level_intro 视频`);
+    if (!outro || outro.tier !== "level_outro") errors.push(`关卡 ${lv.id} 缺少有效的 level_outro 视频`);
+  }
   if (!endParsed.some((e) => e.conditions.length === 0 && e.priority <= 0)) {
     errors.push("缺少无条件兜底结局（priority <= 0 且 conditions 为空）");
   }
@@ -189,6 +259,10 @@ export function compileContentFromDir(dir: string): {
     actions: actParsed,
     outcomes: outParsed,
     endings: endParsed,
+    transitionVideos: tvParsed,
+    stageTransitionRules: ruleParsed,
+    chapters: chParsed,
+    careerLevels: levelParsed,
   };
   const parsedBundle = ContentBundleSchema.safeParse(bundle);
   if (!parsedBundle.success) {
@@ -210,6 +284,9 @@ export function compileContentFromDir(dir: string): {
         outcomes: outParsed.length,
         outcomeTextVariants: textVariantCount,
         endings: endParsed.length,
+        transitionVideos: tvParsed.length,
+        careerLevels: levelParsed.length,
+        achievements: allAchIds.length,
         startCards: locParsed.length * birthYears.length,
       },
     },

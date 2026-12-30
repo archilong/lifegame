@@ -26,6 +26,28 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
       if (!outcomeMap.has(oid)) errors.push(`行动 ${a.id} 错误引用结果 ${oid}`);
     }
   }
+  const videoMap = new Map(bundle.transitionVideos.map((v) => [v.id, v]));
+  for (const v of bundle.transitionVideos) {
+    if (!v.narrationText || !v.subtitleText) errors.push(`转场视频 ${v.id} 缺少旁白或字幕`);
+    const hanCount = (v.narrationText ?? "").replace(/[^一-鿿]/g, "").length;
+    if (hanCount < 4 || hanCount > 10)
+      errors.push(`转场视频 ${v.id} 旁白汉字数 ${hanCount} 不在 4-10 字范围内`);
+    if (v.durationMs < 1800 || v.durationMs > 2400)
+      errors.push(`转场视频 ${v.id} 时长 ${v.durationMs} 越界（1800-2400ms）`);
+  }
+  for (const a of bundle.actions) {
+    if (!a.transitionVideoId) errors.push(`行动 ${a.id} 缺少 transitionVideoId`);
+    else if (!videoMap.has(a.transitionVideoId))
+      errors.push(`行动 ${a.id} 引用了不存在的视频 ${a.transitionVideoId}`);
+  }
+  for (const o of bundle.outcomes) {
+    if (o.transitionVideoId && !videoMap.has(o.transitionVideoId))
+      errors.push(`结果 ${o.id} 引用了不存在的视频 ${o.transitionVideoId}`);
+  }
+  for (const lv of bundle.careerLevels) {
+    if (!videoMap.has(lv.introVideoId)) errors.push(`关卡 ${lv.id} 缺少开场视频 ${lv.introVideoId}`);
+    if (!videoMap.has(lv.outroVideoId)) errors.push(`关卡 ${lv.id} 缺少收尾视频 ${lv.outroVideoId}`);
+  }
   const producedTags = new Set<string>(["mar:single", "loc:local"]);
   const producedFlags = new Set<string>();
   for (const o of bundle.outcomes) {
@@ -47,7 +69,7 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
       for (const t of c.tags)
         if (!producedTags.has(t)) warnings.push(`${context} 依赖的标签 ${t} 没有任何结果产生`);
     } else if (c.op === "flagSet") {
-      if (!producedFlags.has(c.flag))
+      if (!c.flag.startsWith("milestone_") && !producedFlags.has(c.flag))
         warnings.push(`${context} 依赖的标记 ${c.flag} 没有任何结果设置`);
     } else if (c.op === "all" || c.op === "any") {
       c.args.forEach((sub) => checkRefsInCond(sub, context));
@@ -111,6 +133,14 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
     e.conditions.forEach((c) => checkRefsInCond(c, `结局 ${e.id}`));
     const impossible = e.conditions.some((c) => c.op === "flagSet" && !producedFlags.has(c.flag));
     if (impossible) unreachableEndings.push(e.id);
+  }
+  for (const lv of bundle.careerLevels) {
+    lv.objectives.forEach((obj) =>
+      obj.conditions.forEach((c) => checkRefsInCond(c, `关卡 ${lv.id} 目标 ${obj.id}`)),
+    );
+    lv.achievements.forEach((ach) =>
+      ach.conditions.forEach((c) => checkRefsInCond(c, `关卡 ${lv.id} 成就 ${ach.id}`)),
+    );
   }
   for (const ev of bundle.worldEvents) {
     const year = Number(ev.start.slice(0, 4));
