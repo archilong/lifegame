@@ -17,7 +17,12 @@ describe("transition video asset compiler checks", () => {
 
       const sampleDir = path.join(tmp, "transitions");
       mkdirSync(sampleDir, { recursive: true });
-      for (const f of ["tv_study_bright.mp4", "tv_study_bright.jpg", "tv_study_bright.srt"]) {
+      for (const f of [
+        "tv_study_bright.mp4",
+        "tv_study_bright_low.mp4",
+        "tv_study_bright.jpg",
+        "tv_study_bright.srt",
+      ]) {
         copyFileSync(path.join(repoRoot, "apps/game/public/transitions", f), path.join(sampleDir, f));
       }
       const partial = compileContentFromDir(yamlDir, tmp);

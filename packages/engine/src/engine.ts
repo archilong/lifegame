@@ -758,7 +758,7 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
     birthDate: `${inputYear(state)}年${state.birthMonth}月`,
     deathDate: `${deathMonth.split("-")[0]}年${Number(deathMonth.split("-")[1])}月`,
     deathLabel: state.age >= 85 ? "寿终" : "卒年",
-    locationName: loc.name,
+    locationName: state.displayLocationName ?? loc.name,
     archiveName: state.archiveName,
     summary: ending.summary,
     epitaph: ending.epitaph,

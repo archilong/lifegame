@@ -346,6 +346,7 @@ def build_video(item: dict, wav_path: Path) -> dict:
         "tier": item["tier"],
         "durationMs": DURATION_MS,
         "videoUrl": f"transitions/{vid}.mp4",
+        "lowVideoUrl": f"transitions/{vid}_low.mp4",
         "audioUrl": f"transitions/{vid}.mp4",
         "posterUrl": f"transitions/{vid}.jpg",
         "subtitleUrl": f"transitions/{vid}.srt",
@@ -379,6 +380,20 @@ def main():
         info = build_video(item, wavs[item["id"]])
         results.append(info)
         print(f"[OK] {info['id']} {info['durationMs']}ms {info['sizeBytes'] // 1024}KB narration={info['narrationText']}")
+    for item in items:
+        vid = item["id"]
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(OUT_DIR / f"{vid}.mp4"),
+                "-vf", "scale=360:640",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "32",
+                "-c:a", "aac", "-b:a", "40k",
+                "-movflags", "+faststart", "-t", "2",
+                str(OUT_DIR / f"{vid}_low.mp4"),
+            ],
+            check=True,
+        )
     strip_fields = []
     for r in results:
         strip_fields.append(

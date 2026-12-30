@@ -216,6 +216,7 @@ export const TransitionVideoSchema = z.object({
   version: z.string().min(1),
   contentVersion: z.string().optional(),
   sourceNote: z.string().min(1),
+  lowVideoUrl: z.string().min(1).optional(),
   levelId: z.string().optional(),
 });
 export type TransitionVideo = z.infer<typeof TransitionVideoSchema>;
@@ -246,6 +247,7 @@ export const PlaybackPlanSchema = z.object({
   videoId: z.string().min(1),
   tier: z.enum(["choice_echo", "stage_enter", "level_intro", "level_outro"]),
   videoUrl: z.string().min(1),
+  lowVideoUrl: z.string().min(1).optional(),
   audioUrl: z.string().min(1),
   posterUrl: z.string().min(1),
   subtitleText: z.string().min(1),

@@ -208,7 +208,7 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     if (process.env.LIFEGAME_SKIP_ASSET_CHECK !== "1") {
       const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
       const assetRoot = publicAssetDir ?? path.join(repoRoot, "apps/game/public");
-      for (const rel of [t.videoUrl, t.posterUrl, t.subtitleUrl].filter(Boolean) as string[]) {
+      for (const rel of [t.videoUrl, t.lowVideoUrl, t.posterUrl, t.subtitleUrl].filter(Boolean) as string[]) {
         if (!existsSync(path.join(assetRoot, rel))) {
           errors.push(`TransitionVideo ${t.id} 的资源文件不存在: ${rel}`);
         }
