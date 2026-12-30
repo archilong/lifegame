@@ -29,7 +29,7 @@ export default function SharePage() {
       return;
     }
     const canvases = document.querySelectorAll("canvas");
-    const last = canvases[canvases.length - 1] as HTMLCanvasElement | undefined;
+    const last = findNativeCanvas();
     if (!last || !cardRef.current) return;
     drawLifeCardOnCanvas(last, cardRef.current, seedRef.current);
     const url = last.toDataURL("image/png");
@@ -48,11 +48,13 @@ export default function SharePage() {
         <Text className="stamp">留念</Text>
       </View>
       <View className="paper-card" style={{ textAlign: "center" }}>
-        <Canvas
-          canvasId="lifeCardShareCanvas"
-          id="lifeCardShareCanvas"
-          style={{ width: "100%", height: "520px", maxWidth: "360px", border: "1px solid #b4a58c" }}
-        />
+        <View id="lifeCardShareCanvasWrap">
+          <Canvas
+            canvasId="lifeCardShareCanvas"
+            id="lifeCardShareCanvas"
+            style={{ width: "100%", height: "520px", maxWidth: "360px", border: "1px solid #b4a58c" }}
+          />
+        </View>
         <View className="muted" style={{ marginTop: "12px" }}>
           下方按钮可直接下载高清原图（900 × 1560）
         </View>
@@ -68,9 +70,16 @@ export default function SharePage() {
 }
 function drawOnDomCanvas(card: LifeCard, seed: number): void {
   if (typeof document === "undefined") return;
-  const list = document.querySelectorAll("canvas");
-  const el =
-    (document.getElementById("lifeCardShareCanvas") as HTMLCanvasElement | null) ??
-    (list[list.length - 1] as HTMLCanvasElement | undefined);
+  const el = findNativeCanvas();
   if (el) drawLifeCardOnCanvas(el, card, seed);
+}
+
+function findNativeCanvas(): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const wrap = document.getElementById("lifeCardShareCanvasWrap");
+  const candidates = [
+    ...(wrap ? Array.from(wrap.querySelectorAll("canvas")) : []),
+    ...Array.from(document.querySelectorAll("canvas")),
+  ];
+  return candidates.find((el) => typeof el.getContext === "function") ?? null;
 }
