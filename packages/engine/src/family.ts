@@ -116,7 +116,7 @@ function pick<T>(r: { rngState: number }, arr: T[]): T {
 
 export function familyInitialAttrs(family: FamilyBackground, seedRng: { rngState: number }) {
   const healthBase =
-    family.class === "poor" ? 50 : family.class === "modest" ? 56 : family.class === "middle" ? 62 : 68;
+    family.class === "poor" ? 55 : family.class === "modest" ? 61 : family.class === "middle" ? 66 : 72;
   return {
     health: clamp100(healthBase + nextInt(seedRng, -4, 4)),
     knowledge: nextInt(seedRng, 6, 12),

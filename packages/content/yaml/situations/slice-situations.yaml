@@ -1,0 +1,696 @@
+- id: fate_early_health
+  kind: fate
+  title: 襁褓里的头一年
+  conditions:
+    - op: ageLte
+      value: 3
+  weight: 10
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 你出生在不足十平米的屋子里，第一年的奶水与口粮牵动着全家人的心。
+  actionIds:
+    - fate_breastmilk_care
+    - fate_grandparents
+- id: fate_play_ground
+  kind: fate
+  title: 弄堂与河滩的童年
+  conditions:
+    - op: ageGte
+      value: 1
+    - op: ageLte
+      value: 6
+  weight: 10
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 刚学会走路的你闲不住，整日在巷口、院坝或河滩边疯跑。
+    - text: 城市与乡野的边界在你的小鞋底下模糊成一片玩闹的天地。
+  actionIds:
+    - fate_run_wild
+    - fate_stay_home
+- id: fate_family_season
+  kind: fate
+  title: 家里的难处
+  conditions:
+    - op: ageGte
+      value: 1
+    - op: ageLte
+      value: 6
+  weight: 9
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 那几年家里的日子过得紧，饭桌上常常只有咸菜和稀粥。
+    - text: 长辈的收入不太稳定，家里的气氛也跟着时晴时雨。
+  actionIds:
+    - fate_family_tighten
+    - fate_relatives_help
+- id: fate_illness_fever
+  kind: fate
+  title: 幼时的一场高烧
+  conditions:
+    - op: ageGte
+      value: 0
+    - op: ageLte
+      value: 5
+  weight: 7
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 半夜你发起高烧，小脸烧得通红，全家人急得团团转。
+  actionIds:
+    - fate_go_clinic
+    - fate_home_remedy
+- id: fate_parents_study
+  kind: fate
+  title: 父母对读书的看重
+  conditions:
+    - op: ageGte
+      value: 2
+    - op: ageLte
+      value: 6
+  weight: 8
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 父母常在灯下盘算：这孩子以后是要多认字，还是早点学门手艺？
+  actionIds:
+    - fate_study_room
+    - fate_chores
+- id: fate_move_child
+  kind: fate
+  title: 家搬了一次地方
+  conditions:
+    - op: ageGte
+      value: 2
+    - op: ageLte
+      value: 6
+  weight: 6
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 因为工作调动、生计或住房拥挤，一家人收拾家当搬了家。
+  actionIds:
+    - fate_move_settle
+    - fate_keep_old_tie
+- id: fate_era_child_war
+  kind: fate
+  title: 时代风浪中的童年
+  conditions:
+    - op: ageLte
+      value: 6
+    - op: any
+      args:
+        - op: eraTagIn
+          values:
+            - war
+            - occupation
+            - cultural_revolution
+        - op: yearLte
+          value: 1960
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 你的童年恰逢世道动荡，大人们的低声谈论里总有“局势”两个字。
+  actionIds:
+    - fate_war_endure
+    - fate_child_keep_curiosity
+- id: fate_sibling_arrival
+  kind: fate
+  title: 家里添了弟弟妹妹
+  conditions:
+    - op: ageGte
+      value: 2
+    - op: ageLte
+      value: 6
+    - op: attrGte
+      attr: family
+      value: 40
+  weight: 7
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 8
+  bypassGap: false
+  textVariants:
+    - text: 家里又添了一个啼哭的小生命，你第一次当了哥哥或姐姐。
+  actionIds:
+    - fate_help_sibling
+    - fate_jealous
+- id: sch_primary_track
+  kind: choice
+  title: 入学后的头几年
+  conditions:
+    - op: ageGte
+      value: 6
+    - op: ageLte
+      value: 13
+    - op: notTag
+      tag: edu:primary
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 18
+  bypassGap: false
+  textVariants:
+    - text: 背着新书包进了学校，黑板上的粉笔字和窗外的吆喝声争夺着你的注意力。
+    - text: 小学校园里课桌刻满了铅笔道，你第一次面对成绩单和家里的期待。
+  actionIds:
+    - act_study_hard_primary
+    - act_play_and_work
+    - act_drop_out_early
+- id: sch_middle_choice
+  kind: choice
+  title: 升初中的十字路口
+  conditions:
+    - op: ageGte
+      value: 12
+    - op: ageLte
+      value: 18
+    - op: notTag
+      tag: edu:junior
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 20
+  bypassGap: false
+  textVariants:
+    - text: 小学毕业在即，家里为“是继续念书还是早点进社会”产生了分歧。
+    - text: 县城或市区的中学名额有限，入学的门槛压在一家人的饭桌上。
+  actionIds:
+    - act_enter_middle
+    - act_vocational_school
+- id: sch_gaokao_restored_era
+  kind: choice
+  title: 恢复高考的那扇窗
+  conditions:
+    - op: ageGte
+      value: 15
+    - op: ageLte
+      value: 29
+    - op: yearGte
+      value: 1977
+    - op: yearLte
+      value: 1985
+    - op: notTag
+      tag: edu:college
+  weight: 25
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 24
+  bypassGap: true
+  textVariants:
+    - text: 恢复高考的消息像春雷一样炸开，广播里、车间里都在谈论“考大学”。
+  actionIds:
+    - act_gaokao_77
+    - act_factory_secure
+- id: sch_high_school_track
+  kind: choice
+  title: 高中还是职校的分流
+  conditions:
+    - op: ageGte
+      value: 14
+    - op: ageLte
+      value: 18
+    - op: hasTag
+      tag: edu:junior
+    - op: notTag
+      tag: edu:senior
+    - op: notTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: vocational_training
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 22
+  bypassGap: false
+  textVariants:
+    - text: 初中毕业，升学还是早点学技术自立，成了少年时代最要紧的一道选择题。
+  actionIds:
+    - act_go_senior_high
+    - act_start_work_early
+- id: sch_2000s_gaokao_college
+  kind: choice
+  title: 大学扩招后的高考志愿
+  conditions:
+    - op: ageGte
+      value: 17
+    - op: ageLte
+      value: 21
+    - op: hasAnyTag
+      tags:
+        - edu:senior
+        - edu:junior
+    - op: notTag
+      tag: edu:college
+    - op: yearGte
+      value: 1999
+  weight: 18
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 24
+  bypassGap: true
+  textVariants:
+    - text: 大学扩招后升学机会多了不少，可“选什么专业、去哪个城市”让全家人争论不休。
+    - text: 高考考场外的榕树下挤满了家长，你手里的志愿表关系到未来四年的去向。
+  actionIds:
+    - act_apply_practical_major
+    - act_go_vocational_dazhuan
+    - act_repeat_year
+- id: sch_sentdown_or_reform
+  kind: choice
+  title: 就业双轨制下的体制内外选择
+  conditions:
+    - op: yearGte
+      value: 1984
+    - op: yearLte
+      value: 1998
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 28
+  weight: 25
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 22
+  bypassGap: true
+  textVariants:
+    - text: 八十年代初，城市返城青年与待业青年挤在一起，找工作成了大问题。
+  actionIds:
+    - act_wait_state_assign
+    - act_self_employed_1980
+  variants:
+    - 计划经济与市场经济的双轨并存，国有单位、集体厂子和个体摊点摆在了年轻人面前。
+- id: sch_financial_crisis_grad
+  kind: choice
+  title: 金融危机下的毕业就业
+  conditions:
+    - op: yearGte
+      value: 2008
+    - op: yearLte
+      value: 2012
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 26
+    - op: hasTag
+      tag: edu:college
+    - op: flagNotSet
+      flag: first_job_settled
+  weight: 20
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 22
+  bypassGap: true
+  textVariants:
+    - text: 2008年国际金融危机蔓延，不少外企缩招、沿海工厂订单锐减，应届生就业陡然变难。
+  actionIds:
+    - act_civil_service_exam
+    - act_join_export_factory_mgmt
+- id: ad_work_entry_young
+  kind: choice
+  title: 初入社会的谋饭碗
+  conditions:
+    - op: ageGte
+      value: 18
+    - op: ageLte
+      value: 29
+    - op: hasAnyTag
+      tags:
+        - job:none
+        - job:student
+        - job:freelance
+        - job:farming
+    - op: flagNotSet
+      flag: in_system
+  weight: 16
+  cooldownMonths: 30
+  maxPerLife: 2
+  minGapMonths: 24
+  bypassGap: false
+  textVariants:
+    - text: 到了该养家糊口的年纪，你面临着选一份什么样的工作、留在哪里发展的现实问题。
+  actionIds:
+    - act_factory_line
+    - act_south_migrant_work
+    - act_public_unit_stable
+- id: ad_reform_xiahai
+  kind: choice
+  title: 九十年代下海经商潮
+  conditions:
+    - op: yearGte
+      value: 1992
+    - op: yearLte
+      value: 2003
+    - op: ageGte
+      value: 23
+    - op: ageLte
+      value: 45
+    - op: eraTagIn
+      values:
+        - market_boom
+        - market
+        - reform
+  weight: 18
+  cooldownMonths: 36
+  maxPerLife: 2
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 南巡讲话之后“下海”成了最热的话题，身边有人摆地摊发了财，也有人赔得倾家荡产。
+    - text: 市场经济的闸门越开越大，单位里的死工资和外面的生意场同时摆在你面前。
+  actionIds:
+    - act_resign_business
+    - act_keep_iron_bowl
+    - act_side_hustle
+- id: ad_soe_layoff_90s
+  kind: choice
+  title: 国企改制与下岗分流
+  conditions:
+    - op: yearGte
+      value: 1995
+    - op: yearLte
+      value: 2004
+    - op: ageGte
+      value: 28
+    - op: ageLte
+      value: 50
+    - op: hasAnyTag
+      tags:
+        - job:factory
+        - job:cadre
+    - op: flagSet
+      flag: state_owned_worker
+    - op: notTag
+      tag: job:merchant
+  weight: 25
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 22
+  bypassGap: true
+  textVariants:
+    - text: 厂里的机器停了三分之一，车间主任找我谈话，话里话外都是“减员增效、买断工龄”。
+  actionIds:
+    - act_accept_layoff_comp
+    - act_relearn_skill
+- id: ad_marriage_milestone
+  kind: choice
+  title: 谈婚论嫁的年纪
+  conditions:
+    - op: ageGte
+      value: 22
+    - op: ageLte
+      value: 38
+    - op: hasTag
+      tag: mar:single
+  weight: 18
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 家里亲戚开始频繁介绍对象，自己也到了考虑成家立业的年纪。
+    - text: 介绍人递来一张照片，双方约在公园或饭馆见面，婚姻大事要由你自己拿主意了。
+  actionIds:
+    - act_marry_practical
+    - act_marry_for_love
+    - act_delay_marriage_career
+- id: ad_childbearing_decision
+  kind: choice
+  title: 要不要孩子
+  conditions:
+    - op: hasTag
+      tag: mar:married
+    - op: ageGte
+      value: 24
+    - op: ageLte
+      value: 42
+    - op: notTag
+      tag: care:children
+    - op: flagNotSet
+      flag: decided_no_child
+  weight: 16
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 结婚几年了，双方父母催得紧，要不要孩子、什么时候要成了家里的核心议题。
+  actionIds:
+    - act_have_child
+    - act_dink_life
+- id: ad_housing_reform_choice
+  kind: choice
+  title: 住房制度改革与买房抉择
+  conditions:
+    - op: yearGte
+      value: 1998
+    - op: ageGte
+      value: 26
+    - op: ageLte
+      value: 50
+    - op: flagNotSet
+      flag: has_house
+  weight: 15
+  cooldownMonths: 48
+  maxPerLife: 2
+  minGapMonths: 22
+  bypassGap: false
+  textVariants:
+    - text: 福利分房成了过去式，商品房售楼处挂起了大红灯笼，买房与否牵动着全家的积蓄。
+  actionIds:
+    - act_buy_house_mortgage
+    - act_rent_and_save
+- id: ad_elderly_care_burden
+  kind: choice
+  title: 父母年迈需要照护
+  conditions:
+    - op: ageGte
+      value: 34
+    - op: ageLte
+      value: 62
+    - op: notTag
+      tag: care:elderly
+    - op: notTag
+      tag: care:both
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 父亲或母亲的身体大不如前，住院与日常起居需要人照看，养老的责任落在了你的肩上。
+  actionIds:
+    - act_personal_care_parent
+    - act_hire_caregiver
+    - act_siblings_share
+- id: ad_health_midlife_warning
+  kind: choice
+  title: 身体亮起黄灯
+  conditions:
+    - op: ageGte
+      value: 35
+    - op: ageLte
+      value: 62
+    - op: attrLte
+      attr: health
+      value: 58
+  weight: 15
+  cooldownMonths: 42
+  maxPerLife: 2
+  minGapMonths: 24
+  bypassGap: false
+  textVariants:
+    - text: 体检报告上的箭头多了起来，偶尔爬几层楼就气喘吁吁，你开始正视身体的警告。
+  actionIds:
+    - act_quit_smoke_exercise
+    - act_ignore_health_work
+- id: ad_career_promotion_35
+  kind: choice
+  title: 三十多岁的事业瓶颈
+  conditions:
+    - op: ageGte
+      value: 30
+    - op: ageLte
+      value: 46
+    - op: hasAnyTag
+      tags:
+        - job:tech
+        - job:factory
+        - job:cadre
+        - job:merchant
+        - job:freelance
+  weight: 12
+  cooldownMonths: 42
+  maxPerLife: 2
+  minGapMonths: 22
+  bypassGap: false
+  textVariants:
+    - text: 在单位干了多年，晋升的名额寥寥；新来的年轻人要价更低、冲劲更足。
+  actionIds:
+    - act_upgrade_skill_cert
+    - act_network_faction
+    - act_lie_flat_stable
+- id: ad_internet_wave_2010
+  kind: choice
+  title: 移动互联网的新风口
+  conditions:
+    - op: yearGte
+      value: 2010
+    - op: yearLte
+      value: 2022
+    - op: ageGte
+      value: 20
+    - op: ageLte
+      value: 42
+    - op: eraTagIn
+      values:
+        - mobile_internet
+  weight: 16
+  cooldownMonths: 48
+  maxPerLife: 2
+  minGapMonths: 22
+  bypassGap: false
+  textVariants:
+    - text: 智能手机人手一部，网购、外卖和短视频兴起，周围不断有人谈论互联网创业的风口。
+  actionIds:
+    - act_internet_startup
+    - act_digital_skill_online
+- id: late_retirement_age
+  kind: choice
+  title: 退休关口与身份转变
+  conditions:
+    - op: ageGte
+      value: 55
+    - op: ageLte
+      value: 68
+    - op: notTag
+      tag: job:retired
+  weight: 20
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 22
+  bypassGap: true
+  textVariants:
+    - text: 到了快退休的年纪，干了几十年的岗位准备交棒，往后大把的时间要重新安排。
+  actionIds:
+    - act_retire_enjoy
+    - act_retire_rework
+- id: late_grandchildren_care
+  kind: choice
+  title: 帮子女带孙辈
+  conditions:
+    - op: ageGte
+      value: 52
+    - op: ageLte
+      value: 78
+    - op: hasAnyTag
+      tags:
+        - care:children
+        - job:retired
+    - op: flagNotSet
+      flag: raised_grandchild
+  weight: 14
+  cooldownMonths: 36
+  maxPerLife: 1
+  minGapMonths: 26
+  bypassGap: false
+  textVariants:
+    - text: 儿女工作忙，小孙辈到了上幼儿园的年纪，电话里问你“爸妈，能不能来帮帮我们”。
+  actionIds:
+    - act_care_grandkids
+    - act_keep_own_life
+- id: late_senior_health
+  kind: choice
+  title: 老年慢病与身体保养
+  conditions:
+    - op: ageGte
+      value: 65
+    - op: ageLte
+      value: 100
+    - op: attrLte
+      attr: health
+      value: 65
+  weight: 16
+  cooldownMonths: 48
+  maxPerLife: 2
+  minGapMonths: 26
+  bypassGap: false
+  textVariants:
+    - text: 血压、血糖或关节的老毛病开始找上门，医生叮嘱必须好好保养身体。
+  actionIds:
+    - act_regular_checkup
+    - act_buy_supplements
+- id: late_memoir_and_legacy
+  kind: choice
+  title: 回望一生的时刻
+  conditions:
+    - op: ageGte
+      value: 72
+    - op: ageLte
+      value: 104
+  weight: 11
+  cooldownMonths: 60
+  maxPerLife: 3
+  minGapMonths: 28
+  bypassGap: false
+  textVariants:
+    - text: 午后阳光洒在阳台的藤椅上，你翻出一摞泛黄的老照片，大半辈子的往事涌上心头。
+  actionIds:
+    - act_write_memoir
+    - act_old_friends_gather
+- id: life_everyday_crossroads
+  kind: choice
+  title: 生活推来的一道选择题
+  conditions:
+    - op: ageGte
+      value: 6
+    - op: ageLte
+      value: 104
+  weight: 3
+  cooldownMonths: 24
+  maxPerLife: 40
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 日子看似平淡地往前走，可人情往来、钱袋子与身体状态总有些关口需要你拿主意。
+    - text: 生活里很少有惊天动地的大事，更多是这样的关头：多花点钱还是省着，向人低头还是自己扛。
+    - text: 街坊邻里和亲戚朋友的事找上门来，你怎么回应，都会慢慢改变周围人对你的看法。
+  actionIds:
+    - act_help_relatives_wisely
+    - act_focus_own_family
+    - act_take_physical_challenge
+- id: life_learn_or_rest
+  kind: choice
+  title: 空闲时光的分配
+  conditions:
+    - op: ageGte
+      value: 14
+    - op: ageLte
+      value: 90
+  weight: 3
+  cooldownMonths: 30
+  maxPerLife: 30
+  minGapMonths: 30
+  bypassGap: false
+  textVariants:
+    - text: 难得有了一段不用赶工的空闲，你打算怎么打发这段属于自己的时间？
+  actionIds:
+    - act_read_and_study
+    - act_rest_with_friends

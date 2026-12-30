@@ -1,0 +1,1808 @@
+- id: o_fate_breastmilk_care_good
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 7
+      family: 5
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 母亲把口粮省下来喂你，你长得白白胖胖。
+  attributionNote: 家庭照护与营养投入
+  milestoneScore: 10
+- id: o_fate_breastmilk_care_poor_struggle
+  weight: 0.7
+  conditions:
+    - op: familyClassIn
+      values:
+        - poor
+  effects:
+    add:
+      health: 1
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 家里口粮紧巴，全靠米汤与粗粮把你拉扯大。
+  attributionNote: 贫寒家庭条件限制了婴幼儿营养
+  milestoneScore: 10
+- id: o_fate_grandparents_warm
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 4
+      family: 8
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 奶奶或外婆把你背在背上走街串巷，你从小就爱听长辈讲故事。
+  attributionNote: 祖辈照料带来安全感与亲情基础
+  milestoneScore: 10
+- id: o_fate_run_wild_strong
+  weight: 3
+  conditions: []
+  effects:
+    add:
+      health: 8
+      spirit: 5
+      network: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你在街巷与土路上疯跑，晒得黝黑结实，还结识了一帮小伙伴。
+    - text: 在兰州黄河边的土坡上，你晒得黝黑结实，还结识了一帮小伙伴。
+      conditions:
+        - op: locationIn
+          values:
+            - lanzhou
+    - text: 在上海弄堂的石库门间穿梭，你的腿脚练得比同龄人快得多。
+      conditions:
+        - op: locationIn
+          values:
+            - shanghai
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_run_wild_scrape
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -2
+      spirit: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - childhood_scar
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你摔破了一块皮，膝盖留了个小疤，却学会了不认输。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_stay_home_bookish
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - self_taught
+    clearFlags: []
+  delayed:
+    - delayMonths: 120
+      conditions: []
+      effects:
+        add:
+          knowledge: 6
+      note: 幼时爱翻小人书与连环画的习惯，让你在上学时识字比同学快一步。
+  textVariants:
+    - text: 你抱着连环画不肯撒手，咿咿呀呀认下了几十个汉字。
+  attributionNote: ""
+  milestoneScore: 18
+- id: o_fate_family_tighten_tight
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -4
+      family: 4
+      spirit: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - hardship_burden
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 大人把好的都留给了你，你隐约懂得‘省着点’三个字的分量。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_family_tighten_warm_tough
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 58
+  effects:
+    add:
+      family: 8
+      spirit: 4
+      wealth: -2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 虽然穷，但一家人围坐吃饭有说有笑，你心里觉得踏实。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_relatives_help_helped
+  weight: 2
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      network: 4
+      family: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 街坊四邻东家借一点西家送一碗，总算把难关熬了过去。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_relatives_help_rejected
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -4
+      family: -2
+      wealth: 1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 亲戚推三阻四，父亲回来后抽了半宿闷烟，家里的气氛更沉了。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_go_clinic_cured
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 2
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 家里人连夜把你送到附近的医院，打了针退了烧，悬着的心终于落地。
+    - text: 连夜抱你去兰州市区医院挂了急诊，退烧针下去后你终于安稳睡去。
+      conditions:
+        - op: locationIn
+          values:
+            - lanzhou
+    - text: 上海街道地段医院的医生半夜接诊，你吃了药慢慢退了烧。
+      conditions:
+        - op: locationIn
+          values:
+            - shanghai
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_home_remedy_pull_through
+  weight: 3
+  conditions: []
+  effects:
+    add:
+      health: -4
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 用湿毛巾擦了一夜身子，烧总算退了，但底子虚了好一阵。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_home_remedy_weak_body
+  weight: 0.5
+  conditions: []
+  effects:
+    add:
+      health: -7
+      spirit: -3
+    setTags: []
+    removeTags: []
+    setFlags:
+      - weak_childhood
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 病拖了好几天才缓过来，此后一到换季就容易咳嗽。
+  attributionNote: ""
+  milestoneScore: 22
+- id: o_fate_study_room_educated_parents
+  weight: 1
+  conditions:
+    - op: hasTag
+      tag: edu:primary
+  effects:
+    add:
+      knowledge: 8
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 识字的父母常教你念报纸标题，你比同龄孩子更早懂事。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_study_room_normal_parent
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      family: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 父母识字不多，却总会给你讲老辈人的道理和戏文。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_chores_handy
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 4
+      network: 3
+      knowledge: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你跟着父母择菜、打下手或喂鸡，早早就学会帮家里分担。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_move_settle_better
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      network: 4
+      spirit: 2
+      wealth: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 新住处宽敞了些，还交到了几个要好的玩伴。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_move_settle_harder
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      family: -2
+      spirit: -2
+      knowledge: -1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 离开了熟悉的老街旧邻，你好一阵子不习惯，变得沉默了些。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_war_endure_endure
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      health: -3
+      family: 4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - wartime_child
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 逃难与饥饿的记忆让你早早学会忍耐，也更加依赖家人的怀抱。
+  attributionNote: ""
+  milestoneScore: 25
+- id: o_fate_help_sibling_elder
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 5
+      spirit: -1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - caregiving_early
+    clearFlags: []
+  delayed:
+    - delayMonths: 240
+      conditions: []
+      effects:
+        add:
+          family: 4
+      note: 从小带大弟妹的情分，让成年后的手足之间格外互相照应。
+  textVariants:
+    - text: 你学着帮大人递尿布、哄孩子，虽然少了点独宠，却多了份责任感。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_jealous_adjust
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -2
+      family: 1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你闹了几天别扭，后来还是会悄悄把糖分给弟弟吃。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_study_hard_primary_good_student
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 10
+      spirit: 2
+    setTags:
+      - edu:primary
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 期末拿了双百，老师在家长会上点名表扬了你。
+  attributionNote: ""
+  milestoneScore: 15
+- id: o_act_play_and_work_handy_child
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 4
+      family: 4
+      wealth: 2
+      knowledge: 2
+    setTags:
+      - edu:primary
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 放学后帮家里看摊、喂鸡或做饭，成绩单中等，但手脚特别麻利。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_drop_out_early_rough_street
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: -2
+      network: 5
+      spirit: 3
+    setTags:
+      - edu:primary
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你成了学校里有名的刺头，虽然不爱念书，却在街头巷尾混得很开。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_enter_middle_junior_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 9
+    setTags:
+      - edu:junior
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 顺利升入初中，你第一次摸到物理课本和英语单词。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_vocational_school_trade_skill
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      wealth: 4
+      network: 4
+    setTags:
+      - edu:junior
+    removeTags: []
+    setFlags:
+      - vocational_training
+    clearFlags: []
+  delayed:
+    - delayMonths: 36
+      conditions: []
+      effects:
+        add:
+          wealth: 5
+      note: 技校学到的钳工/电工手艺让你比同龄人更早拿到稳定工钱。
+  textVariants:
+    - text: 你考进了技校学电工/车工，包分配的老规矩让家里很放心。
+    - text: 在上世纪八十年代，技校包分配是极划算的路子；你考进技工学校，父亲拍着你的肩说“以后是工人阶级了”。
+      conditions:
+        - op: yearLte
+          value: 1995
+    - text: 进入二十一世纪，技校早已不包分配，但你学的是数控机床实操，上手很快。
+      conditions:
+        - op: yearGte
+          value: 1996
+  attributionNote: ""
+  milestoneScore: 22
+- id: o_act_gaokao_77_pass
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 36
+  effects:
+    add:
+      knowledge: 16
+      spirit: 12
+      network: 5
+    setTags:
+      - edu:college
+      - job:student
+    removeTags:
+      - job:factory
+      - job:farming
+    setFlags:
+      - gaokao_winner
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 录取通知书寄到的那天，整条弄堂都轰动了——你成了恢复高考后的第一批大学生！
+  attributionNote: ""
+  milestoneScore: 45
+- id: o_act_gaokao_77_fail_broad
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      knowledge: 6
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 千军万马过独木桥，这一年录取率极低，你差了几分落榜，但复习的底子留在了脑子里。
+  attributionNote: 恢复高考初期录取率极低（1977年约4.8%），时代背景让结果充满偶然
+  milestoneScore: 10
+- id: o_act_factory_secure_iron_rice_bowl
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 5
+      knowledge: 2
+    setTags:
+      - job:factory
+    removeTags: []
+    setFlags:
+      - state_owned_worker
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了国营厂当正式工，有食堂、有劳保、分房排队有着落，家里人逢人就夸体面。
+  attributionNote: ""
+  milestoneScore: 30
+- id: o_act_go_senior_high_senior
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 10
+    setTags:
+      - edu:senior
+      - job:student
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 考进了县/市重点或普通高中，开始了住校与晚自习的生活。
+  attributionNote: ""
+  milestoneScore: 16
+- id: o_act_start_work_early_earn_early
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      network: 5
+      knowledge: 1
+      spirit: -1
+    setTags:
+      - job:freelance
+    removeTags:
+      - job:student
+    setFlags:
+      - early_earner
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 背上蛇皮袋南下广东的电子厂，或者在老家跟师傅学做生意，你早早给家里寄了钱。
+    - text: 1980年代的广州和深圳处处是工厂与档口，你进了一家港资玩具厂，月底给家里寄回了人生第一笔汇款。
+      conditions:
+        - op: yearGte
+          value: 1980
+        - op: yearLte
+          value: 1999
+    - text: 2000年代制造业用工火热，你在东莞/苏州的流水线上三班倒，虽然累但工资比家里种地高得多。
+      conditions:
+        - op: yearGte
+          value: 2000
+        - op: yearLte
+          value: 2012
+    - text: 离开学校后你跟着亲戚跑装修、做销售，摸爬滚打在社会上第一年就吃尽了苦头。
+      conditions:
+        - op: yearGte
+          value: 2013
+  attributionNote: ""
+  milestoneScore: 24
+- id: o_act_apply_practical_major_college_good
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 14
+      network: 6
+      spirit: 5
+      wealth: -4
+    setTags:
+      - edu:college
+      - job:student
+    removeTags:
+      - job:farming
+      - job:factory
+    setFlags:
+      - college_grad
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 被省属重点大学的工科专业录取，宿舍六人间的兄弟成了你一生的挚友。
+  attributionNote: ""
+  milestoneScore: 38
+- id: o_act_go_vocational_dazhuan_college_voc
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 10
+      network: 4
+    setTags:
+      - edu:college
+      - job:student
+    removeTags: []
+    setFlags:
+      - college_grad
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了高职学数控或计算机应用，课程偏实操，三年后就准备闯荡社会。
+  attributionNote: ""
+  milestoneScore: 28
+- id: o_act_repeat_year_repeat_success
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 14
+      spirit: 8
+    setTags:
+      - edu:college
+    removeTags: []
+    setFlags:
+      - college_grad
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 复读班的日光灯下熬过一年，你终于考上了一本院校。
+  attributionNote: ""
+  milestoneScore: 36
+- id: o_act_repeat_year_repeat_fail
+  weight: 0.9
+  conditions: []
+  effects:
+    add:
+      spirit: -8
+      knowledge: 4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 复读成绩不升反降，你决定不再赌第二年，收拾行李先去找份工作。
+  attributionNote: ""
+  milestoneScore: 26
+- id: o_act_wait_state_assign_assigned
+  weight: 1.5
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      network: 6
+      spirit: 3
+    setTags:
+      - job:factory
+    removeTags: []
+    setFlags:
+      - state_owned_worker
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 托了老关系又等了半年，终于分到国营纺织厂/机械厂，端上了铁饭碗。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_wait_state_assign_stuck
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -4
+      wealth: 2
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 待业名单上迟迟排不到你，只能在街头摆个修鞋摊或早点摊先凑合。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_self_employed_1980_bustle
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 11
+      network: 8
+      spirit: 6
+    setTags:
+      - job:merchant
+    removeTags: []
+    setFlags:
+      - self_employed_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在上海城隍庙附近或兰州西关十字摆起了个体服装摊，起早贪黑赚到了第一桶金。
+    - text: 在兰州西关十字支起小吃和百货摊，虽然早起贪黑，每月进项比国营厂工资还高。
+      conditions:
+        - op: locationIn
+          values:
+            - lanzhou
+    - text: 在上海城隍庙附近做个体服装生意，供销社不要的时髦款式在你这里卖得火热。
+      conditions:
+        - op: locationIn
+          values:
+            - shanghai
+  attributionNote: ""
+  milestoneScore: 30
+- id: o_act_civil_service_exam_pass_exam
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: knowledge
+      value: 45
+  effects:
+    add:
+      spirit: 6
+      network: 6
+      wealth: 4
+    setTags:
+      - job:cadre
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+      - in_system
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 挤过千人一岗的独木桥考上了基层公务员，家人都说铁饭碗稳当。
+  attributionNote: ""
+  milestoneScore: 36
+- id: o_act_civil_service_exam_fail_exam
+  weight: 1.4
+  conditions: []
+  effects:
+    add:
+      knowledge: 4
+      spirit: -4
+    setTags:
+      - job:none
+    removeTags:
+      - job:student
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 笔试差了两分没进面试，你只能一边做兼职一边看别的机会。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_join_export_factory_mgmt_tech_job
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      knowledge: 4
+      network: 5
+    setTags:
+      - job:tech
+    removeTags:
+      - job:student
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了一家民营制造企业做技术或外贸单证，底薪不高但肯学就有奔头。
+    - text: 在上海浦东张江或外高桥的一家公司入职，虽然金融危机让奖金缩水，但平台让你大开眼界。
+      conditions:
+        - op: locationIn
+          values:
+            - shanghai
+    - text: 留在兰州进入本地一家装备制造企业做技术员，工资不算高，但离家近、吃住开销小。
+      conditions:
+        - op: locationIn
+          values:
+            - lanzhou
+  attributionNote: ""
+  milestoneScore: 32
+- id: o_act_factory_line_factory_work
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      health: -3
+      network: 4
+    setTags:
+      - job:factory
+    removeTags:
+      - job:student
+      - job:none
+    setFlags:
+      - first_job_settled
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在车间里学徒转正，穿着蓝色工装按月领工资，生活终于有了着落。
+  attributionNote: ""
+  milestoneScore: 22
+- id: o_act_south_migrant_work_coastal_win
+  weight: 2
+  conditions: []
+  effects:
+    add:
+      wealth: 12
+      network: 8
+      knowledge: 3
+    setTags:
+      - job:freelance
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags:
+      - migrant_experience
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 挤上南下的绿皮火车去了珠三角或长三角，在陌生的城市里摸爬滚打站稳了脚。
+  attributionNote: ""
+  milestoneScore: 32
+- id: o_act_south_migrant_work_coastal_hard
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 2
+      health: -5
+      spirit: -4
+      family: -2
+    setTags:
+      - job:freelance
+      - loc:migrant
+    removeTags:
+      - loc:local
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在异乡换了三份工作，住过潮湿的城中村地下室，钱没攒下多少，人也瘦了一圈。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_public_unit_stable_unit_in
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 7
+      network: 5
+      spirit: 3
+    setTags:
+      - job:cadre
+    removeTags:
+      - job:student
+      - job:none
+    setFlags:
+      - in_system
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 进了本地一家国企机关或事业单位，工作节奏规律，在亲友眼里是“正经体面单位”。
+  attributionNote: ""
+  milestoneScore: 26
+- id: o_act_resign_business_biz_success
+  weight: 1.8
+  conditions: []
+  effects:
+    add:
+      wealth: 28
+      network: 12
+      spirit: 10
+      health: -5
+      family: -4
+    setTags:
+      - job:merchant
+    removeTags:
+      - job:factory
+      - job:cadre
+    setFlags:
+      - entrepreneur
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 借着人脉做建材/服装批发生意，头两年就赚到了相当于上班二十年的钱。
+  attributionNote: ""
+  milestoneScore: 45
+- id: o_act_resign_business_biz_loss
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -16
+      spirit: -9
+      family: -5
+      health: -4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - biz_debt
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 压了一批货砸在手里，合伙人也撤了资，一夜之间欠下一屁股债。
+  attributionNote: ""
+  milestoneScore: 42
+- id: o_act_keep_iron_bowl_steady_unit
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      family: 3
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 看着别人发财说不羡慕是假的，但你更看重每个月按时到账的工资和安稳的家。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_side_hustle_side_gain
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 5
+    setTags: []
+    removeTags: []
+    setFlags:
+      - side_hustle
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 白天在单位上班，晚上去夜市摆两小时摊，辛苦是辛苦，腰包确实鼓了些。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_accept_layoff_comp_reboot_small
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: network
+      value: 25
+  effects:
+    add:
+      wealth: 6
+      network: 4
+      spirit: 2
+      health: -3
+    setTags:
+      - job:merchant
+      - loc:local
+    removeTags: []
+    setFlags:
+      - reemployed_self
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 拿了一笔补偿金，盘下街角的小卖部/早餐店，总算把一家老小的生计撑起来了。
+  attributionNote: ""
+  milestoneScore: 40
+- id: o_act_accept_layoff_comp_reboot_hard
+  weight: 1.3
+  conditions: []
+  effects:
+    add:
+      wealth: -6
+      spirit: -8
+      family: -3
+      health: -4
+    setTags:
+      - job:freelance
+    removeTags: []
+    setFlags:
+      - laid_off_scar
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 人到中年突然被推出厂门，到处打零工干体力活，常常在深夜失眠抽烟。
+  attributionNote: ""
+  milestoneScore: 40
+- id: o_act_relearn_skill_new_skill
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 9
+      wealth: 6
+      spirit: 3
+    setTags:
+      - job:tech
+    removeTags:
+      - job:factory
+    setFlags:
+      - reemployed_self
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在夜校学了电器维修与计算机基础，靠着一手手艺接活，慢慢缓了过来。
+  attributionNote: ""
+  milestoneScore: 34
+- id: o_act_marry_practical_good_marriage
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 10
+      wealth: 4
+      spirit: 6
+    setTags:
+      - mar:married
+    removeTags: []
+    setFlags:
+      - stable_spouse
+    clearFlags: []
+  delayed:
+    - delayMonths: 48
+      conditions: []
+      effects:
+        add:
+          wealth: 6
+          family: 4
+      note: 婚后两个人一起攒钱持家，小家庭的根基越来越稳。
+  textVariants:
+    - text: 办了一场简单热闹的婚宴，从此生活里多了一份柴米油盐的陪伴与责任。
+  attributionNote: ""
+  milestoneScore: 34
+- id: o_act_marry_for_love_love_happy
+  weight: 1.5
+  conditions: []
+  effects:
+    add:
+      spirit: 12
+      family: 4
+    setTags:
+      - mar:married
+    removeTags: []
+    setFlags:
+      - love_marriage
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 顶住了家里的反对结了婚，两个人挤在出租屋里也觉得日子有盼头。
+  attributionNote: ""
+  milestoneScore: 34
+- id: o_act_marry_for_love_love_friction
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -6
+      family: -6
+      wealth: -4
+    setTags:
+      - mar:married
+    removeTags: []
+    setFlags:
+      - marriage_strain
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 婚前的甜蜜很快被两家长辈的矛盾和钱的问题消磨，吵架成了家常便饭。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_delay_marriage_career_career_focus
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      wealth: 6
+      spirit: -2
+    setTags: []
+    removeTags: []
+    setFlags:
+      - married_later
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你把相亲先搁在了一边，把精力都放在工作和个人成长上。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_have_child_child_joy
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 9
+      spirit: 5
+    setTags:
+      - care:children
+    removeTags: []
+    setFlags:
+      - has_child
+    clearFlags: []
+  delayed:
+    - delayMonths: 72
+      conditions: []
+      effects:
+        add:
+          family: 4
+          wealth: -4
+      note: 孩子上小学了，辅导作业和学费开销成了家里新的日常课题。
+  textVariants:
+    - text: 孩子出生的第一声啼哭让你鼻子一酸，从此肩上多了一份甜蜜的负担。
+  attributionNote: ""
+  milestoneScore: 38
+- id: o_act_dink_life_dink_free
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 5
+      wealth: 5
+      family: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - decided_no_child
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你和伴侣商量好把日子过给自己，虽然逢年过节总被长辈念叨，但自由而轻松。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_buy_house_mortgage_house_appreciate
+  weight: 2
+  conditions:
+    - op: yearLte
+      value: 2019
+  effects:
+    add:
+      wealth: 20
+      family: 6
+      spirit: 8
+    setTags: []
+    removeTags: []
+    setFlags:
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 咬牙背上二十年房贷买下两居室，后来房价一路上涨，这套房成了家里最值钱的资产。
+  attributionNote: ""
+  milestoneScore: 42
+- id: o_act_buy_house_mortgage_house_flat
+  weight: 1
+  conditions:
+    - op: yearGte
+      value: 2020
+  effects:
+    add:
+      wealth: 2
+      family: 6
+      spirit: 1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - has_house
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 高价上车背上了不轻的月供，好在有了属于自己的屋檐，心里总算安定了。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_rent_and_save_cash_keep
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 5
+      spirit: 2
+      family: -1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你不愿被房贷捆住，选择租房住，手里的存款让你面对失业时有底气。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_personal_care_parent_filial
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 12
+      spirit: 4
+    setTags:
+      - care:both
+    removeTags: []
+    setFlags:
+      - filial_piety
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 医院走廊的折叠椅上你守了好几个晚上，父母晚年因你的陪伴少受了很多罪。
+  attributionNote: ""
+  milestoneScore: 34
+- id: o_act_hire_caregiver_hired_care
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 4
+      spirit: -2
+    setTags:
+      - care:elderly
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 花钱请了护工分担体力活，你每周末提着水果去陪老人说话，两相兼顾。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_siblings_share_siblings_good
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: family
+      value: 50
+  effects:
+    add:
+      family: 5
+      wealth: -2
+    setTags:
+      - care:elderly
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 兄弟姐妹坐下来平摊费用轮流照看，虽然商量时有过争执，终究一起扛了过来。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_siblings_share_siblings_fight
+  weight: 0.9
+  conditions: []
+  effects:
+    add:
+      family: -8
+      spirit: -4
+    setTags:
+      - care:elderly
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 为了出多少钱、谁出力多，手足之间吵得面红耳赤，最后多半还是你兜底。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_quit_smoke_exercise_recover_health
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 14
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每天早晨去公园快走、打太极或沿黄河边跑步，半年后复查指标好了不少。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_ignore_health_work_earn_sick
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      health: -9
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 酒桌上的应酬和熬夜加班没停过，钱是多挣了一点，身体却埋下了更深的隐患。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_ignore_health_work_hospital_stay
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      health: -6
+      wealth: -10
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 终于撑不住住了半个月院，医保报销后仍自付了不少，只能停下来静养。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_upgrade_skill_cert_skill_up
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 9
+      wealth: 7
+      network: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 利用晚上时间啃下了专业证书/职称，工资条上的职级津贴涨了一截。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_network_faction_promoted
+  weight: 1.2
+  conditions: []
+  effects:
+    add:
+      wealth: 11
+      network: 8
+      spirit: 6
+      health: -3
+    setTags:
+      - job:cadre
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在竞争上岗中脱颖而出，当上了部门主管，手下管着十几号人。
+  attributionNote: ""
+  milestoneScore: 32
+- id: o_act_network_faction_politics_hurt
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: -7
+      network: -3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 卷进了单位的人情派系，位置没争到反倒落了一身疲惫。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_lie_flat_stable_steady_mind
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      family: 5
+      wealth: 1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你想通了不卷名利，每天准点下班接孩子、陪家人吃饭，心态平和了不少。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_internet_startup_startup_boom
+  weight: 1
+  conditions:
+    - op: attrGte
+      attr: network
+      value: 35
+  effects:
+    add:
+      wealth: 24
+      network: 12
+      spirit: 10
+      health: -6
+    setTags:
+      - job:tech
+    removeTags: []
+    setFlags:
+      - internet_pioneer
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 抓住了电商或本地生活服务的红利期，团队从三个人扩张到几十人，收入翻了数倍。
+  attributionNote: ""
+  milestoneScore: 45
+- id: o_act_internet_startup_startup_burn
+  weight: 1.1
+  conditions: []
+  effects:
+    add:
+      wealth: -14
+      spirit: -6
+      health: -4
+    setTags: []
+    removeTags: []
+    setFlags:
+      - startup_failed
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 烧钱补贴没撑过半年，融不到下一轮资，项目关停，积蓄打了水漂。
+  attributionNote: ""
+  milestoneScore: 38
+- id: o_act_digital_skill_online_online_side
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 9
+      knowledge: 7
+      spirit: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 在网上接设计、编程或网店运营的零活，多了一份额外收入，眼界也宽了。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_retire_enjoy_retire_good
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 7
+      spirit: 9
+      family: 7
+    setTags:
+      - job:retired
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 办完退休手续领了第一笔养老金，你报了个老年大学摄影班，日子过得有滋有味。
+  attributionNote: ""
+  milestoneScore: 28
+- id: o_act_retire_rework_mentor_work
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 10
+      network: 5
+      spirit: 3
+      health: -4
+    setTags:
+      - job:retired
+    removeTags: []
+    setFlags:
+      - second_career
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 凭着几十年攒下的手艺和人脉做了返聘顾问，既有额外收入又受人尊敬。
+  attributionNote: ""
+  milestoneScore: 26
+- id: o_act_care_grandkids_grand_joy
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 10
+      spirit: 6
+    setTags: []
+    removeTags: []
+    setFlags:
+      - raised_grandchild
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每天接送小家伙上下学、做他爱吃的红烧肉，虽然腰腿累，屋里却热闹了许多。
+  attributionNote: ""
+  milestoneScore: 22
+- id: o_act_keep_own_life_boundary_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 6
+      health: 2
+      family: -1
+    setTags: []
+    removeTags: []
+    setFlags:
+      - raised_grandchild
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 每月贴补一点买菜钱，周末过去看看，平时照样跳广场舞、下棋，彼此都有空间。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_regular_checkup_control_well
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: 10
+      spirit: 4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 药盒按星期分好格，饮食清淡作息规律，指标稳稳地控制住了。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_buy_supplements_supp_placebo
+  weight: 1.5
+  conditions: []
+  effects:
+    add:
+      spirit: 3
+      health: 0
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 保健品吃了个心理安慰，钱倒是花出去不少。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_buy_supplements_supp_harm
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      health: -7
+      wealth: -4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 乱停降压药改吃保健品，结果指标失控又进了医院，儿女急得直跺脚。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_write_memoir_memoir
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 9
+      family: 4
+      knowledge: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你用钢笔一笔一画写下从童年到现在的故事，那些苦难与欢喜都变成了清晰的字句。
+  attributionNote: ""
+  milestoneScore: 24
+- id: o_act_old_friends_gather_friends_old
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      network: 4
+      spirit: 7
+      family: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 几个头发花白的老伙计聚在一起聊起当年，笑声震得茶杯盖直响。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_help_relatives_wisely_kind_return
+  weight: 2
+  conditions: []
+  effects:
+    add:
+      network: 7
+      family: 4
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed:
+    - delayMonths: 60
+      conditions: []
+      effects:
+        add:
+          network: 4
+          spirit: 3
+      note: 当年你帮过的人记着你的好，在你需要时也伸出了援手。
+  textVariants:
+    - text: 你匀出一些积蓄帮亲戚渡过了急难关，人情往来在你心里就是一本厚账。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_help_relatives_wisely_borrowing_trouble
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: -6
+      spirit: -3
+      family: -2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 借出去的钱迟迟要不回来，对方还躲着你走，让你憋了一肚子气。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_focus_own_family_focus_home
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 4
+      family: 3
+      network: -2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 人情账能推就推，你把心思放在自己的小日子上，存折里的数字慢慢涨了一点。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_take_physical_challenge_hard_earn
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      wealth: 8
+      network: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 连着熬了几个通宵赶活，拿到工钱时手指都是抖的，但心里觉得值。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_take_physical_challenge_overwork_sick
+  weight: 0.8
+  conditions: []
+  effects:
+    add:
+      health: -9
+      wealth: 3
+      spirit: -4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 身体没扛住连轴转，干完活就病倒了，医药费抵掉了大半工钱。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_read_and_study_self_growth
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 7
+      spirit: 3
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 泡图书馆、逛旧书摊或研究新工具，你觉得自己比上个月又懂得多了些。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_act_rest_with_friends_relax_ok
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      spirit: 7
+      health: 3
+      network: 4
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 去河边散步、听场戏或和朋友搓一顿家常菜，紧绷的神经松弛了下来。
+  attributionNote: ""
+  milestoneScore: 10
+- id: o_fate_keep_old_tie
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      family: 4
+      spirit: 3
+      network: 2
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 逢年过节跟着大人回老地方探亲，跟旧玩伴依旧熟络。
+  attributionNote: ""
+  milestoneScore: 12
+- id: o_fate_child_keep_curiosity
+  weight: 1
+  conditions: []
+  effects:
+    add:
+      knowledge: 5
+      spirit: 4
+      health: -1
+    setTags: []
+    removeTags: []
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 世道再乱，长辈偶尔还是教你认几个字，你在心里留着一点光亮。
+  attributionNote: ""
+  milestoneScore: 12
+- id: o_act_focus_own_family_rural_farming
+  weight: 0.5
+  conditions:
+    - op: yearLte
+      value: 2010
+  effects:
+    add:
+      health: 2
+      family: 4
+      wealth: 3
+    setTags:
+      - job:farming
+    removeTags:
+      - job:factory
+    setFlags: []
+    clearFlags: []
+  delayed: []
+  textVariants:
+    - text: 你回到老家种起了责任田，春种秋收虽辛苦，守着一家人倒也快活踏实。
+  attributionNote: 土地与家庭责任
+  milestoneScore: 14

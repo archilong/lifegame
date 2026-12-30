@@ -1,0 +1,254 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import YAML from "yaml";
+import {
+  ActionSchema,
+  ContentBundle,
+  ContentBundleSchema,
+  EndingSchema,
+  LocationCardSchema,
+  OutcomeSchema,
+  SituationSchema,
+  WorldEventSchema,
+} from "@lifegame/schema";
+import type { Condition } from "@lifegame/schema";
+
+export interface ValidationReport {
+  errors: string[];
+  warnings: string[];
+  stats: Record<string, number>;
+}
+
+export function formatReport(report: ValidationReport): string {
+  const lines: string[] = [];
+  lines.push(`内容校验：${report.errors.length} 个错误，${report.warnings.length} 个警告`);
+  lines.push(`统计：${JSON.stringify(report.stats)}`);
+  for (const err of report.errors) lines.push(`[ERROR] ${err}`);
+  for (const warn of report.warnings) lines.push(`[WARN] ${warn}`);
+  return lines.join("\n");
+}
+
+function readYamlFiles(dir: string): { file: string; data: unknown }[] {
+  const out: { file: string; data: unknown }[] = [];
+  const walk = (d: string) => {
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".yaml") || entry.name.endsWith(".yml")) {
+        const parsed = YAML.parse(readFileSync(full, "utf-8"));
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) out.push({ file: path.basename(full), data: item });
+        }
+      }
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+export function compileContentFromDir(dir: string): {
+  bundle: ContentBundle;
+  report: ValidationReport;
+} {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const items = readYamlFiles(dir);
+  const locations: unknown[] = [];
+  const worldEvents: unknown[] = [];
+  const situations: unknown[] = [];
+  const actions: unknown[] = [];
+  const outcomes: unknown[] = [];
+  const endings: unknown[] = [];
+  let contentVersion = "0.1.0-slice";
+  let birthYears = [1900, 1912, 1937, 1949, 1962, 1978, 1988, 1998, 2008, 2020];
+
+  for (const { file, data } of items) {
+    if (!data || typeof data !== "object") continue;
+    const rec = data as Record<string, unknown>;
+    if (rec.kind === "meta") {
+      if (typeof rec.contentVersion === "string") contentVersion = rec.contentVersion;
+      if (Array.isArray(rec.birthYears)) birthYears = rec.birthYears as number[];
+    } else if (rec.kind === "location") locations.push(rec.data);
+    else if (rec.kind === "worldEvent") worldEvents.push(rec.data);
+    else if (rec.kind === "situation") situations.push(rec.data);
+    else if (rec.kind === "action") actions.push(rec.data);
+    else if (rec.kind === "outcome") outcomes.push(rec.data);
+    else if (rec.kind === "ending") endings.push(rec.data);
+    else if (rec.profiles) locations.push(rec);
+    else if (rec.eraTags && rec.start) worldEvents.push(rec);
+    else if (rec.actionIds) situations.push(rec);
+    else if (rec.hintType) actions.push(rec);
+    else if (rec.textVariants && rec.effects) outcomes.push(rec);
+    else if (rec.epitaph) endings.push(rec);
+    else warnings.push(`${file}: 未识别的内容条目 ${JSON.stringify(Object.keys(rec))}`);
+  }
+
+  const locParsed = parseAll(locations, LocationCardSchema, "LocationCard", errors);
+  const weParsed = parseAll(worldEvents, WorldEventSchema, "WorldEvent", errors);
+  const sitParsed = parseAll(situations, SituationSchema, "Situation", errors);
+  const actParsed = parseAll(actions, ActionSchema, "Action", errors);
+  const outParsed = parseAll(outcomes, OutcomeSchema, "Outcome", errors);
+  const endParsed = parseAll(endings, EndingSchema, "Ending", errors);
+
+  assertUniqueIds(locParsed.map((l) => l.id), "location", errors);
+  assertUniqueIds(weParsed.map((e) => e.id), "worldEvent", errors);
+  assertUniqueIds(sitParsed.map((s) => s.id), "situation", errors);
+  assertUniqueIds(actParsed.map((a) => a.id), "action", errors);
+  assertUniqueIds(outParsed.map((o) => o.id), "outcome", errors);
+  assertUniqueIds(endParsed.map((e) => e.id), "ending", errors);
+
+  const actionIds = new Set(actParsed.map((a) => a.id));
+  const outcomeIds = new Set(outParsed.map((o) => o.id));
+  const locIds = new Set(locParsed.map((l) => l.id));
+
+  for (const s of sitParsed) {
+    for (const aid of s.actionIds) {
+      if (!actionIds.has(aid)) errors.push(`Situation ${s.id} 引用了不存在的 Action: ${aid}`);
+    }
+  }
+  for (const a of actParsed) {
+    for (const oid of a.outcomeIds) {
+      if (!outcomeIds.has(oid)) errors.push(`Action ${a.id} 引用了不存在的 Outcome: ${oid}`);
+    }
+  }
+  for (const ev of weParsed) {
+    if (Array.isArray(ev.scope)) {
+      for (const l of ev.scope) {
+        if (!locIds.has(l)) errors.push(`WorldEvent ${ev.id} 的 scope 引用了不存在的地点: ${l}`);
+      }
+    }
+  }
+
+  for (const ev of weParsed) {
+    const startYear = Number(ev.start.slice(0, 4));
+    if (startYear >= 2027 && !ev.isProjection) {
+      errors.push(`未来事件未标记推演（isProjection 必须为 true）: ${ev.id}（${ev.start}）`);
+    }
+    if (startYear < 2027 && ev.isProjection) {
+      errors.push(`历史事件被错误标记为推演: ${ev.id}（${ev.start}）`);
+    }
+    if (!ev.isProjection) {
+      if (ev.sources.length === 0) {
+        errors.push(`历史事件缺少来源（sources）: ${ev.id}`);
+      }
+      if (ev.precision === "year" && ev.start.includes("-")) {
+        errors.push(`只有年份资料的事件不得虚构具体日期: ${ev.id}`);
+      }
+      if (ev.precision === "year" && ev.end && ev.end.includes("-")) {
+        errors.push(`只有年份资料的事件结束时间不得含具体月份: ${ev.id}`);
+      }
+    }
+  }
+
+  for (const s of sitParsed) {
+    checkConditionsNonContradictory(s.conditions, `Situation ${s.id}`, errors);
+    if (!s.textVariants.some((v) => !v.conditions || v.conditions.length === 0)) {
+      warnings.push(`Situation ${s.id} 缺少无条件的兜底叙事文本变体`);
+    }
+  }
+  for (const e of endParsed) {
+    checkConditionsNonContradictory(e.conditions, `Ending ${e.id}`, errors);
+  }
+  if (!endParsed.some((e) => e.conditions.length === 0 && e.priority <= 0)) {
+    errors.push("缺少无条件兜底结局（priority <= 0 且 conditions 为空）");
+  }
+  if (!sitParsed.some((s) => s.kind === "fate")) {
+    errors.push("缺少 0-6 岁命运卡处境（kind: fate）");
+  }
+
+  const bundle: ContentBundle = {
+    contentVersion,
+    birthYears,
+    locations: locParsed,
+    worldEvents: weParsed,
+    situations: sitParsed,
+    actions: actParsed,
+    outcomes: outParsed,
+    endings: endParsed,
+  };
+  const parsedBundle = ContentBundleSchema.safeParse(bundle);
+  if (!parsedBundle.success) {
+    errors.push(`Bundle Zod 校验失败：${parsedBundle.error.message.slice(0, 300)}`);
+  }
+  const textVariantCount = outParsed.reduce((s, o) => s + o.textVariants.length, 0);
+  return {
+    bundle: parsedBundle.success ? parsedBundle.data : bundle,
+    report: {
+      errors: Array.from(new Set(errors)),
+      warnings,
+      stats: {
+        locations: locParsed.length,
+        worldEvents: weParsed.length,
+        situations: sitParsed.length,
+        fateSituations: sitParsed.filter((s) => s.kind === "fate").length,
+        choiceSituations: sitParsed.filter((s) => s.kind === "choice").length,
+        actions: actParsed.length,
+        outcomes: outParsed.length,
+        outcomeTextVariants: textVariantCount,
+        endings: endParsed.length,
+        startCards: locParsed.length * birthYears.length,
+      },
+    },
+  };
+}
+
+function parseAll<T>(
+  list: unknown[],
+  schema: {
+    safeParse: (
+      v: unknown,
+    ) => { success: true; data: T } | { success: false; error: { message: string } };
+  },
+  label: string,
+  errors: string[],
+): T[] {
+  const out: T[] = [];
+  for (const item of list) {
+    const res = schema.safeParse(item);
+    if (res.success) out.push(res.data);
+    else {
+      const id = (item as { id?: string })?.id ?? JSON.stringify(item).slice(0, 60);
+      errors.push(`${label} ${id} 结构校验失败: ${res.error.message.slice(0, 300)}`);
+    }
+  }
+  return out;
+}
+
+function assertUniqueIds(ids: string[], label: string, errors: string[]) {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) errors.push(`重复的 ${label} ID: ${id}`);
+    seen.add(id);
+  }
+}
+
+function checkConditionsNonContradictory(conditions: Condition[], label: string, errors: string[]) {
+  const ageBounds = { min: 0, max: 105 };
+  const yearBounds = { min: 1900, max: 2100 };
+  const attrBounds: Record<string, { min: number; max: number }> = {};
+  const walk = (c: Condition) => {
+    if (c.op === "all") c.args.forEach(walk);
+    else if (c.op === "ageGte") ageBounds.min = Math.max(ageBounds.min, c.value);
+    else if (c.op === "ageLte") ageBounds.max = Math.min(ageBounds.max, c.value);
+    else if (c.op === "yearGte") yearBounds.min = Math.max(yearBounds.min, c.value);
+    else if (c.op === "yearLte") yearBounds.max = Math.min(yearBounds.max, c.value);
+    else if (c.op === "attrGte") {
+      const cur = attrBounds[c.attr] ?? { min: 0, max: 100 };
+      cur.min = Math.max(cur.min, c.value);
+      attrBounds[c.attr] = cur;
+    } else if (c.op === "attrLte") {
+      const cur = attrBounds[c.attr] ?? { min: 0, max: 100 };
+      cur.max = Math.min(cur.max, c.value);
+      attrBounds[c.attr] = cur;
+    }
+  };
+  conditions.forEach(walk);
+  if (ageBounds.min > ageBounds.max)
+    errors.push(`${label} 年龄条件矛盾：${ageBounds.min} > ${ageBounds.max}，不可达`);
+  if (yearBounds.min > yearBounds.max)
+    errors.push(`${label} 年份条件矛盾：${yearBounds.min} > ${yearBounds.max}，不可达`);
+  for (const [attr, b] of Object.entries(attrBounds)) {
+    if (b.min > b.max)
+      errors.push(`${label} 属性 ${attr} 条件矛盾：${b.min} > ${b.max}，不可达`);
+  }
+}

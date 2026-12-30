@@ -26,7 +26,8 @@ import { tagLabel } from "./tags.js";
 import { stableStringify } from "./serialize.js";
 
 export const MAX_SIM_AGE = 105;
-export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 11;
+export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 22;
+export const MIN_CHOICE_GAP_FLOOR_MONTHS = 30;
 
 export interface ChoiceOptionView {
   action: Action;
@@ -169,9 +170,8 @@ export function canSituationTrigger(session: LifeSession, sit: Situation): boole
     return false;
   }
   if (sit.kind === "choice") {
-    const requiredGap = Math.max(sit.minGapMonths, DEFAULT_MIN_CHOICE_GAP_MONTHS);
+    const requiredGap = Math.max(sit.minGapMonths, MIN_CHOICE_GAP_FLOOR_MONTHS, DEFAULT_MIN_CHOICE_GAP_MONTHS);
     if (state.currentMonthIndex - state.lastChoiceMonthIndex < requiredGap) return false;
-    if (state.currentMonthIndex < state.nextChoiceAfterMonthIndex) return false;
   }
   return evaluateAll(sit.conditions, state);
 }
@@ -224,7 +224,10 @@ function pickOutcomeText(session: LifeSession, outcome: Outcome): string {
   const candidates = outcome.textVariants.filter(
     (v) => !v.conditions || evaluateAll(v.conditions, session.state),
   );
-  if (candidates.length === 0) return outcome.textVariants[0]!.text;
+  if (candidates.length === 0) {
+    const generic = outcome.textVariants.find((v) => !v.conditions);
+    return (generic ?? outcome.textVariants[0]!).text;
+  }
   if (candidates.length === 1) return candidates[0]!.text;
   return candidates[nextInt(session, 0, candidates.length - 1)]!.text;
 }
@@ -276,11 +279,9 @@ function settleDelayed(session: LifeSession, content: ContentBundle): void {
 
 function naturalAttrDrift(session: LifeSession): void {
   const state = session.state;
-  if (state.age >= 50 && state.currentMonthIndex % 12 === 0) {
-    const decay = state.age >= 70 ? 1 : 0;
-    if (decay > 0) {
-      state.attrs.health = clampAttr(state.attrs.health - decay);
-    }
+  if (state.age >= 66 && state.currentMonthIndex % 12 === 0) {
+    const decay = state.age >= 88 ? 5 : state.age >= 80 ? 4 : state.age >= 73 ? 3 : 1.5;
+    state.attrs.health = clampAttr(state.attrs.health - decay);
   }
   // 年少与中年平稳期的家底自然恢复/压力微调（温和，避免永久负循环）
   if (state.currentMonthIndex % 12 === 0 && state.age >= 18 && state.age < 65) {
@@ -298,6 +299,12 @@ function stepOneMonth(session: LifeSession, content: ContentBundle): void {
   naturalAttrDrift(session);
   if (session.state.age >= MAX_SIM_AGE) {
     session.state.causeOfDeath = session.state.causeOfDeath ?? "寿终正寝";
+    session.state.alive = false;
+    session.state.ended = true;
+  }
+  // 内容时间线覆盖 1900–2100 年，跨过 2100 年末后不再凭空编造时代背景，进入寿终结算
+  if (session.state.currentMonthIndex > toMonthIndex(2100, 12)) {
+    session.state.causeOfDeath = session.state.causeOfDeath ?? "跨越新世纪后安详寿终";
     session.state.alive = false;
     session.state.ended = true;
   }
@@ -457,7 +464,7 @@ function pickRandomSituation(
   return pickWeighted(session, candidates, (s) => {
     // 提高未见过的处境权重，减少单局重复感
     const seen = (session.state.triggeredCounts[s.id] ?? 0) > 0 ? 0.35 : 1;
-    return s.weight * seen;
+    return s.weight * seen * (s.bypassGap ? 12 : 1);
   });
 }
 
@@ -539,34 +546,14 @@ export function choose(
   const reason = isActionAvailable(action, session.state);
   if (reason) throw new Error(`选项不可选：${reason}`);
   const result = settleChoiceInternal(session, content, sit, action, false);
-  // 推进时间直到下一个抉择间隔点，以体现“时间也是代价”，但不在此处自动挑选下一处境
-  advanceTimeAfterChoice(session, content, Math.max(6, sit.minGapMonths));
+  session.state.nextChoiceAfterMonthIndex =
+    session.state.currentMonthIndex + Math.max(MIN_CHOICE_GAP_FLOOR_MONTHS, sit.minGapMonths);
+  result.delayedTriggered = drainPendingDelayed(session);
   if (session.state.ended) {
     result.delayedTriggered = drainPendingDelayed(session);
     finishLife(session, content);
-    return result;
-  }
-  result.delayedTriggered = drainPendingDelayed(session);
-  if (result.delayedTriggered.length > 0 && result.delayedTriggered[0]) {
-    // 延迟回响信息保留在 result 与 history 中
   }
   return result;
-}
-
-function advanceTimeAfterChoice(
-  session: LifeSession,
-  content: ContentBundle,
-  minMonthsToSkip: number,
-): void {
-  const state = session.state;
-  const targetIndex = state.currentMonthIndex + minMonthsToSkip;
-  state.nextChoiceAfterMonthIndex = targetIndex;
-  let steps = 0;
-  while (!state.ended && steps < minMonthsToSkip) {
-    steps += 1;
-    stepOneMonth(session, content);
-    if (state.ended) return;
-  }
 }
 
 export function finishLife(session: LifeSession, content: ContentBundle): LifeCard {
@@ -666,87 +653,35 @@ export function replay(
 ): LifeSession {
   const replaySession = createLife(content, source.initialInput, source.seed);
   for (const record of source.choices) {
-    if (record.isFateCard) {
-      // 命运卡出现在两次玩家选择之间的自动推进段：连续逐月推进直到该月，逐月检查并结算命运卡
-      replayAdvanceSegment(replaySession, content, record);
-    } else {
-      replayAdvanceSegment(replaySession, content, record);
-      if (replaySession.currentSituation?.id !== record.situationId) {
-        throw new Error(
-          `回放失败：期待处境 ${record.situationId}，实际为 ${replaySession.currentSituation?.id ?? "无"}`,
-        );
-      }
-      choose(replaySession, content, record.actionId);
+    if (record.isFateCard) continue;
+    const out = advanceToNextChoice(replaySession, content);
+    if (out.status === "ended" || !replaySession.currentSituation) {
+      throw new Error(`回放提前结束：期待处境 ${record.situationId}`);
+    }
+    if (replaySession.currentSituation.id !== record.situationId) {
+      throw new Error(
+        `回放处境不一致：期待 ${record.situationId}，实际 ${replaySession.currentSituation.id}`,
+      );
+    }
+    const outcomeResult = choose(replaySession, content, record.actionId);
+    if (outcomeResult.outcomeId !== record.outcomeId) {
+      throw new Error(
+        `回放结果不一致：期待 ${record.outcomeId}，实际 ${outcomeResult.outcomeId}`,
+      );
     }
   }
-  if (source.state.ended) {
-    if (!replaySession.state.ended) advanceToNextChoice(replaySession, content);
-  } else if (source.state.currentMonthIndex > replaySession.state.currentMonthIndex) {
-    replaySession.pendingDelayedNotes = [];
-    let guard = 0;
+  if (!source.state.ended && source.state.currentMonthIndex > replaySession.state.currentMonthIndex) {
+    // 存档发生在两次选择之间的平静月份：推进相同月数（中间无选择因此只有延迟回响与世界事件）
+    const targetMonthIndex = source.state.currentMonthIndex;
     while (
       !replaySession.state.ended &&
-      replaySession.state.currentMonthIndex < source.state.currentMonthIndex &&
-      guard < 2400
+      replaySession.state.currentMonthIndex < targetMonthIndex
     ) {
-      guard += 1;
       stepOneMonth(replaySession, content);
-      if (replaySession.state.ended) break;
-      // 检查是否恰好在目标月份触发了命运卡或处境（中间月份不处理抉择，只推时间）
     }
   }
+  if (source.state.ended && !replaySession.state.ended) advanceToNextChoice(replaySession, content);
   return replaySession;
-}
-
-function replayAdvanceSegment(
-  session: LifeSession,
-  content: ContentBundle,
-  record: ChoiceRecord,
-): void {
-  const targetMonth = record.monthIndex;
-  // 若当前已在处境上且就是要找的处境，直接返回
-  if (!record.isFateCard && session.currentSituation?.id === record.situationId) {
-    if (session.state.currentMonthIndex === targetMonth) return;
-  }
-  session.currentSituation = null;
-  session.currentSituationText = "";
-  session.pendingDelayedNotes = [];
-  let guard = 0;
-  while (!session.state.ended && guard < 2400) {
-    guard += 1;
-    const state = session.state;
-    if (state.age < 6 && state.fateCardCount < state.fateTargetCount) {
-      const ageInMonths = state.currentMonthIndex - state.birthMonthIndex;
-      if (ageInMonths >= state.nextFateMonthOffset && state.currentMonthIndex > state.birthMonthIndex) {
-        const fates = content.situations.filter(
-          (s) => s.kind === "fate" && canSituationTrigger(session, s),
-        );
-        if (fates.length > 0) {
-          const sit = pickRandomSituation(session, fates);
-          session.currentSituation = sit;
-          session.currentSituationText = pickSituationText(session, sit);
-          const views = getCurrentChoices(session, content);
-          const chosen = pickAutoAction(session, views);
-          settleChoiceInternal(session, content, sit, chosen, true);
-          continue;
-        }
-      }
-    }
-    if (!record.isFateCard && state.currentMonthIndex === targetMonth) {
-      const candidates = content.situations.filter(
-        (s) => s.kind === "choice" && canSituationTrigger(session, s),
-      );
-      if (candidates.length > 0) {
-        const sit = pickRandomSituation(session, candidates);
-        session.currentSituation = sit;
-        session.currentSituationText = pickSituationText(session, sit);
-        return;
-      }
-    }
-    if (state.currentMonthIndex >= targetMonth && record.isFateCard) return;
-    stepOneMonth(session, content);
-  }
-  throw new Error(`回放推进超界：未能到达第 ${record.monthIndex} 月的处境 ${record.situationId}`);
 }
 
 export function serializeSession(session: LifeSession): string {
