@@ -1,0 +1,29 @@
+{
+  "name": "lifegame",
+  "version": "0.1.0",
+  "private": true,
+  "description": "《人生模拟器》——离线优先、竖屏文字卡牌人生模拟游戏",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:content": "pnpm --filter @lifegame/content build",
+    "build": "pnpm run build:content && pnpm -r --filter './packages/**' build && pnpm --filter @lifegame/game build:h5",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm run build:content && tsc -b tsconfig.solution.json",
+    "validate:content": "tsx tools/src/validate-content.ts",
+    "simulate": "tsx tools/src/simulate.ts",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,yaml,yml,md,css,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,yaml,yml,md,css,html}\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "prettier": "^3.4.2",
+    "tsx": "^4.23.18",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4",
+    "yaml": "^2.9.1"
+  }
+}

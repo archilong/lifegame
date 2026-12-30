@@ -1,0 +1,41 @@
+{
+  "name": "@lifegame/game",
+  "version": "0.1.0",
+  "private": true,
+  "description": "人生模拟器 Taro H5 / 微信小程序前端",
+  "scripts": {
+    "build:content": "pnpm --filter @lifegame/content build",
+    "dev:h5": "pnpm run build:content && taro build --type h5 --watch",
+    "build:h5": "pnpm run build:content && taro build --type h5",
+    "build:weapp": "pnpm run build:content && taro build --type weapp"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.26.0",
+    "@lifegame/schema": "workspace:*",
+    "@lifegame/engine": "workspace:*",
+    "@lifegame/content": "workspace:*",
+    "@tarojs/components": "4.3.3",
+    "@tarojs/helper": "4.3.3",
+    "@tarojs/plugin-framework-react": "4.3.3",
+    "@tarojs/plugin-platform-h5": "4.3.3",
+    "@tarojs/plugin-platform-weapp": "4.3.3",
+    "@tarojs/react": "4.3.3",
+    "@tarojs/runtime": "4.3.3",
+    "@tarojs/shared": "4.3.3",
+    "@tarojs/taro": "4.3.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@babel/preset-react": "^7.26.3",
+    "@tarojs/cli": "4.3.3",
+    "@tarojs/vite-runner": "4.3.3",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "babel-preset-taro": "4.3.3",
+    "postcss": "^8.4.49",
+    "typescript": "~5.8.3",
+    "vite": "^4.5.14"
+  }
+}

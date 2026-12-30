@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/schema" },
+    { "path": "./packages/engine" },
+    { "path": "./packages/content" },
+    { "path": "./tools" },
+    { "path": "./apps/game" }
+  ]
+}
