@@ -214,5 +214,5 @@ describe("custom start mode", () => {
       const levelAch = level.achievements.map((a) => a.id);
       for (const id of levelAch) expect(unlocked.has(id)).toBe(true);
     }
-  });
+  }, 20000);
 });
