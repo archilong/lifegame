@@ -12,8 +12,9 @@ export interface NarrationRequest {
 }
 
 let activeAudio: HTMLAudioElement | null = null;
-let cachedZhVoice: SpeechSynthesisVoice | null = null;
 let speechToken = 0;
+let manifestPromise: Promise<Record<string, string>> | null = null;
+let manifestCache: Record<string, string> | null = null;
 
 export function isNarrationEnabled(): boolean {
   if (typeof window === "undefined") return true;
@@ -37,29 +38,6 @@ export function setNarrationEnabled(enabled: boolean): void {
   }
 }
 
-function pickBestChineseVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices || voices.length === 0) return cachedZhVoice;
-
-  const zhVoices = voices.filter((v) =>
-    v.lang.toLowerCase().startsWith("zh"),
-  );
-  if (zhVoices.length === 0) return null;
-
-  // 优先选择更自然的神经网络/高保真中文语音（如 Microsoft Xiaoxiao / Yunxi / Google 普通话 / Tingting）
-  const preferredKeywords = ["xiaoxiao", "yunxi", "xiaoyi", "natural", "google", "tingting", "huihui"];
-  for (const kw of preferredKeywords) {
-    const hit = zhVoices.find((v) => v.name.toLowerCase().includes(kw));
-    if (hit) {
-      cachedZhVoice = hit;
-      return hit;
-    }
-  }
-  cachedZhVoice = zhVoices.find((v) => v.lang.toLowerCase() === "zh-cn") ?? zhVoices[0] ?? null;
-  return cachedZhVoice;
-}
-
 function sanitizeForSpeech(text: string): string {
   return text
     .replace(/[“”"「」『』]/g, "")
@@ -68,23 +46,52 @@ function sanitizeForSpeech(text: string): string {
     .trim();
 }
 
+// 与 tools/src/generate-era-voices.ts 完全一致的双 FNV-1a 哈希
+export function hashSpeechText(text: string): string {
+  const clean = sanitizeForSpeech(text);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}`;
+}
+
+export function preloadVoiceManifest(): Promise<Record<string, string>> {
+  if (manifestCache) return Promise.resolve(manifestCache);
+  if (manifestPromise) return manifestPromise;
+  if (typeof fetch === "undefined") {
+    manifestCache = {};
+    return Promise.resolve(manifestCache);
+  }
+  manifestPromise = fetch("./voice/manifest.json")
+    .then((res) => (res.ok ? (res.json() as Promise<Record<string, string>>) : {}))
+    .then((data) => {
+      manifestCache = data ?? {};
+      return manifestCache;
+    })
+    .catch(() => {
+      manifestCache = {};
+      return manifestCache;
+    });
+  return manifestPromise;
+}
+
 export function stopNarration(): void {
   speechToken += 1;
   if (activeAudio) {
     try {
       activeAudio.pause();
       activeAudio.currentTime = 0;
+      activeAudio.src = "";
     } catch {
       // ignore
     }
     activeAudio = null;
-  }
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // ignore
-    }
   }
   setBgmDucking(false);
 }
@@ -103,63 +110,66 @@ export function speakNarration(req: NarrationRequest): void {
     req.onEnd?.();
   };
 
-  // 1. 优先播放预录的高品质旁白/配音文件（Phase 2+ 无缝升级路径）
-  if (req.audioUrl && typeof Audio !== "undefined") {
+  const playUrl = (url: string) => {
+    if (myToken !== speechToken || typeof Audio === "undefined") {
+      finish();
+      return;
+    }
     try {
-      const audio = new Audio(req.audioUrl);
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      audio.playbackRate = req.fast ? 1.14 : 1.0;
+      audio.volume = 0.96;
       activeAudio = audio;
-      setBgmDucking(true);
-      req.onStart?.();
+
+      let started = false;
+      const markStart = () => {
+        if (started || myToken !== speechToken) return;
+        started = true;
+        setBgmDucking(true);
+        req.onStart?.();
+      };
+
+      audio.onplaying = markStart;
       audio.onended = finish;
       audio.onerror = finish;
-      void audio.play().catch(finish);
-      return;
+      void audio
+        .play()
+        .then(markStart)
+        .catch(() => {
+          // 浏览器首次手势前阻止自动播放时静默结束，绝不回退机械音
+          finish();
+        });
     } catch {
-      // fallback to speechSynthesis
+      finish();
     }
-  }
+  };
 
-  // 2. 本地自然中文旁白解说（Web Speech API）
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    finish();
+  // 1. 若节拍显式指定了 audioUrl，直接播放
+  if (req.audioUrl) {
+    playUrl(req.audioUrl);
     return;
   }
 
-  const clean = sanitizeForSpeech(req.text);
-  if (!clean) {
-    finish();
-    return;
-  }
-
-  try {
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = "zh-CN";
-    const voice = pickBestChineseVoice();
-    if (voice) utter.voice = voice;
-
-    // 根据旁白与说话人微调语速和音调，提升剧场区分度
-    const baseRate = req.fast ? 1.18 : 0.98;
-    utter.rate = baseRate;
-    if (req.speaker?.includes("父亲") || req.speaker?.includes("师傅")) {
-      utter.pitch = 0.88;
-    } else if (req.speaker?.includes("母亲") || req.speaker?.includes("林敏")) {
-      utter.pitch = 1.06;
+  // 2. 通过预生成的微软神经网络真人多角色配音清单匹配离线 MP3
+  const key = hashSpeechText(req.text);
+  if (manifestCache) {
+    const url = manifestCache[key];
+    if (url) {
+      playUrl(url);
     } else {
-      // 旁白解说：沉稳克制
-      utter.pitch = 0.96;
+      finish();
     }
-    utter.volume = 0.92;
-
-    utter.onstart = () => {
-      if (myToken !== speechToken) return;
-      setBgmDucking(true);
-      req.onStart?.();
-    };
-    utter.onend = finish;
-    utter.onerror = finish;
-
-    window.speechSynthesis.speak(utter);
-  } catch {
-    finish();
+    return;
   }
+
+  void preloadVoiceManifest().then((map) => {
+    if (myToken !== speechToken) return;
+    const url = map[key];
+    if (url) {
+      playUrl(url);
+    } else {
+      finish();
+    }
+  });
 }

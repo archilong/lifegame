@@ -20,7 +20,7 @@ export function transitionsStaticPlugin(transitionsDir: string, outDir: string):
         return;
       }
       filePath = path.join(transitionsDir, rel);
-    } else if (clean.startsWith("stage/") || clean === "app-icon.jpg") {
+    } else if (clean.startsWith("stage/") || clean.startsWith("voice/") || clean === "app-icon.jpg") {
       if (clean.includes("..")) {
         res.statusCode = 403;
         res.end("Forbidden");
@@ -36,11 +36,15 @@ export function transitionsStaticPlugin(transitionsDir: string, outDir: string):
     const mime =
       ext === ".mp4"
         ? "video/mp4"
-        : ext === ".jpg" || ext === ".jpeg"
-          ? "image/jpeg"
-          : ext === ".png"
-            ? "image/png"
-            : "text/plain; charset=utf-8";
+        : ext === ".mp3"
+          ? "audio/mpeg"
+          : ext === ".json"
+            ? "application/json; charset=utf-8"
+            : ext === ".jpg" || ext === ".jpeg"
+              ? "image/jpeg"
+              : ext === ".png"
+                ? "image/png"
+                : "text/plain; charset=utf-8";
     res.setHeader("Content-Type", mime);
     res.setHeader("Accept-Ranges", "bytes");
     const range = req.headers.range;
@@ -91,6 +95,14 @@ export function transitionsStaticPlugin(transitionsDir: string, outDir: string):
         mkdirSync(stageDest, { recursive: true });
         for (const file of readdirSync(stageDir)) {
           copyFileSync(path.join(stageDir, file), path.join(stageDest, file));
+        }
+      }
+      const voiceDir = path.join(publicRoot, "voice");
+      if (existsSync(voiceDir)) {
+        const voiceDest = path.join(outDir, "voice");
+        mkdirSync(voiceDest, { recursive: true });
+        for (const file of readdirSync(voiceDir)) {
+          copyFileSync(path.join(voiceDir, file), path.join(voiceDest, file));
         }
       }
       const iconSrc = path.join(publicRoot, "app-icon.jpg");

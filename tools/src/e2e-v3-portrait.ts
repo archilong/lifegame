@@ -17,6 +17,8 @@ const MIME: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".mp4": "video/mp4",
+  ".mp3": "audio/mpeg",
+  ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
 };
 

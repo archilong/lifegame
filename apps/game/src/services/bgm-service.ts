@@ -10,61 +10,86 @@ const BGM_ENABLED_KEY = "lifegame:v3:bgmEnabled";
 
 interface ThemeScore {
   bpm: number;
-  /** 主旋律五声音阶/温暖音符频率（Hz），0 表示留白休止 */
+  /** 柔润原声钢琴右手旋律（Hz），0 为呼吸留白 */
   melody: number[];
-  /** 低音和弦根音（每 4 拍换一个） */
-  bass: number[];
-  /** 低通滤镜截止频率，控制温暖度 */
+  /** 左手温暖大提琴/和弦铺底（每 4 拍换和声根音 + 五度） */
+  chords: [number, number][];
   cutoff: number;
 }
 
 const SCORES: Record<BgmTheme, ThemeScore> = {
-  // 首页序曲：温暖大调五声（C D E G A）
   home: {
-    bpm: 64,
-    melody: [261.63, 329.63, 392.0, 0, 440.0, 392.0, 329.63, 293.66, 329.63, 0, 293.66, 261.63, 220.0, 261.63, 293.66, 0],
-    bass: [130.81, 110.0, 87.31, 98.0],
-    cutoff: 920,
+    bpm: 56,
+    melody: [261.63, 0, 329.63, 392.0, 0, 440.0, 392.0, 0, 329.63, 293.66, 0, 261.63, 293.66, 0, 329.63, 0],
+    chords: [
+      [130.81, 196.0],
+      [110.0, 164.81],
+      [87.31, 130.81],
+      [98.0, 146.83],
+    ],
+    cutoff: 1450,
   },
-  // 1978 武汉大院：淳厚怀旧（F 大调五声 F G A C D）
   wuhan_warm: {
-    bpm: 68,
-    melody: [349.23, 392.0, 440.0, 0, 523.25, 440.0, 392.0, 349.23, 293.66, 349.23, 392.0, 0, 440.0, 392.0, 349.23, 0],
-    bass: [174.61, 146.83, 116.54, 130.81],
-    cutoff: 860,
-  },
-  // 1998 苏州水巷：江南清雅（G 羽/宫调式 G A B D E）
-  suzhou_canal: {
-    bpm: 62,
-    melody: [392.0, 440.0, 493.88, 587.33, 0, 587.33, 493.88, 440.0, 392.0, 329.63, 392.0, 440.0, 0, 392.0, 329.63, 293.66],
-    bass: [196.0, 164.81, 130.81, 146.83],
-    cutoff: 1050,
-  },
-  // 街头暮色：沉静思索（D 小调五声）
-  street_evening: {
     bpm: 60,
-    melody: [293.66, 349.23, 392.0, 440.0, 0, 392.0, 349.23, 293.66, 261.63, 293.66, 349.23, 0, 329.63, 293.66, 220.0, 0],
-    bass: [146.83, 116.54, 130.81, 110.0],
-    cutoff: 780,
+    melody: [349.23, 0, 392.0, 440.0, 0, 523.25, 440.0, 392.0, 349.23, 0, 293.66, 349.23, 392.0, 0, 349.23, 0],
+    chords: [
+      [174.61, 261.63],
+      [146.83, 220.0],
+      [116.54, 174.61],
+      [130.81, 196.0],
+    ],
+    cutoff: 1300,
   },
-  // 凝重/离别/风浪：低回克制（A 小调）
-  solemn: {
+  suzhou_canal: {
     bpm: 54,
-    melody: [220.0, 261.63, 293.66, 0, 329.63, 293.66, 261.63, 0, 246.94, 220.0, 196.0, 0, 220.0, 0, 196.0, 0],
-    bass: [110.0, 87.31, 98.0, 82.41],
-    cutoff: 660,
+    melody: [392.0, 440.0, 0, 493.88, 587.33, 0, 493.88, 440.0, 392.0, 0, 329.63, 392.0, 440.0, 0, 392.0, 0],
+    chords: [
+      [196.0, 293.66],
+      [164.81, 246.94],
+      [130.81, 196.0],
+      [146.83, 220.0],
+    ],
+    cutoff: 1600,
   },
-  // 终局人生卡：余韵悠长
+  street_evening: {
+    bpm: 52,
+    melody: [293.66, 0, 349.23, 392.0, 0, 440.0, 392.0, 349.23, 293.66, 0, 261.63, 293.66, 329.63, 0, 293.66, 0],
+    chords: [
+      [146.83, 220.0],
+      [116.54, 174.61],
+      [130.81, 196.0],
+      [110.0, 164.81],
+    ],
+    cutoff: 1180,
+  },
+  solemn: {
+    bpm: 48,
+    melody: [220.0, 0, 261.63, 0, 293.66, 329.63, 0, 293.66, 261.63, 0, 246.94, 220.0, 0, 196.0, 220.0, 0],
+    chords: [
+      [110.0, 164.81],
+      [87.31, 130.81],
+      [98.0, 146.83],
+      [82.41, 123.47],
+    ],
+    cutoff: 960,
+  },
   ending: {
-    bpm: 58,
-    melody: [329.63, 392.0, 440.0, 523.25, 0, 440.0, 392.0, 329.63, 293.66, 329.63, 392.0, 0, 329.63, 293.63, 261.63, 0],
-    bass: [130.81, 110.0, 87.31, 98.0],
-    cutoff: 900,
+    bpm: 52,
+    melody: [329.63, 0, 392.0, 440.0, 523.25, 0, 440.0, 392.0, 329.63, 0, 293.66, 329.63, 392.0, 0, 261.63, 0],
+    chords: [
+      [130.81, 196.0],
+      [110.0, 164.81],
+      [87.31, 130.81],
+      [98.0, 146.83],
+    ],
+    cutoff: 1380,
   },
 };
 
 let ctx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
+let dryBus: GainNode | null = null;
+let wetBus: GainNode | null = null;
 let lowpass: BiquadFilterNode | null = null;
 let stepTimer: number | null = null;
 let currentTheme: BgmTheme = "home";
@@ -73,8 +98,8 @@ let isDucked = false;
 let isHidden = false;
 let visibilityBound = false;
 
-const NORMAL_VOLUME = 0.16;
-const DUCKED_VOLUME = 0.055;
+const NORMAL_VOLUME = 0.2;
+const DUCKED_VOLUME = 0.06;
 
 export function isBgmEnabled(): boolean {
   if (typeof window === "undefined") return true;
@@ -100,6 +125,25 @@ export function setBgmEnabled(enabled: boolean): void {
   }
 }
 
+/** 生成 2.4 秒温暖大厅立体声卷积混响 Impulse Response，消除电子干声 */
+function createWarmReverbIR(audioCtx: AudioContext): AudioBuffer {
+  const rate = audioCtx.sampleRate;
+  const length = Math.floor(rate * 2.4);
+  const impulse = audioCtx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < length; i++) {
+      const decay = Math.pow(1 - i / length, 2.8);
+      const white = Math.random() * 2 - 1;
+      // 柔和一阶低通让混响尾音温暖如木质音乐厅
+      lp = lp * 0.78 + white * 0.22;
+      data[i] = lp * decay * 0.45;
+    }
+  }
+  return impulse;
+}
+
 function ensureGraph(): boolean {
   if (typeof window === "undefined") return false;
   if (!ctx) {
@@ -110,10 +154,27 @@ function ensureGraph(): boolean {
     ctx = new Ctx();
     masterGain = ctx.createGain();
     masterGain.gain.value = 0.0001;
+
     lowpass = ctx.createBiquadFilter();
     lowpass.type = "lowpass";
     lowpass.frequency.value = SCORES[currentTheme].cutoff;
-    lowpass.connect(masterGain);
+    lowpass.Q.value = 0.6;
+
+    dryBus = ctx.createGain();
+    dryBus.gain.value = 0.65;
+
+    wetBus = ctx.createGain();
+    wetBus.gain.value = 0.48;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createWarmReverbIR(ctx);
+
+    lowpass.connect(dryBus);
+    lowpass.connect(convolver);
+    convolver.connect(wetBus);
+
+    dryBus.connect(masterGain);
+    wetBus.connect(masterGain);
     masterGain.connect(ctx.destination);
   }
   if (!visibilityBound && typeof document !== "undefined") {
@@ -133,31 +194,74 @@ function updateTargetVolume(): void {
     !isBgmEnabled() || isHidden ? 0.0001 : isDucked ? DUCKED_VOLUME : NORMAL_VOLUME;
   try {
     masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setTargetAtTime(target, now, 0.28);
+    masterGain.gain.setTargetAtTime(target, now, 0.32);
   } catch {
     // ignore Web Audio ramp errors
   }
 }
 
-function scheduleNote(freq: number, durationSec: number, gainPeak: number, type: OscillatorType): void {
+/** 模拟原声柔音钢琴（Felt Piano）：自然击弦瞬态 + 基频/二三谐波差异化衰减 */
+function playFeltPianoNote(freq: number, durationSec: number, velocity: number): void {
   if (!ctx || !lowpass || freq <= 0) return;
   const now = ctx.currentTime;
   try {
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    const noteGain = ctx.createGain();
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.linearRampToValueAtTime(velocity, now + 0.018);
+    noteGain.gain.exponentialRampToValueAtTime(velocity * 0.38, now + 0.35);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    noteGain.connect(lowpass);
 
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(gainPeak, now + 0.06);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    const harmonics: Array<{ ratio: number; amp: number; type: OscillatorType; detune: number }> = [
+      { ratio: 1, amp: 0.72, type: "sine", detune: -1.5 },
+      { ratio: 1, amp: 0.35, type: "triangle", detune: 1.8 },
+      { ratio: 2, amp: 0.16, type: "sine", detune: 0.5 },
+      { ratio: 3, amp: 0.04, type: "sine", detune: -0.8 },
+    ];
 
-    osc.connect(env);
-    env.connect(lowpass);
-    osc.start(now);
-    osc.stop(now + durationSec + 0.05);
+    for (const h of harmonics) {
+      const osc = ctx.createOscillator();
+      const hg = ctx.createGain();
+      osc.type = h.type;
+      osc.frequency.setValueAtTime(freq * h.ratio, now);
+      osc.detune.setValueAtTime(h.detune, now);
+      hg.gain.setValueAtTime(h.amp, now);
+      if (h.ratio > 1) {
+        // 高次泛音衰减更快，呈现真实木质琴箱温暖感
+        hg.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.45);
+      }
+      osc.connect(hg);
+      hg.connect(noteGain);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.08);
+    }
   } catch {
-    // ignore audio glitches
+    // ignore Web Audio exceptions
+  }
+}
+
+/** 温暖弦乐/大提琴铺底（慢起音、慢消散） */
+function playWarmStringPad(freq: number, durationSec: number, gainPeak: number): void {
+  if (!ctx || !lowpass || freq <= 0) return;
+  const now = ctx.currentTime;
+  try {
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(gainPeak, now + durationSec * 0.32);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    env.connect(lowpass);
+
+    for (const detune of [-4, 4]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(detune, now);
+      osc.connect(env);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.1);
+    }
+  } catch {
+    // ignore
   }
 }
 
@@ -168,17 +272,16 @@ function tickStep(): void {
   const mel = score.melody[stepIndex % score.melody.length] ?? 0;
 
   if (mel > 0) {
-    // 柔和拨弦/温暖电钢音色（基频 + 极轻八度泛音）
-    scheduleNote(mel, beatSec * 1.9, 0.28, "triangle");
-    scheduleNote(mel * 2, beatSec * 0.9, 0.045, "sine");
+    // 轻微人手力度起伏，避免机械感
+    const humanVel = 0.22 + ((stepIndex * 7) % 5) * 0.015;
+    playFeltPianoNote(mel, beatSec * 2.8, humanVel);
   }
 
-  // 每 4 拍铺一层极柔和的低音和弦垫音
   if (stepIndex % 4 === 0) {
-    const bassFreq = score.bass[Math.floor(stepIndex / 4) % score.bass.length] ?? 0;
-    if (bassFreq > 0) {
-      scheduleNote(bassFreq, beatSec * 4.2, 0.24, "sine");
-      scheduleNote(bassFreq * 1.5, beatSec * 3.8, 0.09, "sine");
+    const chord = score.chords[Math.floor(stepIndex / 4) % score.chords.length];
+    if (chord) {
+      playWarmStringPad(chord[0], beatSec * 4.4, 0.14);
+      playWarmStringPad(chord[1], beatSec * 4.0, 0.08);
     }
   }
 
@@ -194,7 +297,7 @@ export function startBgm(theme?: BgmTheme): void {
     void ctx.resume().catch(() => {});
   }
 
-  lowpass.frequency.setTargetAtTime(SCORES[currentTheme].cutoff, ctx.currentTime, 0.5);
+  lowpass.frequency.setTargetAtTime(SCORES[currentTheme].cutoff, ctx.currentTime, 0.6);
   updateTargetVolume();
 
   if (stepTimer !== null) {

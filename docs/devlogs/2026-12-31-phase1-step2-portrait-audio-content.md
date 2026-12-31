@@ -44,6 +44,13 @@
   - **新增延迟因果链**：`ep_youth_summer_job`（十八岁前的第一份工钱）→ 6 年后通过 `triggerSituationId` 高优触发 `ep_delayed_first_mentor_call`（老前辈邀你入伙）。
   - **跨年代共通对照与亲情高光**：`2008 金融寒冬`、`2025+ 智能算法岗位重构`、`功劳簿署名权`、`手足成家资助`、`异地车票考验`、`学区与童年天平`、`二十年同学聚会`、`五十岁前第二手本事`、`老屋铁皮饼干盒`、`老面馆最后一天`、`秋日圆桌家训`。
 
+### 5. 真人级神经网络多角色配音 & 柔音钢琴混响配乐升级
+- 针对试听反馈“系统 TTS 机械感太强、配乐偏电子”，新增离线多角色神经网络配音生成管线 [generate-era-voices.ts](file:///d:/desk/code/lifegame/tools/src/generate-era-voices.ts) + [edge-tts-batch.py](file:///d:/desk/code/lifegame/tools/src/edge-tts-batch.py)：
+  - 为 `era-1978-2026` 全部 42 幕的开篇、处境、对白、结果演出、时代旁白与岁月回响批量生成 **380 条微软神经网络真人中文配音 MP3**（总计 17.15 MB，离线内置于 `apps/game/public/voice/` 与 `manifest.json`）；
+  - 分角色独立声线：旁白/时代旁白/岁月回响（`zh-CN-YunyangNeural` 纪录片级播音男声）、母亲（`zh-CN-XiaoxiaoNeural` 温润女声）、父亲/师傅/前辈（`zh-CN-YunjianNeural` 沉厚男声）、伴侣（`zh-CN-XiaoyiNeural` 清澈女声）、发小（`zh-CN-YunxiNeural` 青年男声）。
+- 升级 `apps/game/src/services/narration-service.ts`：全面改为基于文本哈希直读离线神经网络真人 MP3，**彻底移除机械系统 TTS 回退**。
+- 升级 `apps/game/src/services/bgm-service.ts`：引入 2.4 秒温暖木质音乐厅立体声卷积混响（`ConvolverNode`）+ 多谐波衰减柔音钢琴（Felt Piano）+ 双失谐温暖大提琴长音 Pad，大幅提升真实乐器听感。
+
 ---
 
 ## 验收结果

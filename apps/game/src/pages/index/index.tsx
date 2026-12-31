@@ -8,6 +8,7 @@ import { isAudioMuted, playSfx, setAudioMuted, unlockAudio } from "../../service
 import { isBgmEnabled, setBgmEnabled, startBgm } from "../../services/bgm-service";
 import {
   isNarrationEnabled,
+  preloadVoiceManifest,
   setNarrationEnabled,
   stopNarration,
 } from "../../services/narration-service";
@@ -42,6 +43,7 @@ export default function HomePage() {
   useEffect(() => {
     refresh();
     stopNarration();
+    void preloadVoiceManifest();
   }, []);
 
   const ensureAudioReady = () => {
