@@ -20,7 +20,7 @@
 | 2026-12-30 | [闯关式生涯与成就系统构想](./2026-12-30-career-campaign-achievements.md) | 已确认 → [规格](../specs/v2-career-achievements-spec.md) | 固定关卡、任意结局解锁下一关，先做 3 个试点关卡 |
 | 2026-12-30 | [AI 对话与未来 AI 要素构想](./2026-12-30-ai-dialogue-future.md) | 记录，暂不实现 | AI 负责对话、引擎负责结算，以及人物记忆和 AI 功能路线 |
 | 2026-12-30 | [移动端返回与点击交互优化构想](./2026-12-30-mobile-navigation-interaction.md) | 已确认 → [规格](../specs/mobile-navigation-ux-spec.md) | 固定顶部返回、系统返回键/手势、点击热区和单手操作 |
-| 2026-12-31 | [GitHub APK 自动更新构想](./2026-12-31-github-apk-auto-update.md) | 讨论中 | GitHub Releases 发布 APK，应用内检查、下载、校验并调起系统安装器 |
+| 2026-12-31 | [GitHub APK 自动更新构想](./2026-12-31-github-apk-auto-update.md) | 已确认 → [规格](../specs/github-apk-update-spec.md) | GitHub Releases 发布 APK，应用内检查、下载、校验并调起系统安装器 |
 
 ## 模板
 

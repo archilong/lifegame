@@ -1,7 +1,7 @@
 ---
 title: GitHub APK 自动更新构想
 date: 2026-12-31
-status: 讨论中（仓库公开、签名方案已确认，待执行）
+status: 已确认（对应规格 `docs/specs/github-apk-update-spec.md`）
 version: v1
 tags:
   - 功能构想
@@ -169,11 +169,10 @@ https://github.com/archilong/lifegame/releases/latest/download/lifegame.apk
 
 ## 待确认
 
-- 首版是否只做可选更新，还是同时支持强制更新。
-- 是否只直连 GitHub，还是增加国内可访问的镜像下载源。
-- 更新入口放在首页、设置/关于页，还是两处都放。
-- 本地仓库尚未配置 `origin`，需要后续把代码推到公开仓库的 `main` 分支。
-- 当前 `gh` 未登录 GitHub，Git 也没有配置远程地址；上传前需要用户在本机完成 GitHub 登录，不能在聊天中粘贴 Token。
+- 默认 `mandatory: false`（可选更新），同时支持 `minSupportedVersionCode` 强制更新字段。
+- 首版直连 GitHub Releases，不引入第三方镜像；APK 仍强制 SHA-256 与签名一致性校验。
+- 入口放在首页底部“设置 / 关于”卡片，启动时另做一次静默检查。
+- 已配置 `origin=https://github.com/archilong/lifegame.git` 并推送 `main`；`gh` 已以 `archilong` 登录。
 
 ## 讨论记录
 
@@ -189,4 +188,5 @@ https://github.com/archilong/lifegame/releases/latest/download/lifegame.apk
 - 确定使用 `archilong/lifegame` 作为唯一公开更新源，不再需要单独的 release 仓库。
 - 用户确认没有 release 签名密钥，由执行会话生成固定密钥；密钥和密码只保存在本机安全位置和 GitHub Actions Secrets，不上传到公开仓库。
 - 检查确认本机 `keytool` 可用，`gh` 当前未登录 GitHub，本地 Git 尚未配置远程。
+- 已转化为正式实现规格 `docs/specs/github-apk-update-spec.md`，进入开发执行。
 
