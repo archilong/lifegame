@@ -1,9 +1,9 @@
 ---
-title: 人生模拟器 · 初期重构版产品需求文档（PRD）
-version: v3.1
+title: 人生模拟器 · 产品需求文档与多 Agent 研发总纲（PRD）
+version: v3.2
 date: 2026-12-31
-status: 已确认定稿（现行最高优先级总纲，v3.1 已纳入竖版回归、年代配乐与旁白解说）
-source_idea: docs/ideas/2026-12-31-early-design-review-and-recalibration.md, docs/ideas/2026-12-31-portrait-bgm-narration-recalibration.md
+status: 已确认定稿（Phase 1–4 已交付至 v0.0.8；v3.2 新增 Phase 5 时代闯关玩法完整设计与多 Agent 交接指南）
+source_idea: docs/ideas/2026-12-31-early-design-review-and-recalibration.md, docs/ideas/2026-12-31-portrait-bgm-narration-recalibration.md, docs/ideas/2026-12-31-v3-challenge-campaign-mode.md
 ---
 
 # 人生模拟器 · 初期重构版产品需求文档（PRD）
@@ -18,7 +18,7 @@ source_idea: docs/ideas/2026-12-31-early-design-review-and-recalibration.md, doc
 | --- | --- | --- |
 | `v1-gameplay-spec.md` / `v1-content-spec.md` / `v1-tech-architecture.md` | **继承地基，按本 PRD 升级** | 保留纯引擎、确定性种子、Zod 声明式 DSL、史实来源与推演标注红线；升级节奏、归因、故事弧、人物与结局架构 |
 | `v2-video-transition-spec.md` | **被本 PRD 第 5 章替代** | 废除“黑屏遮罩 + 每步 2 秒几何 MP4”模式，升级为“全局竖屏常驻视觉舞台 + 年代配乐 + 旁白语音解说 + 逐句推进对话/旁白 + 可无缝接入写实生视频模型的统一舞台协议” |
-| `v2-career-achievements-spec.md` | **暂缓（后置至 Phase 3+）** | 初期不再做线性闯关与成就系统，聚焦有限年代/城市的命运对照实验 |
+| `v2-career-achievements-spec.md` | **已被本 PRD 第 10 章升级替代** | 复用其底层 `CareerLevel` / `trackCareerMilestones` 骨架，升级为严格绑定 `EraPack`、融入 9:16 竖屏舞台与分岔口回溯的 **Phase 5「时代闯关（命运试炼）」** 模式 |
 | `v2-custom-mode-spec.md` | **保留最终玩法目标，延后至 Phase 3 重构** | 初期冻结 5 页签沙盒表单，待核心故事弧与人物系统成熟后，做成“真正影响局内剧情”的自定义模式 |
 | `github-apk-update-spec.md` / 微信小程序多端适配 | **暂停运维与扩展，保留现有代码** | 初期只做偏 H5 的手机端单端快速迭代验证（便于后续直接封装手机 APP），暂不投入多端运维 |
 
@@ -47,10 +47,11 @@ source_idea: docs/ideas/2026-12-31-early-design-review-and-recalibration.md, doc
 
 | 阶段 | 阶段名称 | 核心目标与交付物 | 平台范围 | 暂不做 |
 | --- | --- | --- | --- | --- |
-| **Phase 1（当前）** | **黄金切片与核心体验立项** | 1. 落地新版**全局竖屏（9:16）单屏舞台 + 逐句对话交互 + 年代氛围配乐（BGM）+ 旁白语音解说**（卡片风/2D 动态分镜版）<br>2. 落地**故事弧引擎 + 轻量关键人物（2–4人） + 强权重五类归因 + 组合式结局肖像**<br>3. 精雕 **1 组已锁定标杆对照切片**（`1978·武汉` vs `1998·苏州`，含 40–50 个零穿帮高两难时代专属处境、5 条以上完整故事弧）<br>4. 完成 5–10 人真实玩家盲测验证“好玩度与重开冲动” | **手机端 H5 & Android APK（全局竖屏 9:16）**，保持零 DOM 引擎与清晰分层，单手随时可玩 | 微信审核、自定义模式、1900 民国与 2027+ 未来内容、成就系统 |
-| **Phase 2** | **写实生视频管线接入与时代胶囊扩充** | 1. 接入第三方生视频模型（离线生成并审核入库），用写实短片替换/升级标杆切片的舞台媒体资源，验证**卡片风 → 写实视频**平滑升级与预加载性能<br>2. 扩充至 **3–4 个时代胶囊**（如补入 `1978·上海`、`1988·成都` 或 `1962·沈阳`），完善“跨人生对照复盘”与图鉴 | 手机端 H5 | 多端运维、商业化 |
-| **Phase 3** | **真·自定义沙盒与深度重玩系统** | 1. 重构**自定义模式**：玩家自定义的家庭成员、出身、时代规则真正接入 Phase 1 建立的**关键人物系统与故事弧引擎**（不再只是静态初始数值）<br>2. 加入“从关键分岔口重来”“命运对照对比卡”“分享码” | 手机端 H5 + 本地 APP 试跑 | 联机/UGC 审核 |
-| **Phase 4** | **独立手机 APP 封装与长线扩展** | 1. 基于 Capacitor 封装 Android / iOS 独立 APP（恢复并完善安装包更新、本地缓存离线视频包策略）<br>2. 按时代资料片方式陆续开放 `1900 民国卷`、`2027+ 未来推演卷` 及可选成就体系 | Android / iOS APP（H5 同源） | — |
+| **Phase 1（已完成）** | **黄金切片与核心体验立项** | 1. 落地新版**全局竖屏（9:16）单屏舞台 + 逐句对话交互 + 年代氛围配乐（BGM）+ 旁白语音解说**（离线微软中文神经语音）<br>2. 落地**故事弧引擎 + 轻量关键人物（2–4人） + 强权重五类归因 + 组合式结局肖像 + 5 张水彩人物立绘**<br>3. 精雕标杆对照切片（`1978·武汉` vs `1998·苏州`） | **手机端 H5 & Android APK（全局竖屏 9:16）** | 已交付至 `v0.0.6` |
+| **Phase 2（已完成）** | **时代胶囊扩充与跨人生对照** | 1. 扩充 `1962·沈阳` vs `1988·成都` 双城对照胶囊，Era Pack 扩展至 50 幕零穿帮情境 + 专属配乐与神经配音<br>2. 落地「岁月图鉴」四城筛选与「命运双卷对照」并排归因对比 | H5 + Android APK | 写实生视频热替换接口已就绪（按需接入） |
+| **Phase 3（已完成）** | **真·自定义沙盒与深度重玩系统** | 1. 重构自定义模式：自定义父母职业/态度真正同步进入局内 `KeyPerson` 活人与 Era Pack<br>2. 落地确定性**「分岔口重选（`rewindToChoice`）」**与 **`LG3`/`LS2` 命运分享码** | H5 + Android APK | 已交付至 `v0.0.7` |
+| **Phase 4（已完成）** | **多时代独立扩展包与时代印记墙** | 1. 落地 **`1900 民国风云卷`（`1912·上海` × `1926·北平`）** 与 **`2027+ 未来推演卷`（`2027·上海` × `2027·成都`，严格 `isProjection: true`）**，全库 3 Era Packs / 68 幕 / 578 条离线神经配音<br>2. 落地 8 枚克制式「时代印记」勋章墙 + 折纸「人」字新图标 | H5 + Android APK | 已交付至 `v0.0.8` |
+| **Phase 5（下一阶段 · 待开发）** | **时代闯关（命运试炼）系统** | 1. 构建与「自由对照」并列的第二核心模式：**时代闯关（3 章 9 关，严格绑定三大 Era Pack）**<br>2. 落地「低门槛底线过关解锁下一关 + 3 枚朱砂星印破局目标 + 局内轻量目标胶囊 + 结算分岔口时光回溯」完整闭环<br>3. 落地闯关进度持久化、章节满星印记联动与自动化通关/满星可达性测试 | H5 + Android APK（全局竖屏 9:16） | 不做体力值、联网排行榜与氪金数值锁 |
 
 > **排期决策依据**：把**因果链（故事弧 + 关键人物）**放在 Phase 1，把**自定义模式**放在 Phase 3，是因为自定义模式的好玩度完全取决于底层模拟与剧情响应的深度；先在 Phase 1 把因果与人物做扎实，Phase 3 做自定义时才能真正做到“玩家捏出来的父母会在局内影响你的一生”，避免返工。
 
@@ -315,3 +316,234 @@ Phase 1 交付后，必须同时通过**工程校验**与**真实体验盲测**�
 | 声音与演出 | **上方竖幅视觉舞台 + 底部逐句对话/选项窗 + 年代氛围配乐（BGM）+ 旁白语音解说（支持 Audio Ducking、随时打断与独立开关）**；Phase 1 精致卡片风/2D 动态舞台，Phase 2+ 无缝升级写实生视频模型 |
 | 平台与系统排期 | 手机端 H5 & Android APK 同源推进；Phase 1 做故事弧、关键人物、竖版舞台与配乐旁白，Phase 2 接写实生视频与扩年代，Phase 3 重构真·自定义模式，Phase 4 完善双端 APP 发布 |
 | 结局架构 | **组合式人生肖像**（核心主轴 × 关系底色 × 时代归因评语） |
+
+
+---
+
+## 10. Phase 5：时代闯关（命运试炼）玩法完整设计方案
+
+### 10.1 设计理念与核心定位
+
+在已完成 Phase 1–4「自由命运对照实验 + 真自定义沙盒」的基础上，Phase 5 引入与自由模式并列的第二核心玩法——**「时代闯关（命运试炼 / Challenge Campaign）」**。
+
+**核心设计思路（反“数值刷子”、重“时代破局”）：**
+1. **用“时代命题”代替“堆属性 KPI”**：每一关不是冰冷的“家底 ≥ 80 且学识 ≥ 80”，而是给出一个真实的**时代命运命题**（例如：《1962·沈阳：扛过九十年代转型阵痛且家门不散》《1912·上海：寒门学徒三十岁前立稳生计》《2027·上海：熬过岗位自动化重构并开启人生第二曲线》），玩家在同样的 9:16 竖屏互动剧舞台中，通过关键抉择与人物羁绊完成破局。
+2. **低挫败过关 + 高上限冲三星**：
+   - **过关底线（解锁下一关）**：克制且友好——只要按关卡设定走完人生并达成核心底线（或任意完整结局），即视为**过关**并立即解锁下一关，绝不把玩家卡死在某一关失去探索后续时代的兴致。
+   - **三枚朱砂星印（策略与重玩驱动力）**：每关设 3 枚递进式「命运星印」：
+     - **第一印（立身印 · `core`）**：完成本关时代核心命题（如学成手艺 / 考入大学 / 完成职业转型）。
+     - **第二印（平衡印 · `balance`）**：在时代风浪中同时守住另一条难兼顾的底线（如高亲情 / 高关键人物羁绊 / 健康高寿），凸显“两难抉择”的价值张力。
+     - **第三印（逆风/隐藏印 · `hidden`）**：达成特定隐藏故事弧、延迟回响或高难度逆风条件（解锁前只显示诗意线索，激起二周目钻研欲）。
+3. **把 Phase 3「分岔口时光回溯」转化为闯关专属策略机制**：
+   - 传统人生模拟闯关最大的痛点是“差一点满星就得从 0 岁重新点 20 幕”。
+   - 本模式直接复用 `packages/engine` 已实现的确定性 `rewindToChoice`：每关默认赋予玩家 **2 次局内/结算「分岔口时光回溯」机会**（通关后可无限次用于冲三星）。结算页直接高亮未点亮星印的复盘提示，玩家一键回到关键转折幕换个选法破局，极大提升爽感与策略感。
+4. **严格零穿帮、全量复用 v3 沉浸视听**：
+   - 每一关**必须**显式绑定一个既有 `EraPack`（`era-1900-1948` / `era-1978-2026` / `era-2027-2060`），绝不混入旧版无年份全局事件池；
+   - 全程自动享有 578 条离线微软神经语音解说、对应时代 BGM、关键人物立绘与 9:16 竖屏大热区交互。
+
+---
+
+### 10.2 闯关核心体验闭环与 9:16 竖屏交互流
+
+```text
+[首页]
+ ├── 主按钮 A：开启时代闯关（展示当前进度，如「第 2 关 · 烽火护文脉」）
+ └── 主按钮 B：自由对照实验（进入现有 /pages/setup/index 五格时代卷 + 自定义沙盒）
+        │
+        ▼
+[时代闯关地图页 /pages/campaign/index（9:16 竖屏卷轴）]
+  - 顶部：返回 + 标题「时代试炼」+ 总星印计数（如 `★ 7 / 27`）
+  - 章节切换/纵向卷轴：第一章·民国烽烟 / 第二章·岁月长河 / 第三章·智纪推演
+  - 关卡卡：时代氛围底图 + 序号徽章 + 关卡名 + 时代命题一句话 + 3 枚星印状态（亮朱砂 / 暗描边）
+  - 点击已解锁关卡 → 弹出底部「试炼卷宗卡」（固定出身档案、3 项星印目标、固定手牌/随机手牌开关）
+  - 点击「接下这份命运」→ 进入 /pages/play/index
+        │
+        ▼
+[主玩法竖屏舞台 /pages/play/index（闯关态轻量增强，绝不遮挡舞台）]
+  - 顶部 HUD：在现有 `[档案]` 与 `[自动][≡]` 之间，仅增加 1 枚紧凑胶囊 `[★ 1/3]`
+  - 点击 `[★ 1/3]`：展开「试炼目标手账浮层」，实时展示 3 枚星印状态（已达成 ✓ / 进行中 · 定性提示 / 隐藏线索）
+  - 局内达成某星印瞬间：舞台顶部轻柔滑出 2.2 秒金边落章提示（如「✦ 达成星印：石库门立身」）+ `chime` 微音效，不打断当前对话
+        │
+        ▼
+[终局人生档案卡 /pages/lifecard/index（闯关结算态）]
+  - 卡片顶部新增「试炼印章结算区」：依次呈现 1–3 枚朱砂星印、是否首次过关、是否解锁下一关
+  - 逐条列出 3 项星印达成结果；未达标项附 1 句策略复盘提示
+  - 底部双主按钮：
+      1) 若未满三星且仍有未点亮项：「↺ 回溯分岔口冲三星」（直达转折点列表一键 `rewindToChoice`）
+      2) 若已过关且存在下一关：「开启下一关 · <关卡名> →」
+      3) 次按钮：「返回试炼地图」
+```
+
+---
+
+### 10.3 三大时代章节 × 9 大关卡内容设计矩阵
+
+> 关卡设计严格对齐现有 3 个独立 `EraPack` 的真实 `flags`、属性键（`health`/`knowledge`/`network`/`spirit`/`wealth`/`family`）与 `KeyPerson`（`father`/`mother`/`friend`/`mentor`/`partner`），确保每一关 100% 可通过现有剧本达标，无空条件。
+
+#### 第一章 · 民国烽烟（绑定 `era-1900-1948`）
+
+| 关序 | 关卡 ID | 起点与出身 | 核心时代命题 | 通关底线 | 三枚朱砂星印设计（`core` / `balance` / `hidden`） |
+| --- | --- | --- | --- | --- | --- |
+| 1-1 | `ch_rep_01_shanghai` | `1912·上海` · 寒门（`poor`）· 固定种子 `191201` | **石库门立身**：在十里洋场学本事、熬出头 | 走完一生且活过 55 岁 | ① `core`：掌握新学或珠算并走通商贸/报馆路（`flagSet: rep_trade_route / rep_press_circle`）<br>② `balance`：晚年家底 ≥ 45 且亲情 ≥ 55<br>③ `hidden`：乱世分米济邻且守住旧友托付（`rep_grain_mercy` + `rep_manuscript_keeper`） |
+| 1-2 | `ch_rep_02_beiping` | `1926·北平` · 温饱（`modest`）· 固定种子 `192602` | **烽火护文脉**：在南迁求学与守家尽孝间立住风骨 | 走完一生（任意结局） | ① `core`：学识 ≥ 60 且心气 ≥ 60<br>② `balance`：伴侣或母亲羁绊保持亲厚（`personBondGte` ≥ 70）<br>③ `hidden`：完成晚年家族回忆录传薪（`flagSet: rep_memoir_done`） |
+| 1-3 | `ch_rep_03_hardship` | `1912·上海` · 极贫 + 逆风词条（`luckBias: hardship`） | **乱世守信人**：在最坏的年景里既活下来又不失底线 | 活过 65 岁并走完一生 | ① `core`：逆风开局下仍活过 75 岁<br>② `balance`：人脉 ≥ 55 且心气 ≥ 55<br>③ `hidden`：与挚爱相守并保住老字号或手稿（`rep_soulmate_married` + `rep_old_brand / rep_manuscript_keeper`） |
+
+#### 第二章 · 岁月长河（绑定 `era-1978-2026`）
+
+| 关序 | 关卡 ID | 起点与出身 | 核心时代命题 | 通关底线 | 三枚朱砂星印设计（`core` / `balance` / `hidden`） |
+| --- | --- | --- | --- | --- | --- |
+| 2-1 | `ch_ref_01_shenyang` | `1962·沈阳` · 工人家庭（`modest`）· 固定种子 `196201` | **铁西突围**：历经重工荣光与转型阵痛，扛住家门 | 走完一生且活过 60 岁 | ① `core`：早年立下机械底子或考出大厂，家底 ≥ 45<br>② `balance`：亲情 ≥ 60 且人脉 ≥ 50<br>③ `hidden`：在时代急转弯中保持心气 ≥ 65 且个人积累进入归因前二 |
+| 2-2 | `ch_ref_02_wuhan` | `1978·武汉` · 寒门大院（`poor`）· 固定种子 `197801` | **江城弄潮**：改开元年白手起家，在闯荡与守家间作答 | 走完一生（任意结局） | ① `core`：家底 ≥ 55 或学识 ≥ 65<br>② `balance`：家庭/亲情 ≥ 60（不以抛弃原生家庭为代价）<br>③ `hidden`：触发至少 1 条延迟岁月回响且活过 80 岁 |
+| 2-3 | `ch_ref_03_chengdu` | `1988·成都` · 街坊小本（`modest`）· 固定种子 `198801` | **巴蜀烟火与远方**：在松弛安逸与跨世纪浪潮间平衡一生 | 走完一生（任意结局） | ① `core`：心气 ≥ 65 且健康 ≥ 40（真正在松弛中活出底气）<br>② `balance`：家底 ≥ 50 且人脉 ≥ 55<br>③ `hidden`：伴侣羁绊 ≥ 75 且以「个人积累」或「原生家底」为主导归因 |
+| 2-4 | `ch_ref_04_suzhou` | `1998·苏州` · 水巷人家（`modest`）· 逆风词条 | **千禧跨栏**：在学历、工业园与房价浪潮中站稳脚跟 | 走完一生且活过 65 岁 | ① `core`：学识 ≥ 65 且家底 ≥ 50<br>② `balance`：健康 ≥ 35 且亲情 ≥ 55（不被内卷掏空身心与家门）<br>③ `hidden`：全六维属性终局无短板（最低一项 ≥ 25） |
+
+#### 第三章 · 智纪推演（绑定 `era-2027-2060`，UI 显式标注「未来推演」）
+
+| 关序 | 关卡 ID | 起点与出身 | 核心时代命题 | 通关底线 | 三枚朱砂星印设计（`core` / `balance` / `hidden`） |
+| --- | --- | --- | --- | --- | --- |
+| 3-1 | `ch_fut_01_shanghai` | `2027·上海` · 高密度社区（`middle`）· 固定种子 `202701` | **算力浪潮中的不可替代**：穿越自动化重构潮 | 走完一生（任意结局） | ① `core`：完成人机转型或独立工作室（`ft_ai_orchestrator` / `ft_solo_studio`）<br>② `balance`：50 岁中场重启第二曲线（`flagSet: ft_second_curve`）<br>③ `hidden`：家底 ≥ 60、学识 ≥ 70 且保留手写告别或温和记忆档案 |
+| 3-2 | `ch_fut_02_chengdu` | `2027·成都` · 慢城绿道（`modest`）· 固定种子 `202702` | **百岁慢城守望者**：在算法时代守住活人的温度 | 活过 80 岁并走完一生 | ① `core`：活过 90 岁且亲情 ≥ 70<br>② `balance`：心气 ≥ 70 且母亲/伴侣羁绊均 ≥ 70<br>③ `hidden`：坚持在地温度与手写告别（`ft_local_host` + `ft_handwritten_farewell`） |
+
+---
+
+### 10.4 各技术层详细设计方式与落地方案（供后续 Agent 直接执行）
+
+#### A. Schema 层（`packages/schema`）
+1. **扩展 `CareerLevelSchema`**（位于 `packages/schema/src/career.ts` 或 `content.ts`，向后兼容既有测试字段）：
+   ```ts
+   // 新增可选字段（不破坏既有 3 关测试，新 9 关必填）
+   eraPackId?: string;                  // 严格绑定的 EraPack ID（如 "era-1900-1948"）
+   featuredStartId?: string;            // 复用开篇过场与城市横幅
+   bgAsset?: string;                    // 闯关地图卡底图（如 "./stage/shanghai-1912-bund.jpg"）
+   difficulty?: "standard" | "hardship";// 难度标识
+   rewindLimit?: number;                // 单局默认时光回溯次数（默认 2，通关后不限）
+   clearConditions?: Condition[];       // 通关底线条件（空数组代表“走完任意结局即通关”）
+   starTargets?: Array<{
+     id: string;
+     tier: "core" | "balance" | "hidden";
+     title: string;
+     description: string;               // 未解锁时 hidden 项展示 hint
+     hint: string;
+     failureTip: string;                // 结算未达标时的 1 句复盘提示
+     conditions: Condition[];           // 严格使用现有受限声明式 Condition
+   }>;
+   ```
+2. **扩展 `LifeState`（`packages/schema/src/session.ts`）**：
+   - 已有 `lifeMode: "standard" | "custom" | "career"` 与 `careerLevelId?: string`、`careerMilestones: string[]`；
+   - 增量补充：`challengeRewindsUsed?: number`（记录本局已使用回溯次数）、`challengeStarIds?: string[]`（局内实时点亮的星印 ID，便于 UI 弹出即时达成提示）。
+3. **新增本地闯关进度 Schema（`ChallengeProgressSchema`）**：
+   ```ts
+   export interface ChallengeLevelRecord {
+     levelId: string;
+     cleared: boolean;
+     bestStars: number;          // 0..3
+     unlockedStarIds: string[];  // 历史累计点亮的星印 ID（允许跨局补齐或单局满星，推荐记录“历史点亮 + 单局最高星”）
+     bestRunId?: string;         // 关联 CollectionData 中的最佳人生记录
+     attempts: number;
+     clearedAt?: string;
+   }
+   export interface ChallengeProgressData {
+     version: 1;
+     unlockedLevelIds: string[]; // 默认解锁第 1 关（或每章第 1 关）
+     records: Record<string, ChallengeLevelRecord>;
+   }
+   ```
+
+#### B. 内容与静态校验层（`packages/content`）
+1. **重构 `packages/content/yaml/career-levels.yaml`**：
+   - 定义 3 个 `Chapter`（`chapter-republic`、`chapter-reform`、`chapter-future`）与上述 9 个 `CareerLevel`（注意：若要保持既有 `custom-life.test.ts` 中对旧 3 关的断言，或者同步升级该单测，推荐**升级 `career-levels.yaml` 与对应测试一起演进**，避免维护两套平行僵尸数据）。
+2. **强化 `packages/content/src/compiler.ts` 静态校验**：
+   - 若 `CareerLevel.eraPackId` 存在，校验其必须是 `content.eraPacks` 中已注册的 ID；
+   - 校验 `starTargets` 长度若提供则为 3，且所有 `conditions` 通过 `checkConditionsNonContradictory` 检查、引用的 `flag` / `location` 均真实存在；
+   - 若 `CareerLevel.start.birthYear >= 2027`，确保其 `eraPackId === "era-2027-2060"` 且 `start.worldRules.projectionsEnabled === true`。
+
+#### C. 纯引擎层（`packages/engine`）
+1. **统一闯关开局函数 `createChallengeLife(content, levelId, opts?)`**（可建于 `packages/engine/src/challenge.ts` 并在 `index.ts` 导出）：
+   - 读取 `CareerLevel`，直接调用既有 `createCustomLife(content, mergedStartConfig, { lifeMode: "career", careerLevelId: level.id, eraPackId: level.eraPackId })`；
+   - 自动复用 Phase 3 的自定义父母同步至 `KeyPerson` 逻辑，确保关卡里设定的寒门父母、病弱老人等都会作为活人进入局内舞台！
+   - 若 `opts.randomizeSeed === true`，允许玩家在重玩冲星时换种子；默认使用关卡固定种子保证公平同手牌体验。
+2. **实时星印检测 `evaluateChallengeProgress(session, content)`**：
+   - 在每次 `choose` / `advanceToNextChoice` 后运行（扩展既有 `trackCareerMilestones`）；
+   - 返回 `{ newlyUnlockedStarIds, allUnlockedStarIds, cleared, starResults }`，让 UI 在局内即时触发「✦ 达成星印」微提示，且在终局生成完整 `ChallengeSettlement`。
+3. **打通 `rewindToChoice` 的闯关兼容**：
+   - `rewindToChoice` 重放时保留 `lifeMode: "career"`、`careerLevelId`、`eraPackId`，并将 `challengeRewindsUsed` 递增 +1（若超过关卡 `rewindLimit` 且尚未首次通关，UI 置灰回溯按钮并提示“本局时光回溯已用完，可整局重开”）。
+
+#### D. 存储与服务层（`apps/game/src/services/`）
+1. `storage.ts`：新增 `loadChallengeProgress(storage)`、`saveChallengeProgress(storage, data)` 与 `recordChallengeSettlement(storage, levelId, settlement, nextLevelId)`（自动解锁下一关、刷新最高星数、保留历史点亮星印）。
+2. `game-service.ts`：导出 `startChallengeLife`、`getChallengeProgress`、`getChallengeSettlement`，在 `chooseAndAdvance` 终局落盘时自动调用 `recordChallengeSettlement`。
+
+#### E. UI 与交互层（`apps/game/src/pages/`）
+1. **路由注册**：在 `apps/game/src/app.config.ts` 的 `pages` 数组中注册 `"pages/campaign/index"`。
+2. **首页（`apps/game/src/pages/index/index.tsx`）**：
+   - 保持 9:16 竖屏大气布局；主操作区展示清晰的双入口：**「时代闯关」**（附下一待挑战关卡小徽标，如 `第 1 关 · 石库门立身`）与**「自由对照」**（原 `/pages/setup/index`），下方保留继续未完人生 / 岁月图鉴 / 设置与声音。
+3. **全新闯关地图页（`apps/game/src/pages/campaign/index.tsx`）**：
+   - 顶部返回栏 + 总印章数 `★ X/27`；
+   - 3 格章节切换条（`民国烽烟` / `岁月长河` / `智纪推演`）；
+   - 竖屏大卡片列表（高度充足、点击热区 ≥ 56px，复用 `era-card` 视觉语言），未解锁关卡呈现磨砂锁态与解锁条件提示；
+   - 点击已解锁关卡展开底部/居中「试炼卷宗弹窗」，清晰列出出身、3 枚星印目标与**「接下这份命运」**朱砂主按钮。
+4. **主玩法舞台（`apps/game/src/pages/play/index.tsx`）**：
+   - 当 `session.state.lifeMode === "career"` 时，顶部 HUD 展示 `[★ 1/3]` 胶囊；
+   - 点击胶囊弹出轻量「试炼目标手账」（复用 `journal-book` 样式）；
+   - `newlyUnlockedStarIds.length > 0` 时，顶部滑出 2.2 秒非阻塞金边提示横幅。
+5. **终局人生档案卡（`apps/game/src/pages/lifecard/index.tsx`）**：
+   - 若为闯关局，顶部展示「三星印章结算区」（过关印章 + 3 枚星印逐项明细 + 未达标复盘建议）；
+   - 底部主按钮切换为「↺ 回溯分岔口冲三星」与「进入下一关 →」（并保留「返回试炼地图」）。
+6. **岁月图鉴联动（`apps/game/src/pages/collection/index.tsx`）**：
+   - 在「时代印记」墙新增 2–3 枚闯关专属印记（如「试炼初捷」「一章满星」「全卷破局」）。
+
+---
+
+### 10.5 Phase 5 分步实施路线图（供后续 Agent 按序推进）
+
+建议后续 Agent 严格按以下 4 个可独立验证的小步推进，每步完成后跑通 `pnpm typecheck && pnpm test && pnpm validate:content`：
+
+| 子阶段 | 核心任务 | 完成标志 |
+| --- | --- | --- |
+| **Step 5.1 · 底座升级** | 扩展 `packages/schema`（`CareerLevelSchema`、`ChallengeProgressSchema`、`LifeState`）、实现 `packages/engine/src/challenge.ts` 与 `rewindToChoice` 闯关态透传、增强 `compiler.ts` 校验 | Schema/Engine 编译通过，旧单测无回归 |
+| **Step 5.2 · 9 关内容与可达性测试** | 编写 3 章 9 关 `packages/content/yaml/career-levels.yaml`（严格绑定三大 Era Pack），编写自动化模拟测试 `packages/engine/test/challenge.test.ts` 验证 **9/9 关均存在可通关路径且全星印可达、0 时代穿帮** | `pnpm validate:content` 0 错 0 警；`challenge.test.ts` 全绿 |
+| **Step 5.3 · 竖屏 UI 全链路闭环** | 实现 `storage.ts` / `game-service.ts` 闯关持久化；新建 `/pages/campaign/index`；接入首页入口、`play/index` 目标胶囊与达成横幅、`lifecard/index` 三星结算与下一关跳转、`collection/index` 勋章联动 | H5 构建通过，9:16 竖屏 E2E 零报错零溢出 |
+| **Step 5.4 · 实机验收与发版** | 补充 E2E 截图覆盖闯关地图页与局内目标胶囊、撰写 `docs/devlogs/` Phase 5 开发日志；若用户确认发版，将 `apps/game/src/version.ts` 递增至 `APP_VERSION_CODE = 9` / `APP_VERSION_NAME = "0.0.9"` 并推送 tag `v0.0.9` | GitHub Actions `Release Android APK` 成功产出 `v0.0.9` APK |
+
+---
+
+## 11. 当前项目进度基线与多 Agent / 多模型交接指南
+
+> 本章专门为后续接手本项目研发的其他 Agent 或模型编写，帮助你在 **30 秒内掌握全局状态、关键代码入口与避坑红线**，实现零损耗无缝接力。
+
+### 11.1 当前已交付基线（截至 2026-12-31 `v0.0.8`）
+
+- **最新稳定版本**：`v0.0.8`（`APP_VERSION_CODE = 8`，`APP_VERSION_NAME = "0.0.8"`），GitHub Release 已发布正式签名 APK（`lifegame.apk` + `update.json`）。
+- **内容资产规模**：
+  - **3 个独立零穿帮 `EraPack`**：`era-1978-2026`（武汉×苏州、沈阳×成都，50 幕）、`era-1900-1948`（上海×北平，10 幕）、`era-2027-2060`（上海×成都未来推演，8 幕）→ **共 68 幕 Era Pack 情境**（全库 188 情境、427 行动、677 结果、83 世界事件）。
+  - **离线真人神经配音**：`apps/game/public/voice/` 下共 **578 个 MP3 文件（26.62 MB）** + `manifest.json`，零机械系统 TTS 兜底。
+  - **年代配乐**：6 套定制 Web Audio 柔音钢琴与弦乐主题（`home`/`wuhan_warm`/`suzhou_canal`/`shenyang_winter`/`chengdu_teahouse`/`republic_strings`/`future_ambient`/`street_evening`/`solemn`/`ending`），带 Audio Ducking。
+  - **美术与图标**：5 张水彩人物立绘（`portrait-*.jpg`）、10 张时代舞台背景图（`apps/game/public/stage/`）、全新朱红折纸「人」字图标（已全量同步至 H5 与 Android 5 档 mipmap）。
+- **自动化验证基线**：`pnpm typecheck` 0 错、`pnpm test` 11 个测试文件 **45/45 全绿**、`pnpm validate:content` **0 错 0 警**、9:16 竖屏 E2E 通过。
+
+### 11.2 关键代码地图（快速定位）
+
+| 模块 | 核心文件路径 | 说明 |
+| --- | --- | --- |
+| 产品总纲与规则 | `AGENTS.md`、`docs/specs/v3-product-prd.md`、`docs/devlogs/` | 必读红线、PRD 与各阶段开发日志 |
+| Schema 契约 | `packages/schema/src/` | Zod 定义；**属性键严格为 `health`、`knowledge`、`network`、`spirit`、`wealth`、`family`** |
+| 核心引擎 | `packages/engine/src/engine.ts`、`custom-life.ts`、`people.ts`、`portrait.ts`、`attribution.ts` | 纯 TS 零 DOM；含 `createLife`、`createCustomLife`、`rewindToChoice`、`encodeFateCode`、`trackCareerMilestones` |
+| 时代剧本与关卡 | `packages/content/yaml/eras/`、`packages/content/yaml/career-levels.yaml`、`packages/content/src/compiler.ts` | 内容编译脚本 `packages/content/scripts/build.ts` 生成 `generated-content.ts` |
+| 配音与 E2E 工具 | `tools/src/generate-era-voices.ts`、`tools/src/validate-content.ts`、`tools/src/e2e-v3-portrait.ts` | 新增剧本台词后必须运行 `npx tsx tools/src/generate-era-voices.ts` 增量合成神经语音 |
+| 游戏核心页面 | `apps/game/src/pages/{index,setup,play,lifecard,collection}/index.tsx` | 全部 9:16 竖屏；路由表在 `apps/game/src/app.config.ts` |
+| 音频与存储服务 | `apps/game/src/services/{game-service,storage,bgm-service,narration-service,sfx-service,update-service}.ts` | 封装引擎调用、持久化、配乐、离线神经配音、APK 自动更新 |
+| 版本与发版 | `apps/game/src/version.ts`、`.github/workflows/release-android.yml` | 推送匹配 tag（如 `v0.0.9`）自动跑测试并构建签名 APK 发布至 GitHub Releases |
+
+### 11.3 后续 Agent 必看工程红线与已知踩坑备忘
+
+1. **移动端字号与按钮缩放坑（已修，切勿回退）**：`apps/game/config/index.ts` 中 `h5.postcss.pxtransform.enable` 必须保持为 `false`（否则 Taro 会把 CSS `px` 缩半导致手机端字极小）。所有主按钮热区保持 `≥ 48px–54px`、正文 `≥ 15px–19px`。
+2. **静态资源平铺复制机制**：`apps/game/config/transitions-plugin.ts` 会把 `apps/game/public/stage/` 与 `voice/` 下的文件**平铺复制**进 `dist/`，请勿在 `stage/` 下建嵌套子目录。
+3. **禁止系统机械 TTS**：用户明确厌恶浏览器/系统自带机械语音；`narration-service.ts` 只播放离线神经 MP3，若新增任何剧情或关卡开篇旁白，务必运行 `npx tsx tools/src/generate-era-voices.ts` 自动增量合成并提交新 MP3 与 `manifest.json`。
+4. **Schema 易错字段核对**：
+   - 属性键只有 `health / knowledge / network / spirit / wealth / family`（没有 `learning` 或 `career`）；
+   - `arcStep` 合法值仅为 `setup | build | twist | resolve`；
+   - `Outcome.tier` 合法值仅为 `triumph | smooth | scraping | costly | twist`；
+   - `ChoiceRecord` 记录的是 `monthIndex`（数字），转为年月字符串需用 `fromMonthIndex(c.monthIndex).str`；
+   - 2027 年及以后的世界事件必须 `isProjection: true`，2026 年及以前的历史事件必须有可核查 `sources`。
+5. **Android 原地覆盖升级红线**：每次发布新版本，`apps/game/src/version.ts` 的 `APP_VERSION_CODE` **必须严格递增**（下一版为 `9`），且 `git tag` 必须与 `v${APP_VERSION_NAME}` 完全一致。
+6. **工作区注意事项**：仓库内存在一处历史遗留未暂存删除项 `docs/ideas/2026-12-31-bgm-and-narration-voice.md`，提交时请始终精确 `git add <files>`，勿盲目 `git add -A`。
+7. **构想记录铁律（`AGENTS.md`）**：后续若与用户讨论出任何新的游戏玩法构想，必须先写入 `docs/ideas/YYYY-MM-DD-<topic>.md` 并更新 `docs/ideas/README.md`，用 `docs(ideas): ...` 独立提交，再写规格与代码。
