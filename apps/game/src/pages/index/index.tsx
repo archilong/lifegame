@@ -163,7 +163,7 @@ export default function HomePage() {
 
             <div className="home-footer-note">
               <span>配乐：{bgmOn ? "开" : "关"} · 旁白：{narrationOn ? "开" : "关"}</span>
-              <span>四城时代卷 · 50 幕</span>
+              <span>三时代卷 · 68 幕</span>
             </div>
           </div>
         </div>
