@@ -4,6 +4,7 @@ export default defineAppConfig({
     "pages/setup/index",
     "pages/custom/index",
     "pages/career/index",
+    "pages/achievements/index",
     "pages/play/index",
     "pages/result/index",
     "pages/lifecard/index",
@@ -16,5 +17,6 @@ export default defineAppConfig({
     navigationBarTitleText: "人生模拟器",
     navigationBarTextStyle: "black",
     backgroundColor: "#f3ecdc",
+    navigationStyle: process.env.TARO_ENV === "h5" ? "custom" : "default",
   },
 });

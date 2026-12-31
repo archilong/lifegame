@@ -6,6 +6,8 @@ import type { ResolutionResult, LifeSession } from "@lifegame/schema";
 import { proceedNextChoice } from "../../services/game-service";
 import { loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
 const CAT_LABELS: Record<string, string> = {
   era: "时代",
   region: "地方",
@@ -44,11 +46,13 @@ export default function ResultPage() {
   if (!result)
     return (
       <View className="app-shell">
+        <PageHeader title="结果档案" />
         <Text>暂无结果</Text>
       </View>
     );
   return (
-    <View className="app-shell">
+    <View className="app-shell" data-testid="result-page">
+      <PageHeader title="结果档案" />
       <View className="masthead">
         <Text className="masthead-title">结果档案</Text>
         <Text className="stamp">已落印</Text>
@@ -115,9 +119,11 @@ export default function ResultPage() {
           这次决定埋下了 {result.scheduledDelayedCount} 颗延迟回响的种子，未来某天会生效。
         </View>
       )}
-      <View className="btn-primary" onClick={nextStep}>
+      <BottomActionBar>
+      <View className="btn-primary" data-testid="result-next-btn" onClick={nextStep}>
         继续往前走
       </View>
+      </BottomActionBar>
     </View>
   );
 }

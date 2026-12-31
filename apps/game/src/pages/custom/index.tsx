@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Input } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { ATTR_KEYS, ATTR_LABELS, FAMILY_CLASS_LABELS, FAMILY_CLASS_SCHEMA_VALUES } from "./labels";
@@ -23,6 +23,28 @@ import {
   createDefaultCustomConfig,
   RECOMMENDED_CUSTOM_PRESETS,
 } from "../../services/custom-presets";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
+import { useBackOverlay } from "../../hooks/useBackOverlay";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
+import { platformStorage as formStorage } from "../../services/platform-storage";
+
+const CUSTOM_DRAFT_KEY = "lifegame:custom-draft:v1";
+
+function loadDraft(): {
+  config: CustomStartConfig;
+  useCustomLoc: boolean;
+  tab: number;
+  locked: Record<string, boolean>;
+} | null {
+  try {
+    const raw = formStorage.getItem(CUSTOM_DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 const TABS = ["时代与地点", "家庭与关系", "自身与天赋", "资源与起点", "世界规则"] as const;
 const LOC_TAGS = ["沿海", "内陆", "边疆", "工业", "农业", "商贸", "交通", "教育强", "生活成本高", "生活成本低"];
@@ -58,14 +80,26 @@ function numInput(value: number, onChange: (n: number) => void, testId?: string)
 }
 
 export default function CustomPage() {
-  const [tab, setTab] = useState(0);
-  const [config, setConfig] = useState<CustomStartConfig>(() => createDefaultCustomConfig());
-  const [useCustomLoc, setUseCustomLoc] = useState(false);
+  const [initialDraft] = useState(() => loadDraft());
+  const [tab, setTab] = useState(() => initialDraft?.tab ?? 0);
+  const [config, setConfig] = useState<CustomStartConfig>(
+    () => initialDraft?.config ?? createDefaultCustomConfig(),
+  );
+  const [useCustomLoc, setUseCustomLoc] = useState(() => initialDraft?.useCustomLoc ?? false);
   const [presets, setPresets] = useState<SavedPreset[]>(() => loadPresets(platformStorage));
   const [presetName, setPresetName] = useState("");
   const [presetOpen, setPresetOpen] = useState(false);
-  const [locked, setLocked] = useState<Record<string, boolean>>({});
+  const [locked, setLocked] = useState<Record<string, boolean>>(() => initialDraft?.locked ?? {});
   const [customTagInput, setCustomTagInput] = useState("");
+  const submittingRef = useRef(false);
+  usePreserveScroll("pages/custom/index");
+  useBackOverlay(presetOpen, () => setPresetOpen(false));
+  useEffect(() => {
+    formStorage.setItem(
+      CUSTOM_DRAFT_KEY,
+      JSON.stringify({ config, useCustomLoc, tab, locked }),
+    );
+  }, [config, useCustomLoc, tab, locked]);
 
   const errors = useMemo(() => validateCustomConfig(config, content), [config]);
   const compat = useMemo(() => estimateCustomCompatibility(config, content), [config]);
@@ -114,7 +148,8 @@ export default function CustomPage() {
   };
 
   const begin = () => {
-    if (errors.length > 0) return;
+    if (errors.length > 0 || submittingRef.current) return;
+    submittingRef.current = true;
     const clean: CustomStartConfig = structuredClone(config);
     if (!useCustomLoc) delete clean.customLocation;
     const session = startCustomLife(platformStorage, clean);
@@ -132,6 +167,7 @@ export default function CustomPage() {
 
   return (
     <View className="app-shell" data-testid="custom-page">
+      <PageHeader title="自定义起点" />
       <View className="masthead">
         <Text className="masthead-title">自定义起点</Text>
         <Text className="stamp">自定义人生</Text>
@@ -141,10 +177,10 @@ export default function CustomPage() {
         <View className="btn-secondary" style={{ flex: 1, margin: 0, fontSize: "24px", padding: "14px 8px" }} onClick={() => randomize(false)}>
           未锁字段随机
         </View>
-        <View className="btn-secondary" style={{ flex: 1, margin: 0, fontSize: "24px", padding: "14px 8px" }} onClick={() => setConfig(createDefaultCustomConfig(config.seed))}>
+        <View className="btn-secondary" data-testid="custom-reset-btn" style={{ flex: 1, margin: 0, fontSize: "24px", padding: "14px 8px" }} onClick={() => { setConfig(createDefaultCustomConfig(config.seed)); setUseCustomLoc(false); setLocked({}); setTab(0); }}>
           重置
         </View>
-        <View className="btn-secondary" style={{ flex: 1, margin: 0, fontSize: "24px", padding: "14px 8px" }} onClick={() => setPresetOpen(true)}>
+        <View className="btn-secondary" data-testid="custom-preset-btn" style={{ flex: 1, margin: 0, fontSize: "24px", padding: "14px 8px" }} onClick={() => setPresetOpen(true)}>
           我的预设（{presets.length}）
         </View>
       </View>
@@ -476,14 +512,16 @@ export default function CustomPage() {
         )}
       </View>
 
-      <View
-        className={`btn-primary ${errors.length > 0 ? "btn-disabled" : ""}`}
-        data-testid="custom-start-btn"
-        style={errors.length > 0 ? { opacity: 0.45 } : undefined}
-        onClick={begin}
-      >
-        开始这段人生（自定义模式）
-      </View>
+      <BottomActionBar>
+        <View
+          className={`btn-primary ${errors.length > 0 ? "btn-disabled" : ""}`}
+          data-testid="custom-start-btn"
+          style={errors.length > 0 ? { opacity: 0.45 } : undefined}
+          onClick={begin}
+        >
+          开始这段人生（自定义模式）
+        </View>
+      </BottomActionBar>
 
       {presetOpen && (
         <View className="drawer-mask" onClick={() => setPresetOpen(false)}>

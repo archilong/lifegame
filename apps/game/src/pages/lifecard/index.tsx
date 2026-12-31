@@ -8,6 +8,10 @@ import { loadCollection, loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { content, startNewLife, startCustomLife, startCareerLevel, advance } from "../../services/game-service";
 import type { LevelResultSummary } from "@lifegame/engine";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
+import { navigateForward } from "../../services/navigation-service";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
 
 function levelIntroId(levelId: string): string {
   return content.careerLevels.find((l) => l.id === levelId)?.introVideoId ?? "";
@@ -17,6 +21,7 @@ export default function LifeCardPage() {
   const [seed, setSeed] = useState(0);
   const [levelResult, setLevelResult] = useState<LevelResultSummary | null>(null);
   const [savedSession, setSavedSession] = useState<LifeSession | null>(null);
+  usePreserveScroll("pages/lifecard/index");
   useDidShow(() => {
     const g = globalThis as { __lifegameSession?: LifeSession | null };
     const s = g.__lifegameSession ?? loadSession(platformStorage);
@@ -43,6 +48,7 @@ export default function LifeCardPage() {
   if (!card) {
     return (
       <View className="app-shell">
+        <PageHeader title="人生卡" />
         <View className="masthead">
           <Text className="masthead-title">人生卡</Text>
         </View>
@@ -51,7 +57,7 @@ export default function LifeCardPage() {
         </View>
         <View
           className="btn-primary"
-          onClick={() => Taro.navigateTo({ url: "/pages/setup/index" })}
+          onClick={() => navigateForward("/pages/setup/index")}
         >
           去开局
         </View>
@@ -105,7 +111,8 @@ export default function LifeCardPage() {
   const nextLevelId = levelResult?.nextLevelId;
   const nextLevel = nextLevelId ? content.careerLevels.find((l) => l.id === nextLevelId) : undefined;
   return (
-    <View className="app-shell">
+    <View className="app-shell" data-testid="lifecard-page">
+      <PageHeader title={modeLabel} subtitle="人生卡与关卡结算" />
       <View className="masthead">
         <Text className="masthead-title">{modeLabel} · 人生卡</Text>
         <Text className="stamp">终卷</Text>
@@ -202,33 +209,25 @@ export default function LifeCardPage() {
           {levelResult.firstClear && nextLevel && (
             <View className="ticket-card" data-testid="next-level-unlocked" style={{ marginTop: "12px" }}>
               <View className="small-title">下一关已解锁：{nextLevel.yearLabel}</View>
-              <View
-                className="btn-primary"
-                onClick={() => {
-                  const { session } = startCareerLevel(platformStorage, nextLevel.id);
-                  const out = advance(session);
-                  (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = session;
-                  Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
-                  Taro.setStorageSync("lifegame:pending-intro-video", nextLevel.introVideoId);
-                  Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
-                }}
-              >
-                前往下一关：{nextLevel.title}
-              </View>
+              <View className="muted">可在底部固定操作栏直接进入下一关，或先保存分享当前人生。</View>
             </View>
           )}
         </View>
       )}
-      <View className="btn-primary" onClick={() => Taro.navigateTo({ url: "/pages/share/index" })}>
+      <View
+        className="btn-secondary"
+        data-testid="lifecard-share-secondary-btn"
+        onClick={() => navigateForward("/pages/share/index")}
+      >
         生成分享长图
       </View>
       {card.lifeMode === "career" && (
-        <View className="btn-secondary" onClick={() => Taro.redirectTo({ url: "/pages/career/index" })}>
-          返回时代长卷
+        <View className="btn-secondary" onClick={() => Taro.reLaunch({ url: "/pages/career/index" })}>
+          回到时代长卷入口
         </View>
       )}
       {card.lifeMode === "custom" && (
-        <View className="btn-secondary" onClick={() => Taro.redirectTo({ url: "/pages/custom/index" })}>
+        <View className="btn-secondary" onClick={() => Taro.reLaunch({ url: "/pages/custom/index" })}>
           再自定义一段人生
         </View>
       )}
@@ -237,7 +236,10 @@ export default function LifeCardPage() {
       </View>
       <View
         className="btn-secondary"
-        onClick={() => Taro.navigateTo({ url: "/pages/collection/index" })}
+        onClick={() => {
+          Taro.setStorageSync("lifegame:view-history", "0");
+          navigateForward("/pages/collection/index");
+        }}
       >
         查看人生图鉴
       </View>
@@ -264,6 +266,27 @@ export default function LifeCardPage() {
       >
         同一起点同种子再来一次
       </View>
+      <BottomActionBar>
+        {levelResult && nextLevel && card.lifeMode === "career" ? (
+          <View
+            className="btn-primary"
+            onClick={() => {
+              const { session } = startCareerLevel(platformStorage, nextLevel.id);
+              const out = advance(session);
+              (globalThis as { __lifegameSession?: LifeSession | null }).__lifegameSession = session;
+              Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
+              Taro.setStorageSync("lifegame:pending-intro-video", nextLevel.introVideoId);
+              void Taro.redirectTo({ url: out.ended ? "/pages/lifecard/index" : "/pages/play/index" });
+            }}
+          >
+            前往下一关：{nextLevel.title}
+          </View>
+        ) : (
+          <View className="btn-primary" data-testid="lifecard-share-btn" onClick={() => navigateForward("/pages/share/index")}>
+            生成分享长图
+          </View>
+        )}
+      </BottomActionBar>
     </View>
   );
 }

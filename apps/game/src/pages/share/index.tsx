@@ -5,9 +5,13 @@ import type { LifeCard } from "@lifegame/schema";
 import { loadCollection, loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { drawLifeCardOnCanvas } from "../../services/share-card";
+import PageHeader from "../../components/PageHeader";
+import BottomActionBar from "../../components/BottomActionBar";
+import { usePreserveScroll } from "../../hooks/usePreserveScroll";
 export default function SharePage() {
   const cardRef = useRef<LifeCard | null>(null);
   const seedRef = useRef(0);
+  usePreserveScroll("pages/share/index");
   useDidShow(() => {
     const s = loadSession(platformStorage);
     const col = loadCollection(platformStorage);
@@ -42,7 +46,8 @@ export default function SharePage() {
     Taro.showToast({ title: "已导出 PNG 长图", icon: "success" });
   };
   return (
-    <View className="app-shell">
+    <View className="app-shell" data-testid="share-page">
+      <PageHeader title="分享长图" />
       <View className="masthead">
         <Text className="masthead-title">分享长图</Text>
         <Text className="stamp">留念</Text>
@@ -59,12 +64,11 @@ export default function SharePage() {
           下方按钮可直接下载高清原图（900 × 1560）
         </View>
       </View>
-      <View className="btn-primary" onClick={download}>
-        下载高清分享长图
-      </View>
-      <View className="btn-secondary" onClick={() => Taro.navigateBack()}>
-        返回人生卡
-      </View>
+      <BottomActionBar>
+        <View className="btn-primary" data-testid="share-download-btn" onClick={download}>
+          下载高清分享长图
+        </View>
+      </BottomActionBar>
     </View>
   );
 }

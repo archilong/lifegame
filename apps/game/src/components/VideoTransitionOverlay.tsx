@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Video } from "@tarojs/components";
 import type { PlaybackPlan, PlaybackState } from "@lifegame/schema";
+import { useBackOverlay } from "../hooks/useBackOverlay";
 
 interface Props {
   plan: PlaybackPlan;
@@ -122,6 +123,11 @@ export default function VideoTransitionOverlay({
     changePhase("revealing");
     setTimeout(() => finishOnce("ended"), 180);
   };
+
+  useBackOverlay(true, () => {
+    changePhase("skipped");
+    finishOnce("skipped");
+  });
 
   const src = dataSaver && plan.lowVideoUrl ? plan.lowVideoUrl : plan.videoUrl;
   const showPoster = phase === "error";
