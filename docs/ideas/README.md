@@ -21,6 +21,7 @@
 | 2026-12-30 | [AI 对话与未来 AI 要素构想](./2026-12-30-ai-dialogue-future.md) | 记录，暂不实现 | AI 负责对话、引擎负责结算，以及人物记忆和 AI 功能路线 |
 | 2026-12-30 | [移动端返回与点击交互优化构想](./2026-12-30-mobile-navigation-interaction.md) | 已确认 → [规格](../specs/mobile-navigation-ux-spec.md) | 固定顶部返回、系统返回键/手势、点击热区和单手操作 |
 | 2026-12-31 | [GitHub APK 自动更新构想](./2026-12-31-github-apk-auto-update.md) | 已确认 → [规格](../specs/github-apk-update-spec.md) | GitHub Releases 发布 APK，应用内检查、下载、校验并调起系统安装器 |
+| 2026-12-31 | [初期高标准游戏审视与设计纠偏意见](./2026-12-31-early-design-review-and-recalibration.md) | 讨论中 | 以高标准游戏审视当前项目偏离，提出时空收窄、故事弧、人物关系、归因强化与演出减法等初期设计修改意见 |
 
 ## 模板
 
