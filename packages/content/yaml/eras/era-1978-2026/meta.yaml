@@ -1,9 +1,9 @@
 - kind: eraPack
   data:
     id: era-1978-2026
-    name: 改开至当代 · 时代对照卷
-    subtitle: 一扇门内，两种年代；同样抉择，截然代价
-    yearStart: 1978
+    name: 岁月长卷 · 时代对照实验
+    subtitle: 推开不同年代与城池的门，看见同样的选择走出的不同价码
+    yearStart: 1962
     yearEnd: 2090
     themePalette:
       primary: "#b83b2a"
@@ -95,6 +95,84 @@
             visual:
               mode: card_stage
               bgAsset: ./stage/suzhou-1998-canal.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
+      - id: start_1962_shenyang
+        birthYear: 1962
+        birthMonth: 10
+        locationId: shenyang
+        title: 1962 · 沈阳
+        subtitle: 铁西工人村 · 重工一代
+        eraLabel: 1962 工业长子
+        atmosphere: 铁西红砖楼外烟囱白雾直冲冬空，大厂托儿所、恢复高考与九十年代国企转型的阵痛，都将落在你肩上。
+        bgAsset: ./stage/shenyang-1962-factory.jpg
+        contrastPartnerId: start_1988_chengdu
+        openingBeats:
+          - id: open_sy_1
+            text: "1962 年深秋，沈阳铁西区的第一场霜落在红砖工人村的窗台上。厂区大喇叭响起交接班的钟声，高炉升起厚实的白雾。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/shenyang-1962-factory.jpg
+              emotion: calm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_sy_2
+            speaker: 父亲
+            text: "“咱们铁西工人最讲究实在本事，进了大厂一辈子吃穿不愁。往后不管外头怎么变，身板和手艺不能丢。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: father
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_sy_3
+            text: "你推开 1962 年沈阳铁西工人村的木门。从共和国工业长子的荣光，到几十年后命运的急转弯，你将如何替这一代人作答？"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/shenyang-1962-factory.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
+      - id: start_1988_chengdu
+        birthYear: 1988
+        birthMonth: 9
+        locationId: chengdu
+        title: 1988 · 成都
+        subtitle: 老茶馆与高新区 · 跨世纪一代
+        eraLabel: 1988 巴蜀烟火
+        atmosphere: 梧桐树下竹椅盖碗茶香氤氲，城南却正铺开西部大开发与软件园的新路。安逸与闯荡，在这座城里反复拉扯。
+        bgAsset: ./stage/chengdu-1988-teahouse.jpg
+        contrastPartnerId: start_1962_shenyang
+        openingBeats:
+          - id: open_cd_1
+            text: "1988 年秋，成都老城梧桐叶落进青石巷，街口老茶馆飘着茉莉花茶香，收音机里正放着沿海热火朝天的消息。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/chengdu-1988-teahouse.jpg
+              emotion: warm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_cd_2
+            speaker: 母亲
+            text: "“成都这地方最养人，日子过得舒坦，可年轻人要往高处走，也得自己挣口气。留下来还是出去闯，以后都由你自己拿主意。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: mother
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_cd_3
+            text: "你推开 1988 年成都老巷的木门。在巴蜀的慢火烟火与西部崛起的新浪潮之间，你会走出怎样的一生？"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/chengdu-1988-teahouse.jpg
               emotion: hopeful
               cameraMotion: slow_in
             sfx: paper

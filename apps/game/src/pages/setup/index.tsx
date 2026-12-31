@@ -4,7 +4,7 @@ import type { Gender } from "@lifegame/schema";
 import { content, startNewLife } from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { playSfx, unlockAudio } from "../../services/sfx-service";
-import { isBgmEnabled, setBgmTheme } from "../../services/bgm-service";
+import { isBgmEnabled, resolveBgmTheme, setBgmTheme } from "../../services/bgm-service";
 
 const FAMILY_PREVIEW: Record<string, Record<Gender, string>> = {
   start_1978_wuhan: {
@@ -15,7 +15,17 @@ const FAMILY_PREVIEW: Record<string, Record<Gender, string>> = {
     male: "档案开篇：1998 年秋生于苏州老城水巷人家。桥头外正建起第一批工业园区玻璃厂房，父母起早贪黑操持生计，眼里满是对千禧新世界的盼头。",
     female: "档案开篇：1998 年秋生于苏州老城水巷人家。青石板巷里桂花飘香，城东园区灯火渐亮，你在传统江南烟火与现代浪潮的交界处长大。",
   },
+  start_1962_shenyang: {
+    male: "档案开篇：1962 年深秋生于沈阳铁西工人村红砖楼。父亲是重型机械厂车工，母亲在厂区托儿所帮忙，高炉白雾与雪地煤炉陪你长大。",
+    female: "档案开篇：1962 年深秋生于沈阳铁西工人村红砖楼。大厂子弟院里邻里互帮互衬，父母盼你学一身实在本事，在时代大风大浪里站稳脚。",
+  },
+  start_1988_chengdu: {
+    male: "档案开篇：1988 年秋生于成都老城梧桐街巷。巷口老茶馆竹椅常满，父母操持着街坊小本生意，家里既盼你过得安逸，也望你能闯出一番天地。",
+    female: "档案开篇：1988 年秋生于成都老城梧桐街巷。青瓦茶香与城南新修的大道交织，你在不紧不慢的巴蜀烟火与西部新浪潮间长大。",
+  },
 };
+
+type ContrastPairKey = "pair1" | "pair2";
 
 export default function SetupPage() {
   const eraPack = content.eraPacks[0];
@@ -33,16 +43,47 @@ export default function SetupPage() {
     return featuredStarts[0]?.id ?? "start_1978_wuhan";
   })();
 
+  const [pairKey, setPairKey] = useState<ContrastPairKey>(
+    initialStartId === "start_1962_shenyang" || initialStartId === "start_1988_chengdu"
+      ? "pair2"
+      : "pair1",
+  );
   const [selectedId, setSelectedId] = useState<string>(initialStartId);
   const [gender, setGender] = useState<Gender>("male");
 
-  const selectedStart = featuredStarts.find((s) => s.id === selectedId) ?? featuredStarts[0];
+  const visibleStarts = useMemo(() => {
+    if (pairKey === "pair2") {
+      const p2 = featuredStarts.filter(
+        (s) => s.id === "start_1962_shenyang" || s.id === "start_1988_chengdu",
+      );
+      if (p2.length > 0) return p2;
+    }
+    return featuredStarts.filter(
+      (s) => s.id === "start_1978_wuhan" || s.id === "start_1998_suzhou",
+    );
+  }, [featuredStarts, pairKey]);
 
-  const handleSelectStart = (id: string) => {
+  const selectedStart =
+    featuredStarts.find((s) => s.id === selectedId) ?? visibleStarts[0] ?? featuredStarts[0];
+
+  const handleSwitchPair = (nextPair: ContrastPairKey) => {
+    playSfx("tap");
+    setPairKey(nextPair);
+    const firstId = nextPair === "pair2" ? "start_1962_shenyang" : "start_1978_wuhan";
+    const found = featuredStarts.find((s) => s.id === firstId);
+    if (found) {
+      setSelectedId(found.id);
+      if (isBgmEnabled()) {
+        setBgmTheme(resolveBgmTheme({ locationId: found.locationId }));
+      }
+    }
+  };
+
+  const handleSelectStart = (id: string, locationId: string) => {
     playSfx("paper");
     setSelectedId(id);
     if (isBgmEnabled()) {
-      setBgmTheme(id === "start_1998_suzhou" ? "suzhou_canal" : "wuhan_warm");
+      setBgmTheme(resolveBgmTheme({ locationId }));
     }
   };
 
@@ -51,7 +92,7 @@ export default function SetupPage() {
     unlockAudio();
     playSfx("chime");
     if (isBgmEnabled()) {
-      setBgmTheme(selectedStart.locationId === "suzhou" ? "suzhou_canal" : "wuhan_warm");
+      setBgmTheme(resolveBgmTheme({ locationId: selectedStart.locationId }));
     }
     const seed = Math.floor(Date.now() % 2147483647);
     const session = startNewLife(
@@ -87,17 +128,34 @@ export default function SetupPage() {
               ← 返回
             </button>
             <div className="setup-header__title">选择时代对照起点</div>
-            <div style={{ fontSize: 13, color: "#d5ab63" }}>标杆对照</div>
+            <div style={{ fontSize: 13, color: "#d5ab63" }}>双组对照</div>
+          </div>
+
+          <div className="pair-switcher">
+            <button
+              type="button"
+              className={`pair-tab ${pairKey === "pair1" ? "pair-tab--active" : ""}`}
+              onClick={() => handleSwitchPair("pair1")}
+            >
+              1978 武汉 × 1998 苏州
+            </button>
+            <button
+              type="button"
+              className={`pair-tab ${pairKey === "pair2" ? "pair-tab--active" : ""}`}
+              onClick={() => handleSwitchPair("pair2")}
+            >
+              1962 沈阳 × 1988 成都
+            </button>
           </div>
 
           <div className="setup-cards-col">
-            {featuredStarts.map((item) => {
+            {visibleStarts.map((item) => {
               const active = item.id === selectedId;
               return (
                 <div
                   key={item.id}
                   className={`era-card ${active ? "era-card--selected" : ""}`}
-                  onClick={() => handleSelectStart(item.id)}
+                  onClick={() => handleSelectStart(item.id, item.locationId)}
                 >
                   <img className="era-card__bg" src={item.bgAsset} alt={item.title} />
                   <div className="era-card__shade" />
@@ -110,11 +168,6 @@ export default function SetupPage() {
                 </div>
               );
             })}
-
-            <div className="era-upcoming-bar">
-              <span>✦ 更多时代胶囊陆续开放</span>
-              <span style={{ color: "#d5ab63" }}>1962 沈阳 · 1988 成都</span>
-            </div>
           </div>
 
           <div className="setup-bottom">

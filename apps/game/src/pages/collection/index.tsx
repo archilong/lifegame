@@ -1,26 +1,67 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Taro from "@tarojs/taro";
 import type { CollectionData } from "@lifegame/schema";
+
+type SavedRunItem = CollectionData["records"][number];
 import { loadCollection } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { playSfx } from "../../services/sfx-service";
 
+type CityFilter = "all" | "wuhan" | "suzhou" | "shenyang" | "chengdu";
+type ViewMode = "archive" | "compare";
+
+const CITY_TABS: Array<{ key: CityFilter; label: string; startId?: string }> = [
+  { key: "all", label: "全部" },
+  { key: "wuhan", label: "武汉", startId: "start_1978_wuhan" },
+  { key: "suzhou", label: "苏州", startId: "start_1998_suzhou" },
+  { key: "shenyang", label: "沈阳", startId: "start_1962_shenyang" },
+  { key: "chengdu", label: "成都", startId: "start_1988_chengdu" },
+];
+
+const ATTR_ORDER: Array<{ key: string; label: string }> = [
+  { key: "era", label: "时代" },
+  { key: "region", label: "地方" },
+  { key: "family", label: "家庭" },
+  { key: "accumulation", label: "积累" },
+  { key: "luck", label: "时运" },
+];
+
+function getAttrPercent(run: SavedRunItem, category: string): number {
+  const found = run.card.portrait?.topAttributions?.find((a) => a.category === category);
+  return found ? found.percent : 20;
+}
+
 export default function CollectionPage() {
   const [data, setData] = useState<CollectionData | null>(null);
-  const [activeCity, setActiveCity] = useState<"wuhan" | "suzhou">("wuhan");
+  const [viewMode, setViewMode] = useState<ViewMode>("archive");
+  const [cityFilter, setCityFilter] = useState<CityFilter>("all");
+  const [leftId, setLeftId] = useState<string>("");
+  const [rightId, setRightId] = useState<string>("");
 
   useEffect(() => {
-    setData(loadCollection(platformStorage));
+    const col = loadCollection(platformStorage);
+    setData(col);
+    if (col.records.length >= 2) {
+      const first = col.records[0]!;
+      // 优先配对不同城市的人生形成强反差对照
+      const diffCity = col.records.find(
+        (r) => r.id !== first.id && r.record.initialInput.locationId !== first.record.initialInput.locationId,
+      );
+      setLeftId(first.id);
+      setRightId((diffCity ?? col.records[1]!).id);
+    }
   }, []);
 
-  const wuhanRuns = (data?.records ?? []).filter(
-    (r) => r.record.initialInput.locationId === "wuhan" && r.record.initialInput.birthYear === 1978,
-  );
-  const suzhouRuns = (data?.records ?? []).filter(
-    (r) => r.record.initialInput.locationId === "suzhou" && r.record.initialInput.birthYear === 1998,
-  );
+  const allRuns = data?.records ?? [];
+  const filteredRuns = useMemo(() => {
+    if (cityFilter === "all") return allRuns;
+    return allRuns.filter((r) => r.record.initialInput.locationId === cityFilter);
+  }, [allRuns, cityFilter]);
 
-  const currentRuns = activeCity === "wuhan" ? wuhanRuns : suzhouRuns;
+  const leftRun = allRuns.find((r) => r.id === leftId) ?? allRuns[0] ?? null;
+  const rightRun = allRuns.find((r) => r.id === rightId) ?? allRuns[1] ?? null;
+
+  const activeTabMeta = CITY_TABS.find((t) => t.key === cityFilter);
 
   return (
     <div className="stage-shell">
@@ -38,75 +79,190 @@ export default function CollectionPage() {
               ← 返回
             </button>
             <div className="setup-header__title">岁月图鉴</div>
-            <div style={{ fontSize: 13, color: "#d5ab63" }}>
-              共 {data?.records.length ?? 0} 段人生
-            </div>
+            <div style={{ fontSize: 13, color: "#d5ab63" }}>共 {allRuns.length} 段人生</div>
           </div>
 
-          <div
-            className="journal-book"
-            style={{ maxWidth: "100%", maxHeight: "100%", flex: 1 }}
-          >
-            <div className="journal-page" style={{ flex: 1 }}>
-              <div className="journal-tabs" style={{ gridTemplateColumns: "1fr 1fr" }}>
-                <button
-                  type="button"
-                  className={`journal-tab ${activeCity === "wuhan" ? "journal-tab--active" : ""}`}
-                  onClick={() => {
-                    playSfx("tap");
-                    setActiveCity("wuhan");
-                  }}
-                >
-                  1978 · 武汉 ({wuhanRuns.length})
-                </button>
-                <button
-                  type="button"
-                  className={`journal-tab ${activeCity === "suzhou" ? "journal-tab--active" : ""}`}
-                  onClick={() => {
-                    playSfx("tap");
-                    setActiveCity("suzhou");
-                  }}
-                >
-                  1998 · 苏州 ({suzhouRuns.length})
-                </button>
-              </div>
+          <div className="pair-switcher">
+            <button
+              type="button"
+              className={`pair-tab ${viewMode === "archive" ? "pair-tab--active" : ""}`}
+              onClick={() => {
+                playSfx("tap");
+                setViewMode("archive");
+              }}
+            >
+              人生档案库
+            </button>
+            <button
+              type="button"
+              className={`pair-tab ${viewMode === "compare" ? "pair-tab--active" : ""}`}
+              onClick={() => {
+                playSfx("tap");
+                setViewMode("compare");
+              }}
+            >
+              命运双卷对照
+            </button>
+          </div>
 
-              {currentRuns.length === 0 ? (
+          <div className="journal-book" style={{ maxWidth: "100%", maxHeight: "100%", flex: 1 }}>
+            <div className="journal-page" style={{ flex: 1 }}>
+              {viewMode === "archive" ? (
+                <>
+                  <div className="city-filter-row">
+                    {CITY_TABS.map((t) => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        className={`city-chip ${cityFilter === t.key ? "city-chip--active" : ""}`}
+                        onClick={() => {
+                          playSfx("tap");
+                          setCityFilter(t.key);
+                        }}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredRuns.length === 0 ? (
+                    <div className="person-row">
+                      <div className="person-row__note">
+                        {cityFilter === "all"
+                          ? "你还没有走完第一段人生，推开一扇年代之门开始记录吧。"
+                          : `尚未体验 ${activeTabMeta?.label ?? ""} 的时代人生档案。`}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-dossier-primary"
+                        style={{ marginTop: 8 }}
+                        onClick={() =>
+                          Taro.navigateTo({
+                            url: `/pages/setup/index${activeTabMeta?.startId ? `?startId=${activeTabMeta.startId}` : ""}`,
+                          })
+                        }
+                      >
+                        去推开{activeTabMeta?.startId ? ` ${activeTabMeta.label} ` : "新年代"}的门
+                      </button>
+                    </div>
+                  ) : (
+                    filteredRuns.slice(0, 16).map((r) => (
+                      <div className="person-row" key={r.id}>
+                        <div className="person-row__top">
+                          <span>{r.card.portrait?.archetypeTitle ?? r.card.title}</span>
+                          <span className="person-bond-pill">{r.card.locationName}</span>
+                        </div>
+                        <div style={{ fontSize: 12, color: "#7a6a5a" }}>
+                          {r.card.birthDate} — {r.card.deathDate} · 共 {r.card.choiceCount} 次抉择
+                        </div>
+                        <div className="person-row__note">{r.card.epitaph}</div>
+                      </div>
+                    ))
+                  )}
+                </>
+              ) : allRuns.length < 2 || !leftRun || !rightRun ? (
                 <div className="person-row">
+                  <div className="person-row__top">
+                    <span>跨人生命运对照尚未解锁</span>
+                  </div>
                   <div className="person-row__note">
-                    {activeCity === "wuhan"
-                      ? "尚未体验 1978·武汉 国企大院人生。"
-                      : "尚未体验 1998·苏州 水巷与工业园人生。"}
+                    至少走完 2 段人生后，即可在此并排对比不同年代、不同城市、不同抉择下的五类命运归因权重与人生归宿差异。
                   </div>
                   <button
                     type="button"
                     className="btn-dossier-primary"
                     style={{ marginTop: 8 }}
-                    onClick={() =>
-                      Taro.navigateTo({
-                        url: `/pages/setup/index?startId=${
-                          activeCity === "wuhan" ? "start_1978_wuhan" : "start_1998_suzhou"
-                        }`,
-                      })
-                    }
+                    onClick={() => Taro.navigateTo({ url: "/pages/setup/index" })}
                   >
-                    {activeCity === "wuhan"
-                      ? "去推开 1978·武汉 的门"
-                      : "去推开 1998·苏州 的门"}
+                    去开启一段新的对照人生
                   </button>
                 </div>
               ) : (
-                currentRuns.slice(0, 12).map((r) => (
-                  <div className="person-row" key={r.id}>
-                    <div className="person-row__top">
-                      <span>{r.card.title}</span>
-                      <span style={{ fontSize: 12, color: "#5c4e43" }}>
-                        {r.card.birthDate} – {r.card.deathDate}
-                      </span>
-                    </div>
-                    <div className="person-row__note">{r.card.epitaph}</div>
+                <>
+                  <div className="compare-selectors">
+                    <select
+                      className="compare-select"
+                      value={leftRun.id}
+                      onChange={(e) => setLeftId(e.target.value)}
+                    >
+                      {allRuns.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.card.birthDate.slice(0, 4)} {r.card.locationName} ·{" "}
+                          {r.card.portrait?.archetypeTitle ?? r.card.title}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="compare-vs">VS</span>
+                    <select
+                      className="compare-select"
+                      value={rightRun.id}
+                      onChange={(e) => setRightId(e.target.value)}
+                    >
+                      {allRuns.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.card.birthDate.slice(0, 4)} {r.card.locationName} ·{" "}
+                          {r.card.portrait?.archetypeTitle ?? r.card.title}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                ))
+
+                  <div className="compare-head-grid">
+                    {[leftRun, rightRun].map((run, idx) => (
+                      <div className="compare-col-card" key={`${run.id}-${idx}`}>
+                        <div className="compare-col-tag">
+                          {run.card.birthDate.slice(0, 4)} · {run.card.locationName}
+                        </div>
+                        <div className="compare-col-title">
+                          {run.card.portrait?.archetypeTitle ?? run.card.title}
+                        </div>
+                        <div className="compare-col-sub">
+                          {run.card.portrait?.relationToneLabel ?? "岁月留痕"} · {run.card.choiceCount} 幕
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="person-row" style={{ gap: 8 }}>
+                    <div className="person-row__top">
+                      <span>五类命运归因权重对比</span>
+                    </div>
+                    {ATTR_ORDER.map((attr) => {
+                      const lv = getAttrPercent(leftRun, attr.key);
+                      const rv = getAttrPercent(rightRun, attr.key);
+                      return (
+                        <div className="compare-bar-row" key={attr.key}>
+                          <span className="compare-bar-num">{lv}%</span>
+                          <div className="compare-bar-track compare-bar-track--left">
+                            <div
+                              className="compare-bar-fill compare-bar-fill--left"
+                              style={{ width: `${Math.min(100, lv * 2)}%` }}
+                            />
+                          </div>
+                          <span className="compare-bar-label">{attr.label}</span>
+                          <div className="compare-bar-track">
+                            <div
+                              className="compare-bar-fill compare-bar-fill--right"
+                              style={{ width: `${Math.min(100, rv * 2)}%` }}
+                            />
+                          </div>
+                          <span className="compare-bar-num">{rv}%</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="compare-head-grid">
+                    {[leftRun, rightRun].map((run, idx) => (
+                      <div className="compare-col-card" key={`ep-${run.id}-${idx}`}>
+                        <div className="compare-col-tag">时代注脚</div>
+                        <div className="person-row__note" style={{ fontSize: 13 }}>
+                          {run.card.epitaph}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>

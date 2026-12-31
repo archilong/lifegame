@@ -2,6 +2,8 @@ export type BgmTheme =
   | "home"
   | "wuhan_warm"
   | "suzhou_canal"
+  | "shenyang_winter"
+  | "chengdu_teahouse"
   | "street_evening"
   | "solemn"
   | "ending";
@@ -50,6 +52,28 @@ const SCORES: Record<BgmTheme, ThemeScore> = {
       [146.83, 220.0],
     ],
     cutoff: 1600,
+  },
+  shenyang_winter: {
+    bpm: 50,
+    melody: [246.94, 0, 293.66, 329.63, 0, 392.0, 329.63, 0, 293.66, 246.94, 0, 220.0, 246.94, 0, 293.66, 0],
+    chords: [
+      [123.47, 185.0],
+      [110.0, 164.81],
+      [98.0, 146.83],
+      [82.41, 123.47],
+    ],
+    cutoff: 1080,
+  },
+  chengdu_teahouse: {
+    bpm: 58,
+    melody: [329.63, 392.0, 0, 440.0, 523.25, 0, 440.0, 392.0, 329.63, 0, 293.66, 329.63, 392.0, 0, 329.63, 0],
+    chords: [
+      [164.81, 246.94],
+      [130.81, 196.0],
+      [146.83, 220.0],
+      [110.0, 164.81],
+    ],
+    cutoff: 1520,
   },
   street_evening: {
     bpm: 52,
@@ -342,6 +366,12 @@ export function resolveBgmTheme(params: {
 }): BgmTheme {
   if (params.emotion === "sad" || params.emotion === "solemn") return "solemn";
   if (params.sceneKey === "street-evening") return "street_evening";
+  if (params.sceneKey === "shenyang-factory" || params.locationId === "shenyang") {
+    return "shenyang_winter";
+  }
+  if (params.sceneKey === "chengdu-teahouse" || params.locationId === "chengdu") {
+    return "chengdu_teahouse";
+  }
   if (params.sceneKey === "suzhou-canal" || params.locationId === "suzhou") return "suzhou_canal";
   return "wuhan_warm";
 }

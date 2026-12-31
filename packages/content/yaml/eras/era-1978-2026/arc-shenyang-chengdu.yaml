@@ -1,0 +1,698 @@
+# ============================================================
+# Era Pack: Phase 2 Step 1 — 1962·沈阳 vs 1988·成都 专属时代胶囊（10 幕）
+# 严格零穿帮、高两难抉择，与既有 42 幕无缝融合（总计 52 幕）
+# ============================================================
+
+# 43. 1968–1972 沈阳铁西厂区冬夜的夜校与煤炉（沈阳专属，6-11岁）
+- kind: situation
+  data:
+    id: ep_sy_1970_winter_school
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: setup
+    title: 铁西冬夜的煤炉与识字本
+    sceneKey: shenyang-factory
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [shenyang] }
+      - { op: yearGte, value: 1968 }
+      - { op: yearLte, value: 1974 }
+      - { op: ageGte, value: 6 }
+      - { op: ageLte, value: 12 }
+    weight: 76
+    maxPerLife: 1
+    minGapMonths: 8
+    beats:
+      - id: ep_syws_b1
+        speaker: 父亲
+        text: "“外面零下二十度，院里小孩都在滑冰车。你老周师伯留了一套老机械画册，你要是耐得住冷，晚上就趴在煤炉边跟着认图纸。”"
+        visual: { mode: card_stage, bgAsset: ./stage/shenyang-1962-factory.jpg, actorAsset: father, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "窗玻璃结满厚厚的冰花，屋里煤炉通红，水壶滋滋冒着白气。"
+    actionIds: [ep_act_syws_blueprint, ep_act_syws_ice]
+
+- kind: action
+  data:
+    id: ep_act_syws_blueprint
+    label: 守着煤炉认图纸、算尺寸，早早把机械底子磨出来
+    hintType: safe
+    valueTag: 苦功
+    costs: {}
+    outcomeIds: [ep_out_syws_blueprint_ok]
+
+- kind: action
+  data:
+    id: ep_act_syws_ice
+    label: 趁白天跟大院伙伴在冰场上疯跑，练出一副硬朗东北身板
+    hintType: chance
+    valueTag: 豪爽
+    costs: {}
+    outcomeIds: [ep_out_syws_ice_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_syws_blueprint_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 10, wealth: 6, family: 5 }
+      setFlags: [sy_craft_seed]
+      updatePeople: [{ id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "你在煤油灯光里把齿轮和游标卡尺画满了三个旧作业本。父亲夜班回来摸着你的画册，眼角笑出深深的褶子。"
+    attributionNote: "重工业大院的底气，常常藏在冬夜一盏灯和一套旧图纸里。"
+
+- kind: outcome
+  data:
+    id: ep_out_syws_ice_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 10, network: 8, spirit: 6 }
+      updatePeople: [{ id: friend, bondDelta: 8 }]
+    textVariants:
+      - text: "冰车滑过结冰的排水渠，你和大院里那群铁哥们摔了一身雪也不喊疼，情分从那会儿就结得实实的。"
+    attributionNote: "东北大院里一起冻红过耳朵的发小，往后几十年都是彼此的照应。"
+
+# 44. 1977–1979 沈阳恢复高考还是顶班进重工大厂（沈阳专属，15-19岁）
+- kind: situation
+  data:
+    id: ep_sy_1978_gaokao_or_factory
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: build
+    title: 顶班进重工，还是拼恢复高考
+    sceneKey: shenyang-factory
+    speakerId: mother
+    conditions:
+      - { op: locationIn, values: [shenyang] }
+      - { op: yearGte, value: 1977 }
+      - { op: yearLte, value: 1982 }
+      - { op: ageGte, value: 15 }
+      - { op: ageLte, value: 20 }
+    weight: 82
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_sygk_b1
+        speaker: 母亲
+        text: "“厂里刚出了政策，你爸提前退就能让你顶班进大车间，稳稳当当吃商品粮。可广播里说高考恢复了，你到底想怎么选？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "桌上左边是厂劳资科发的顶班登记表，右边是托人借来的半旧数理化复习提纲。"
+    actionIds: [ep_act_sygk_exam, ep_act_sygk_factory, ep_act_sygk_night]
+
+- kind: action
+  data:
+    id: ep_act_sygk_exam
+    label: 谢绝顶班，咬牙闭门复习，去赶恢复高考的头班车
+    hintType: risky
+    valueTag: 破局
+    costs: {}
+    outcomeIds: [ep_out_sygk_exam_win, ep_out_sygk_exam_hard]
+
+- kind: action
+  data:
+    id: ep_act_sygk_factory
+    label: 进重工大厂接父亲的班，先让家里多一份安稳工资
+    hintType: safe
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [ep_out_sygk_factory_ok]
+
+- kind: action
+  data:
+    id: ep_act_sygk_night
+    label: 凭早年机械底子直接考厂技校骨干班，走技术员路线
+    hintType: confident
+    valueTag: 巧劲
+    unlockBadge: 机械童子功
+    conditions:
+      - { op: flagSet, flag: sy_craft_seed }
+    costs: {}
+    outcomeIds: [ep_out_sygk_night_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_sygk_exam_win
+    tier: triumph
+    weight: 10
+    conditions:
+      - { op: attrGte, attr: knowledge, value: 48 }
+    effects:
+      add: { knowledge: 14, wealth: 10, spirit: 8 }
+      setFlags: [sy_college_grad]
+    textVariants:
+      - text: "发榜那天你在大雪里一路跑回家，红纸录取通知书攥得发皱。整条工人村都知道，老陈家出了个大学生。"
+    attributionNote: "1977—1979 年的那场高考，是无数普通家庭改写代际命运的闸口。"
+
+- kind: outcome
+  data:
+    id: ep_out_sygk_exam_hard
+    tier: costly
+    weight: 6
+    effects:
+      add: { knowledge: 6, spirit: -4, wealth: -3 }
+    textVariants:
+      - text: "千军万马过独木桥，你差了十几分落榜。错过了顶班名额，只能先去街道合作社打零工，心里憋着一股不甘。"
+    attributionNote: "录取率极低的年代里，敢去搏一场本身就需要极大的勇气。"
+
+- kind: outcome
+  data:
+    id: ep_out_sygk_factory_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 8, knowledge: 5, family: 8 }
+      setFlags: [sy_factory_worker]
+      updatePeople: [{ id: father, bondDelta: 6 }, { id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "你穿上崭新的深蓝工作服走进轰鸣的机床车间，领到第一笔工资那天，给家里割了两斤五花肉。"
+    attributionNote: "在八十年代初，东北重工大厂的工牌仍是体面与安稳的代名词。"
+
+- kind: outcome
+  data:
+    id: ep_out_sygk_night_ok
+    tier: triumph
+    weight: 12
+    effects:
+      add: { knowledge: 10, network: 8, wealth: 8 }
+      setFlags: [sy_tech_backbone]
+      updatePeople: [{ id: mentor, bondDelta: 10 }]
+    textVariants:
+      - text: "老周师傅一看你画的零件三视图，当场拍板把你调进技术科。你既没耽误挣钱，又拿到了真手艺。"
+    attributionNote: "早年煤炉边啃下的机械画册，在关键岔路口化作了别人抢不走的筹码。"
+
+# 45. 1996–2001 沈阳国企改制与南下潮（沈阳专属，34-40岁）
+- kind: situation
+  data:
+    id: ep_sy_1998_reform_wave
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era
+    arcStep: twist
+    title: 厂门口的改制布告与南下火车票
+    sceneKey: shenyang-factory
+    speakerId: mentor
+    conditions:
+      - { op: locationIn, values: [shenyang] }
+      - { op: yearGte, value: 1996 }
+      - { op: yearLte, value: 2002 }
+      - { op: ageGte, value: 33 }
+      - { op: ageLte, value: 42 }
+    weight: 85
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ep_syrf_b1
+        speaker: 老周师傅
+        text: "“厂里订单断了半年，这回改制分流躲不过了。要么拿一笔买断工龄的钱自谋出路，要么咬牙跟南方来的老板去珠三角修机床。”"
+        visual: { mode: card_stage, bgAsset: ./stage/shenyang-1962-factory.jpg, actorAsset: mentor, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "北风卷着雪沫吹过寂静的铁西厂区，过去昼夜不息的高炉第一次冷了下来。"
+    actionIds: [ep_act_syrf_south, ep_act_syrf_local_shop, ep_act_syrf_hold]
+
+- kind: action
+  data:
+    id: ep_act_syrf_south
+    label: 揣上技工证坐绿皮车南下，把东北老手艺卖到沿海工厂
+    hintType: risky
+    valueTag: 远行
+    costs: { family: -4 }
+    outcomeIds: [ep_out_syrf_south_ok]
+
+- kind: action
+  data:
+    id: ep_act_syrf_local_shop
+    label: 拿安置费在铁西街口盘间小铺，卖早点修家电守着老小
+    hintType: chance
+    valueTag: 韧劲
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_syrf_local_ok]
+
+- kind: action
+  data:
+    id: ep_act_syrf_hold
+    label: 凭技术骨干履历争取留在新组建的精简车间，守住最后防线
+    hintType: confident
+    valueTag: 坚守
+    unlockBadge: 技术骨干
+    conditions:
+      - { op: flagSet, flag: sy_tech_backbone }
+    costs: {}
+    outcomeIds: [ep_out_syrf_hold_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_syrf_south_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, knowledge: 8, family: -5, spirit: 6 }
+    textVariants:
+      - text: "南下那趟车坐了三十六个小时。你在沿海私企车间凭一手过硬的精密车工站稳了脚，寄回家的汇款单厚了一叠，只是过年才能见妻儿一面。"
+    attributionNote: "时代大转弯时，走出去的人拿到了更高的收入，却把团圆留在了绿皮车窗外。"
+
+- kind: outcome
+  data:
+    id: ep_out_syrf_local_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 7, family: 9, network: 6, health: -3 }
+      updatePeople: [{ id: partner, bondDelta: 8 }]
+    textVariants:
+      - text: "凌晨四点半起来支炉子炸油条、顺手帮邻里修收音机和电风扇。手冻出了皴口，可一家人总算没散，日子一点点重新暖起来。"
+    attributionNote: "东北人骨子里的幽默与硬气，让无数下岗家庭在寒冬里自己生起了火。"
+
+- kind: outcome
+  data:
+    id: ep_out_syrf_hold_ok
+    tier: triumph
+    weight: 12
+    effects:
+      add: { knowledge: 10, wealth: 9, spirit: 8 }
+    textVariants:
+      - text: "精简名单贴出来那天，你的名字排在技术组第一行。你带着剩下的十二个徒弟，硬是把老厂的高端配件线救活了。"
+    attributionNote: "潮水退去时，真正不可替代的手艺会替你挡住最冷的风。"
+
+# 46. 2012–2024 沈阳铁西工业记忆与老厂改造（沈阳专属，50-62岁）
+- kind: situation
+  data:
+    id: ep_sy_2018_old_factory_memory
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: resolve
+    title: 老车间改建文创园那一天
+    sceneKey: shenyang-factory
+    speakerId: friend
+    conditions:
+      - { op: locationIn, values: [shenyang] }
+      - { op: yearGte, value: 2012 }
+      - { op: yearLte, value: 2026 }
+      - { op: ageGte, value: 50 }
+      - { op: ageLte, value: 65 }
+    weight: 72
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_syof_b1
+        speaker: 发小
+        text: "“老弟，咱当年待过的铸造车间改成工业博物馆和咖啡馆了！馆里正找老工人当义务讲解员，给年轻人讲讲咱们那时候的事。”"
+        visual: { mode: card_stage, bgAsset: ./stage/shenyang-1962-factory.jpg, actorAsset: friend, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "红砖高墙依旧挺立，夕阳照在锈色龙门吊上，几群年轻人正举着相机拍照。"
+    actionIds: [ep_act_syof_docent, ep_act_syof_retire]
+
+- kind: action
+  data:
+    id: ep_act_syof_docent
+    label: 报名去当老厂讲解员，把一代重工人的故事留给后来人
+    hintType: safe
+    valueTag: 传承
+    costs: {}
+    outcomeIds: [ep_out_syof_docent_ok]
+
+- kind: action
+  data:
+    id: ep_act_syof_retire
+    label: 约发小在老院门口喝顿小酒，把往事留在心里安稳养老
+    hintType: safe
+    valueTag: 淡然
+    costs: {}
+    outcomeIds: [ep_out_syof_retire_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_syof_docent_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 12, network: 8, health: 4 }
+    textVariants:
+      - text: "你指着那台老车床讲起 1978 年的冬天，围观的大学生安静得听得出神。那一刻你觉得，这辈子的汗没有白流。"
+    attributionNote: "城市会翻新，但有人把记忆讲出来，一代人的重量就还在。"
+
+- kind: outcome
+  data:
+    id: ep_out_syof_retire_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 8, family: 8, spirit: 7 }
+      updatePeople: [{ id: friend, bondDelta: 8 }]
+    textVariants:
+      - text: "两碟花生米、一壶温酒，你和发小从红砖院聊到白头发。窗外大雪无声落下，屋里暖和得像几十年前。"
+    attributionNote: "经历过大风大浪之后，平安喝上一杯老友的酒便是福气。"
+
+# 47. 1996–2002 成都老茶馆里的下海谈生意与学琴（成都专属，8-14岁）
+- kind: situation
+  data:
+    id: ep_cd_1998_teahouse_childhood
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: setup
+    title: 梧桐树下的盖碗茶与微机班
+    sceneKey: chengdu-teahouse
+    speakerId: mother
+    conditions:
+      - { op: locationIn, values: [chengdu] }
+      - { op: yearGte, value: 1996 }
+      - { op: yearLte, value: 2003 }
+      - { op: ageGte, value: 8 }
+      - { op: ageLte, value: 15 }
+    weight: 76
+    maxPerLife: 1
+    minGapMonths: 8
+    beats:
+      - id: ep_cdtc_b1
+        speaker: 母亲
+        text: "“周末别光在茶馆看大爷下象棋了。春熙路那头新开了少年微机培训班，学费抵得上半个月菜钱，你要是真想学，妈给你报。”"
+        visual: { mode: card_stage, bgAsset: ./stage/chengdu-1988-teahouse.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "老街竹椅吱呀作响，隔壁桌正热火朝天聊着西部大开发的新规划。"
+    actionIds: [ep_act_cdtc_pc, ep_act_cdtc_street]
+
+- kind: action
+  data:
+    id: ep_act_cdtc_pc
+    label: 去报周末微机班，在笨重的大屁股显示器前敲出第一行程序
+    hintType: safe
+    valueTag: 先机
+    costs: { wealth: -3 }
+    outcomeIds: [ep_out_cdtc_pc_ok]
+
+- kind: action
+  data:
+    id: ep_act_cdtc_street
+    label: 留在老巷帮家里看店招呼街坊，早早学会和三教九流打交道
+    hintType: chance
+    valueTag: 烟火
+    costs: {}
+    outcomeIds: [ep_out_cdtc_street_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_cdtc_pc_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 10, wealth: 6, spirit: 5 }
+      setFlags: [cd_tech_spark]
+      updatePeople: [{ id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "你在机房里敲出第一个闪烁的方块，觉得屏幕后面藏着一个比盆地大得多的新世界。"
+    attributionNote: "千禧年前后早一步摸到计算机的少年，往往在十年后的软件园里占了先手。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdtc_street_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 10, family: 7, wealth: 5 }
+      setFlags: [cd_business_sense]
+    textVariants:
+      - text: "添茶、算账、听老茶客聊生意经，你小小年纪就练出了一副不慌不忙的好脾气和活络脑瓜。"
+    attributionNote: "成都老茶馆从来不只是喝茶的地方，也是最生动的社会课堂。"
+
+# 48. 2006–2011 成都毕业去向：留川安居还是北上广深（成都专属，18-24岁）
+- kind: situation
+  data:
+    id: ep_cd_2009_stay_or_leave
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_migration
+    arcStep: build
+    title: 留在巴蜀，还是飞出盆地
+    sceneKey: chengdu-teahouse
+    speakerId: friend
+    conditions:
+      - { op: locationIn, values: [chengdu] }
+      - { op: yearGte, value: 2006 }
+      - { op: yearLte, value: 2014 }
+      - { op: ageGte, value: 18 }
+      - { op: ageLte, value: 26 }
+    weight: 82
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_cdsl_b1
+        speaker: 发小
+        text: "“咱们班一半人都订了去深圳和上海的票，说那边工资翻倍。可成都城南高新区也在招人，留下来下班还能吃顿火锅陪爸妈。”"
+        visual: { mode: card_stage, bgAsset: ./stage/chengdu-1988-teahouse.jpg, actorAsset: friend, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "双流机场方向偶有飞机掠过暮色，巷口火锅店的红油香气飘了半条街。"
+    actionIds: [ep_act_cdsl_coastal, ep_act_cdsl_stay, ep_act_cdsl_software_park]
+
+- kind: action
+  data:
+    id: ep_act_cdsl_coastal
+    label: 拎起行李箱去一线城市闯几年，把眼界和存款先攒起来
+    hintType: risky
+    valueTag: 闯荡
+    costs: { family: -4 }
+    outcomeIds: [ep_out_cdsl_coastal_ok]
+
+- kind: action
+  data:
+    id: ep_act_cdsl_stay
+    label: 留在成都稳稳工作，把生活滋味和陪伴父母放在前面
+    hintType: safe
+    valueTag: 安逸
+    costs: {}
+    outcomeIds: [ep_out_cdsl_stay_ok]
+
+- kind: action
+  data:
+    id: ep_act_cdsl_software_park
+    label: 凭早年编程积累直接进天府软件园研发组，家门口拿高薪
+    hintType: confident
+    valueTag: 借势
+    unlockBadge: 少年微机底子
+    conditions:
+      - { op: flagSet, flag: cd_tech_spark }
+    costs: {}
+    outcomeIds: [ep_out_cdsl_software_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_cdsl_coastal_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, knowledge: 10, family: -5, health: -3 }
+    textVariants:
+      - text: "你在深圳的城中村租下第一间单间，加班到凌晨看见霓虹闪烁，虽然想念家里的抄手，但履历和存款确实涨得飞快。"
+    attributionNote: "走出盆地往往换来更快的职业加速度，也意味着把思乡装进行囊。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdsl_stay_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 10, family: 10, health: 6, wealth: 4 }
+      updatePeople: [{ id: mother, bondDelta: 7 }]
+    textVariants:
+      - text: "你在城西找了份踏实工作，周末骑车逛公园、陪父母去菜市场挑莲藕。钱挣得不快，可每一天都过得舒心踏实。"
+    attributionNote: "成都教会很多人的第一课，就是日子本身不该只是指标。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdsl_software_ok
+    tier: triumph
+    weight: 12
+    effects:
+      add: { knowledge: 12, wealth: 12, family: 6, spirit: 6 }
+    textVariants:
+      - text: "天府大道两旁写字楼拔地而起，你凭过硬的代码功底拿到了核心岗位，既没离开父母，也没错过互联网的黄金十年。"
+    attributionNote: "当城市正好踩上时代风口，提前备好本事的人便能两全。"
+
+# 49. 2014–2022 成都新经济与老巷创业抉择（成都专属，26-36岁）
+- kind: situation
+  data:
+    id: ep_cd_2018_new_economy
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era
+    arcStep: twist
+    title: 城南写字楼，还是老巷烟火铺
+    sceneKey: chengdu-teahouse
+    speakerId: partner
+    conditions:
+      - { op: locationIn, values: [chengdu] }
+      - { op: yearGte, value: 2014 }
+      - { op: yearLte, value: 2024 }
+      - { op: ageGte, value: 26 }
+      - { op: ageLte, value: 38 }
+    weight: 78
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ep_cdne_b1
+        speaker: 伴侣
+        text: "“高新区的公司又在催签竞业和加班，但宽窄巷子边有间老院子正转租。咱们是继续在写字楼里冲刺，还是盘下来做自己的小馆子？”"
+        visual: { mode: card_stage, bgAsset: ./stage/chengdu-1988-teahouse.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "晚霞染红锦江水面，一边是地铁一号线汹涌的人潮，一边是老巷深处亮起的暖黄灯笼。"
+    actionIds: [ep_act_cdne_office, ep_act_cdne_bistro, ep_act_cdne_franchise]
+
+- kind: action
+  data:
+    id: ep_act_cdne_office
+    label: 留在写字楼咬牙往上冲，先靠稳定现金流把房贷压力扛稳
+    hintType: safe
+    valueTag: 稳健
+    costs: { health: -3 }
+    outcomeIds: [ep_out_cdne_office_ok]
+
+- kind: action
+  data:
+    id: ep_act_cdne_bistro
+    label: 辞职盘下老巷院子做茶社私房菜，把日子真正握在自己手里
+    hintType: risky
+    valueTag: 热爱
+    costs: { wealth: -6 }
+    outcomeIds: [ep_out_cdne_bistro_win, ep_out_cdne_bistro_hard]
+
+- kind: action
+  data:
+    id: ep_act_cdne_franchise
+    label: 凭早年老街经营直觉，先轻资产做特色外卖品牌试水再开堂食
+    hintType: confident
+    valueTag: 精明
+    unlockBadge: 老街生意经
+    conditions:
+      - { op: flagSet, flag: cd_business_sense }
+    costs: { wealth: -3 }
+    outcomeIds: [ep_out_cdne_franchise_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_cdne_office_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 12, network: 6, spirit: -2 }
+    textVariants:
+      - text: "你按部就班升成部门主管，房贷月供不再发愁，只是偶尔路过老茶馆，还是会多看两眼那些晒太阳的人。"
+    attributionNote: "成年人的体面，常常是用一部分自由换来一家人的安稳。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdne_bistro_win
+    tier: triumph
+    weight: 9
+    conditions:
+      - { op: attrGte, attr: network, value: 45 }
+    effects:
+      add: { wealth: 13, spirit: 12, family: 6 }
+      updatePeople: [{ id: partner, bondDelta: 10 }]
+    textVariants:
+      - text: "小院凭着地道的川味和慢节奏成了回头客的秘密基地。傍晚挂上灯笼，你和伴侣端着茶盏笑看满院烟火。"
+    attributionNote: "选对了城市气质的生意，既养活了钱包，也养活了心气。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdne_bistro_hard
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: -6, health: -4, spirit: 4 }
+    textVariants:
+      - text: "房租和人工比预算重得多，小馆子苦撑两年还是体面转让了。亏了一笔积蓄，但你从不后悔试过一回。"
+    attributionNote: "实体小店的浪漫背后，藏着每一天都要面对的房租与流水。"
+
+- kind: outcome
+  data:
+    id: ep_out_cdne_franchise_ok
+    tier: triumph
+    weight: 12
+    effects:
+      add: { wealth: 15, knowledge: 8, network: 8 }
+    textVariants:
+      - text: "你先用小厨房把招牌冒菜和冷吃做出复购，再顺势开起口碑老店。稳扎稳打的法子让你躲过了盲目扩张的坑。"
+    attributionNote: "从小在街坊烟火里练出的账本直觉，比盲目跟风靠谱得多。"
+
+# 50. 跨城共通：父母渐老的冬日团圆（45-62岁，通用补强）
+- kind: situation
+  data:
+    id: ep_common_winter_reunion
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: resolve
+    title: 寒冬里的一锅热汤
+    sceneKey: home-sunset
+    speakerId: mother
+    conditions:
+      - { op: yearGte, value: 2005 }
+      - { op: yearLte, value: 2060 }
+      - { op: ageGte, value: 44 }
+      - { op: ageLte, value: 64 }
+    weight: 65
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_cmwr_b1
+        speaker: 母亲
+        text: "“外面风雪大，你工作忙就别总往这边跑了……不过你要是顺路，妈炖了排骨藕汤，趁热喝一碗再走。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "屋里灯光昏黄温暖，灶上砂锅噗嘟冒着热气，母亲的头发比去年又白了一截。"
+    actionIds: [ep_act_cmwr_stay_dinner, ep_act_cmwr_send_care]
+
+- kind: action
+  data:
+    id: ep_act_cmwr_stay_dinner
+    label: 推掉晚上的应酬，留下来慢慢喝汤陪二老聊到夜深
+    hintType: safe
+    valueTag: 陪伴
+    costs: {}
+    outcomeIds: [ep_out_cmwr_stay_ok]
+
+- kind: action
+  data:
+    id: ep_act_cmwr_send_care
+    label: 匆匆喝完一碗汤赶回公司，但悄悄把暖气和体检卡替二老办妥
+    hintType: chance
+    valueTag: 扛事
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_cmwr_care_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_cmwr_stay_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 12, spirit: 10, health: 4 }
+      updatePeople: [{ id: mother, bondDelta: 10 }, { id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "那晚你帮父亲调好了老收音机，听母亲絮叨了一整晚旧事。走出门时寒风扑面，心里却满是暖意。"
+    attributionNote: "人到中年才明白，能坐下来慢慢喝完一碗父母炖的汤，比许多虚名都重。"
+
+- kind: outcome
+  data:
+    id: ep_out_cmwr_care_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 6, family: 8, network: 4 }
+      updatePeople: [{ id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "你赶上了深夜的项目会，周末体检中心打来电话说二老指标都稳妥。你松了口气，只是有点遗憾没多坐半小时。"
+    attributionNote: "这一代中年人的孝顺，一半在饭桌旁，另一半藏在奔波的账单里。"

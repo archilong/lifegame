@@ -114,7 +114,7 @@ export default function HomePage() {
               }}
             />
             <div className="home-top__quote">
-              <div className="home-top__tag">时代对照实验 · 1978 武汉 × 1998 苏州</div>
+              <div className="home-top__tag">时代对照实验 · 四城跨代双卷</div>
               <div className="home-top__text">
                 同样的读书、离乡与守家，放进不同的年代与城池，便会走出截然不同的价码与归宿。
               </div>
@@ -163,7 +163,7 @@ export default function HomePage() {
 
             <div className="home-footer-note">
               <span>配乐：{bgmOn ? "开" : "关"} · 旁白：{narrationOn ? "开" : "关"}</span>
-              <span>改开卷 · 42 幕</span>
+              <span>四城时代卷 · 50 幕</span>
             </div>
           </div>
         </div>

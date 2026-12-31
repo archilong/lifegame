@@ -1382,3 +1382,163 @@ body,
   gap: 8px;
   margin-top: 4px;
 }
+
+/* ============================================================
+   Phase 2：双组时代胶囊切换 & 岁月图鉴跨人生对照视图
+   ============================================================ */
+
+.pair-switcher {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pair-tab {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(213, 171, 99, 0.34);
+  background: rgba(255, 248, 235, 0.06);
+  color: rgba(246, 239, 227, 0.8);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pair-tab--active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c140e;
+}
+
+.city-filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.city-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ink);
+  background: rgba(255, 252, 245, 0.65);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.city-chip--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--parchment);
+  font-weight: 600;
+}
+
+.compare-selectors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compare-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-ink);
+  background: rgba(255, 252, 245, 0.92);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.compare-vs {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cinnabar);
+  flex-shrink: 0;
+}
+
+.compare-head-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.compare-col-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(255, 252, 245, 0.86);
+  border: 1px solid var(--border-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compare-col-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cinnabar);
+}
+
+.compare-col-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.compare-col-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.compare-bar-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 38px 1fr 36px;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.compare-bar-num {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.compare-bar-label {
+  text-align: center;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.compare-bar-track {
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(36, 28, 23, 0.12);
+  overflow: hidden;
+  display: flex;
+}
+
+.compare-bar-track--left {
+  justify-content: flex-end;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.compare-bar-fill--left {
+  background: var(--cinnabar);
+}
+
+.compare-bar-fill--right {
+  background: #3d6b82;
+}

@@ -51,7 +51,11 @@ export default function LifeCardPage() {
   const bannerImg =
     session.initialInput.locationId === "suzhou"
       ? "./stage/suzhou-1998-canal.jpg"
-      : "./stage/wuhan-1978-courtyard.jpg";
+      : session.initialInput.locationId === "shenyang"
+        ? "./stage/shenyang-1962-factory.jpg"
+        : session.initialInput.locationId === "chengdu"
+          ? "./stage/chengdu-1988-teahouse.jpg"
+          : "./stage/wuhan-1978-courtyard.jpg";
 
   return (
     <div className="stage-shell">

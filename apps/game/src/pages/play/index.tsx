@@ -46,7 +46,11 @@ function defaultBgForSession(session: LifeSession, sceneKey?: string): string {
   if (sceneKey === "street-evening") return "./stage/era-street-evening.jpg";
   if (sceneKey === "suzhou-canal") return "./stage/suzhou-1998-canal.jpg";
   if (sceneKey === "wuhan-courtyard") return "./stage/wuhan-1978-courtyard.jpg";
+  if (sceneKey === "shenyang-factory") return "./stage/shenyang-1962-factory.jpg";
+  if (sceneKey === "chengdu-teahouse") return "./stage/chengdu-1988-teahouse.jpg";
   if (session.state.locationId === "suzhou") return "./stage/suzhou-1998-canal.jpg";
+  if (session.state.locationId === "shenyang") return "./stage/shenyang-1962-factory.jpg";
+  if (session.state.locationId === "chengdu") return "./stage/chengdu-1988-teahouse.jpg";
   return "./stage/wuhan-1978-courtyard.jpg";
 }
 
