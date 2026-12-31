@@ -6,6 +6,7 @@ import { loadCollection, loadSession } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { navigateForward } from "../../services/navigation-service";
 import { usePreserveScroll } from "../../hooks/usePreserveScroll";
+import UpdateSettingsCard from "../../components/UpdateSettingsCard";
 import type { LifeSession } from "@lifegame/schema";
 
 export default function IndexPage() {
@@ -96,6 +97,7 @@ export default function IndexPage() {
         本版含 {content.birthYears.length} 个出生年份 · {content.locations.length} 张地点卡 ·{" "}
         {content.worldEvents.length} 条时代事件
       </View>
+      <UpdateSettingsCard />
     </View>
   );
 }

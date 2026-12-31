@@ -1,0 +1,93 @@
+apply plugin: 'com.android.application'
+
+def keystoreProperties = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def signingStoreFile = keystoreProperties['storeFile']
+    ?: System.getenv('ANDROID_KEYSTORE_FILE') ?: ''
+def signingStorePassword = keystoreProperties['storePassword']
+    ?: System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: ''
+def signingKeyAlias = keystoreProperties['keyAlias']
+    ?: System.getenv('ANDROID_KEY_ALIAS') ?: ''
+def signingKeyPassword = keystoreProperties['keyPassword']
+    ?: System.getenv('ANDROID_KEY_PASSWORD') ?: signingStorePassword
+def hasReleaseSigning = !signingStoreFile.isEmpty() && new File(signingStoreFile).exists()
+
+def versionFile = file('../../../game/src/version.ts')
+def versionText = versionFile.exists() ? versionFile.text : ''
+def versionCodeMatch = (versionText =~ /APP_VERSION_CODE\s*=\s*(\d+)/)
+def versionNameMatch = (versionText =~ /APP_VERSION_NAME\s*=\s*"([^"]+)"/)
+def appVersionCode = versionCodeMatch.find() ? versionCodeMatch.group(1).toInteger() : 1
+def appVersionName = versionNameMatch.find() ? versionNameMatch.group(1) : '1.0.0'
+
+android {
+    namespace "com.lifegame.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.lifegame.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+                storeType 'PKCS12'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                throw new GradleException('Release signing is not configured. Set keystore.properties or ANDROID_KEYSTORE_* environment variables.')
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
