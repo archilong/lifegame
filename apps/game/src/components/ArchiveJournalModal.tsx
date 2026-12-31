@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { LifeSession } from "@lifegame/schema";
 import { ATTR_KEYS, ATTR_LABELS, PERSON_BOND_LABELS } from "@lifegame/schema";
+import { resolvePortraitAsset } from "./portraits";
 
 interface ArchiveJournalModalProps {
   session: LifeSession;
@@ -64,20 +65,36 @@ export function ArchiveJournalModal({ session, onClose }: ArchiveJournalModalPro
               {people.length === 0 ? (
                 <div className="person-row__note">这一路尚在独自前行，留意身边结识的故人。</div>
               ) : (
-                people.map((p) => (
-                  <div className="person-row" key={p.id}>
-                    <div className="person-row__top">
-                      <span>
-                        {p.role} · {p.name}（{p.alive ? `${p.age}岁` : "已故"}）
-                      </span>
-                      <span className="person-bond-pill">{PERSON_BOND_LABELS[p.bond]}</span>
+                people.map((p) => {
+                  const portrait = resolvePortraitAsset({ person: p });
+                  return (
+                    <div className="person-row person-row--with-avatar" key={p.id}>
+                      {portrait ? (
+                        <img
+                          className="person-avatar"
+                          src={portrait}
+                          alt={`${p.role} ${p.name}`}
+                        />
+                      ) : (
+                        <div className="person-avatar person-avatar--char">
+                          {p.role.slice(0, 1)}
+                        </div>
+                      )}
+                      <div className="person-row__body">
+                        <div className="person-row__top">
+                          <span>
+                            {p.role} · {p.name}（{p.alive ? `${p.age}岁` : "已故"}）
+                          </span>
+                          <span className="person-bond-pill">{PERSON_BOND_LABELS[p.bond]}</span>
+                        </div>
+                        <div className="person-row__note">
+                          近况：{p.statusTag}
+                          {p.note ? ` — ${p.note}` : ""}
+                        </div>
+                      </div>
                     </div>
-                    <div className="person-row__note">
-                      近况：{p.statusTag}
-                      {p.note ? ` — ${p.note}` : ""}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </>
           )}

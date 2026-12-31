@@ -48,18 +48,34 @@ export default function LifeCardPage() {
     { category: "luck", label: "时运机缘", percent: 15 },
   ];
 
+  const bannerImg =
+    session.initialInput.locationId === "suzhou"
+      ? "./stage/suzhou-1998-canal.jpg"
+      : "./stage/wuhan-1978-courtyard.jpg";
+
   return (
     <div className="stage-shell">
       <div className="stage-frame">
         <div className="lifecard-shell">
           <div className="dossier-card">
             <div className="dossier-scroll">
+              <div className="dossier-banner">
+                <img className="dossier-banner__img" src={bannerImg} alt={card.locationName} />
+                <div className="dossier-banner__shade" />
+                <div className="dossier-banner__meta">
+                  <span>{card.locationName} · 时代终卷</span>
+                  <span>
+                    {card.birthDate} — {card.deathDate}
+                  </span>
+                </div>
+              </div>
+
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span className="seal-stamp">
                   {portrait ? portrait.relationToneLabel : "人生终卷"}
                 </span>
                 <span style={{ fontSize: 13, color: "#5c4e43" }}>
-                  {card.birthDate} — {card.deathDate}（{card.locationName}）
+                  共历 {card.choiceCount} 次命运抉择
                 </span>
               </div>
 

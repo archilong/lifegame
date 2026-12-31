@@ -1,4 +1,5 @@
 import type { KeyPerson, StageVisual } from "@lifegame/schema";
+import { resolvePortraitAsset } from "./portraits";
 
 interface StageViewportProps {
   visual: StageVisual;
@@ -24,11 +25,18 @@ export function StageViewport({
   const motionClass = `stage-motion-${visual.cameraMotion ?? "slow_in"}`;
   const emotionClass = `stage-emotion-${visual.emotion ?? "calm"}`;
 
+  const portraitUrl = resolvePortraitAsset({
+    person: actor,
+    actorAsset: visual.actorAsset,
+    speaker: actorLabelFallback,
+  });
+
   const displayActor = actor
     ? {
         char: actor.role.slice(0, 1),
         title: `${actor.role} · ${actor.name}`,
         status: `${actor.age}岁 · ${actor.statusTag}`,
+        portraitUrl,
       }
     : visual.actorAsset
       ? (() => {
@@ -40,6 +48,7 @@ export function StageViewport({
             char: fb.name.slice(0, 1),
             title: fb.name,
             status: fb.role,
+            portraitUrl,
           };
         })()
       : null;
@@ -71,7 +80,15 @@ export function StageViewport({
       {displayActor && (
         <div className="stage-actor-wrap" key={displayActor.title}>
           <div className="stage-actor-card">
-            <div className="stage-actor-avatar">{displayActor.char}</div>
+            {displayActor.portraitUrl ? (
+              <img
+                className="stage-actor-portrait"
+                src={displayActor.portraitUrl}
+                alt={displayActor.title}
+              />
+            ) : (
+              <div className="stage-actor-avatar">{displayActor.char}</div>
+            )}
             <div className="stage-actor-meta">
               <div className="stage-actor-name">{displayActor.title}</div>
               <div className="stage-actor-status">{displayActor.status}</div>
