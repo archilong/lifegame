@@ -23,6 +23,7 @@
 | 2026-12-31 | [GitHub APK 自动更新构想](./2026-12-31-github-apk-auto-update.md) | 已确认 → [规格](../specs/github-apk-update-spec.md) | GitHub Releases 发布 APK，应用内检查、下载、校验并调起系统安装器 |
 | 2026-12-31 | [初期高标准游戏审视与设计纠偏意见](./2026-12-31-early-design-review-and-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 以高标准游戏审视当前项目偏离，确认命运对照实验、舞台式逐句演出、因果人物与分阶段路线 |
 | 2026-12-31 | [回归竖版体验、年代氛围配乐与旁白语音解说构想](./2026-12-31-portrait-bgm-narration-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 回归 9:16 单手竖版舞台，加入年代氛围配乐与旁白语音解说并同步写入 v3.1 PRD |
+| 2026-12-31 | [v3 时代闯关（命运试炼）玩法构想](./2026-12-31-v3-challenge-campaign-mode.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 在 v3 竖屏舞台与三大 Era Pack 之上构建 3 章 9 关时代闯关、三星破局与分岔口回溯玩法，写入 v3.2 PRD |
 
 ## 模板
 
