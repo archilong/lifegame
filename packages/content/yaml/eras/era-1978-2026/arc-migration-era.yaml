@@ -1,0 +1,719 @@
+# ============================================================
+# Era Pack: era-1978-2026 — 离乡与扎根弧 (arc_migration) & 时代风口弧 (arc_era_wave)
+# 武汉 1978 改开浪潮 vs 苏州 1998 工业园与千禧换代
+# ============================================================
+
+# 6. 武汉 1996-2000 国企改制与铁饭碗动摇（18-24岁，武汉专属高两难）
+- kind: situation
+  data:
+    id: ep_wh_1998_reform
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: setup
+    title: 1998 · 厂区大门口的分流告示
+    sceneKey: wuhan-courtyard
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [wuhan] }
+      - { op: ageGte, value: 18 }
+      - { op: ageLte, value: 25 }
+      - { op: yearGte, value: 1996 }
+      - { op: yearLte, value: 2003 }
+    weight: 75
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_wh98_b1
+        speaker: 父亲
+        text: "“厂里贴出改制分流名单了，你妈车间下个月就要减员。大院里二十年没动过的铁饭碗，这回是真的晃了。”"
+        visual: { mode: card_stage, bgAsset: ./stage/wuhan-1978-courtyard.jpg, actorAsset: father, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_wh98_b2
+        speaker: 母亲
+        text: "“老周师傅说广东和汉正街那边都在缺人。可家里这会儿人心惶惶，你要是走了，大院里就剩我们俩守着空屋。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: sad, cameraMotion: slow_out }
+    textVariants:
+      - text: "九十年代末的江城秋风很凉，老厂烟囱冒出的烟比往年淡了许多。你正站在留守与闯荡的分界线上。"
+    actionIds: [ep_act_wh98_south, ep_act_wh98_hanzheng, ep_act_wh98_stay_factory, ep_act_wh98_tech_leap]
+
+- kind: action
+  data:
+    id: ep_act_wh98_south
+    label: 买张硬座车票南下深圳/广州打工，寄钱回来撑住家
+    hintType: chance
+    valueTag: 远行
+    costs: { family: -4, health: -3 }
+    outcomeIds: [ep_out_wh98_south_triumph, ep_out_wh98_south_costly]
+
+- kind: action
+  data:
+    id: ep_act_wh98_hanzheng
+    label: 留在武汉去汉正街支摊做小商品批发生意
+    hintType: risky
+    valueTag: 下海
+    costs: { wealth: -8 }
+    outcomeIds: [ep_out_wh98_hz_triumph, ep_out_wh98_hz_costly]
+
+- kind: action
+  data:
+    id: ep_act_wh98_stay_factory
+    label: 咬牙考进保留下来的核心车间或机关岗位，守在父母身边
+    hintType: safe
+    valueTag: 守家
+    costs: {}
+    outcomeIds: [ep_out_wh98_stay_smooth]
+
+- kind: action
+  data:
+    id: ep_act_wh98_tech_leap
+    label: 凭学历/手艺应聘东湖新技术开发区（光谷）早期企业
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 学历或手艺积累
+    costs: { spirit: -2 }
+    requirements:
+      - op: any
+        args:
+          - { op: attrGte, attr: knowledge, value: 36 }
+          - { op: flagSet, flag: mastered_craft }
+    unavailableReason: 需要过硬的学历或扎实技术手艺才能进早期高新企业
+    outcomeIds: [ep_out_wh98_guanggu_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_south_triumph
+    tier: triumph
+    weight: 8
+    effects:
+      add: { wealth: 14, network: 8, spirit: 6 }
+      setTags: [loc:migrant, job:worker]
+      setFlags: [migrated_south, survived_layoff]
+      updatePeople:
+        - { id: mother, statusTag: 下岗再谋生, bondDelta: 4 }
+        - { id: friend_qiang, name: 阿强, role: 发小, ageOffset: 1, statusTag: 一起南下闯荡, bondDelta: 18, portraitKey: friend, note: "同院一起长大的哥们，胆大义气，总想干票大的。" }
+    delayed:
+      - delayMonths: 60
+        conditions: [{ op: ageGte, value: 24 }]
+        effects: { add: { spirit: 2 } }
+        note: "当年在南方一起扛包打拼的发小阿强，几年后托人带话找你救急。"
+        triggerSituationId: ep_delayed_friend_loan
+    textVariants:
+      - text: "武昌火车站的夜风里，你和发小阿强扛着编织袋挤上南下的绿皮车。半年后，第一张汇款单寄回了家属院。"
+    attributionNote: "改开南下大潮给了年轻人用汗水换翻身的通道，哪怕代价是背井离乡。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_south_costly
+    tier: costly
+    weight: 5
+    effects:
+      add: { wealth: 5, health: -6, spirit: -4 }
+      setTags: [loc:migrant, job:worker]
+      setFlags: [migrated_south, hardship_burden]
+      updatePeople: [{ id: mother, statusTag: 下岗操劳, bondDelta: -2 }]
+    textVariants:
+      - text: "南方的流水线三班倒熬人，刚去头一年换了三份工，除夕夜你在铁皮宿舍听着电话那头母亲的叮嘱默默掉泪。"
+    attributionNote: "时代转弯的阵痛，实实在在压在了第一批离乡青年的脊背上。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_hz_triumph
+    tier: triumph
+    weight: 7
+    effects:
+      add: { wealth: 18, network: 10, spirit: 7 }
+      setTags: [job:biz]
+      setFlags: [era_started_business, survived_layoff]
+      updatePeople: [{ id: father, statusTag: 退居二线帮看摊, bondDelta: 8 }]
+    textVariants:
+      - text: "凌晨四点的汉正街扁担穿梭，你靠着嘴巴甜、腿脚勤，两年攒下了买断摊位的本钱，全家终于不用再为下月发愁。"
+    attributionNote: "九省通衢的商贸烟火，接住了敢脱下工装下海的一代人。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_hz_costly
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: -8, spirit: -5, network: 4 }
+      setFlags: [hardship_burden, survived_layoff]
+    textVariants:
+      - text: "第一批进的服装压了季，欠下的货款让一家人整整紧巴了两年。你在江汉路夜市收摊时才懂得生意的残酷。"
+    attributionNote: "风口从来不是人人稳赚，家底薄的人经不起几次试错。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_stay_smooth
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 9, wealth: 5, health: 4 }
+      setTags: [job:public]
+      setFlags: [stayed_hometown, stable_unit_path]
+      updatePeople: [{ id: mother, statusTag: 下岗居家, bondDelta: 10 }]
+    textVariants:
+      - text: "虽然收入涨得慢，但你每天下班都能陪父母吃顿热饭，厂区变了模样，家里的灯火却始终安稳。"
+    attributionNote: "放弃高风险风口换来的，是风浪期里一份踏实的亲情托底。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh98_guanggu_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, knowledge: 10, network: 8, spirit: 9 }
+      setTags: [job:tech]
+      setFlags: [entered_industrial_park, survived_layoff]
+      updatePeople: [{ id: father, bondDelta: 10 }]
+    textVariants:
+      - text: "关山大道那时还满是工地和泥路，你凭着扎实底子进了光谷最早一批光纤通信企业，亲眼看着荒地长出高楼。"
+    attributionNote: "个人早年积累恰好踩中武汉光谷腾飞的前夜，时代与个人双向成就。"
+
+# 7. 苏州 2018-2023 工业园区外企与长三角初入职场（20-25岁，苏州专属对照！）
+- kind: situation
+  data:
+    id: ep_sz_2020_career_start
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: setup
+    title: 金鸡湖畔的第一份录用信
+    sceneKey: suzhou-canal
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [suzhou] }
+      - { op: ageGte, value: 20 }
+      - { op: ageLte, value: 25 }
+      - { op: yearGte, value: 2018 }
+      - { op: yearLte, value: 2026 }
+    weight: 75
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_sz20_b1
+        speaker: 父亲
+        text: "“你在苏州工业园拿到一家精密制造外企的研发岗，同时上海那边互联网大厂也发了面试。上海工资高出一截，可房租和通勤会把人榨干。”"
+        visual: { mode: card_stage, bgAsset: ./stage/suzhou-1998-canal.jpg, actorAsset: father, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_sz20_b2
+        text: "同样二十出头，1978 年生人当年面对的是国企改制与南下绿皮车，而 1998 年生人面对的是长三角高房价与加班红海。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, emotion: solemn, cameraMotion: slow_out }
+    textVariants:
+      - text: "高铁 25 分钟就能从苏州直达上海虹桥，你盯着手机屏幕上的两份录用通知，迟迟没有点下确认。"
+    actionIds: [ep_act_sz20_sip, ep_act_sz20_shanghai, ep_act_sz20_civil_exam, ep_act_sz20_startup]
+
+- kind: action
+  data:
+    id: ep_act_sz20_sip
+    label: 留在苏州工业园区进外企/先进制造，稳扎稳打攒履历
+    hintType: safe
+    valueTag: 扎根
+    costs: {}
+    outcomeIds: [ep_out_sz20_sip_smooth, ep_out_sz20_sip_triumph]
+
+- kind: action
+  data:
+    id: ep_act_sz20_shanghai
+    label: 奔赴上海大厂拼高薪，哪怕挤合租房、每天通勤两小时
+    hintType: chance
+    valueTag: 冲高
+    costs: { health: -6, family: -3 }
+    outcomeIds: [ep_out_sz20_sh_triumph, ep_out_sz20_sh_costly]
+
+- kind: action
+  data:
+    id: ep_act_sz20_civil_exam
+    label: 脱产半年备考苏南公务员/事业编，求一份长久体面
+    hintType: confident
+    valueTag: 求稳
+    unlockBadge: 学识优势
+    costs: { wealth: -4 }
+    requirements: [{ op: attrGte, attr: knowledge, value: 38 }]
+    unavailableReason: 苏南考公竞争极卷，需要深厚学识底子才有胜算
+    outcomeIds: [ep_out_sz20_civil_triumph, ep_out_sz20_civil_scraping]
+
+- kind: action
+  data:
+    id: ep_act_sz20_startup
+    label: 和大学同窗合办跨境电商/设计工作室，搏一把自主创业
+    hintType: risky
+    valueTag: 创业
+    costs: { wealth: -10 }
+    outcomeIds: [ep_out_sz20_biz_triumph, ep_out_sz20_biz_costly]
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_sip_smooth
+    tier: smooth
+    weight: 9
+    effects:
+      add: { wealth: 10, knowledge: 7, family: 5 }
+      setTags: [job:tech]
+      setFlags: [entered_industrial_park, stayed_hometown]
+      updatePeople:
+        - { id: friend_ming, name: 阿明, role: 同窗发小, ageOffset: 0, statusTag: 园区同楼程序员, bondDelta: 16, portraitKey: friend, note: "从中学一起刷题长大的好友，总在茶水间和你吐槽房价与前途。" }
+    textVariants:
+      - text: "每天沿着星湖街骑电瓶车上班，双休还能回老城陪父母喝碗苏式面。虽然发不了横财，却把工程能力磨得极扎实。"
+    attributionNote: "苏州工业园区的成熟产业带，给了千禧一代一份难得的体面与平衡。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_sip_triumph
+    tier: triumph
+    weight: 6
+    effects:
+      add: { wealth: 14, knowledge: 11, network: 8, spirit: 6 }
+      setTags: [job:tech]
+      setFlags: [entered_industrial_park, stayed_hometown]
+    textVariants:
+      - text: "你刚入职就赶上新能源与半导体产线扩招，连升两级成了年轻骨干，公积金很快够上了园区小户型的首付边。"
+    attributionNote: "选对长三角产业升级的浪头，让个人努力乘上了地域红利。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_sh_triumph
+    tier: triumph
+    weight: 7
+    effects:
+      add: { wealth: 18, network: 12, knowledge: 9, health: -4 }
+      setTags: [loc:migrant, job:tech]
+      setFlags: [moved_to_metropolis]
+    delayed:
+      - delayMonths: 48
+        conditions: [{ op: ageGte, value: 25 }]
+        effects: { add: { wealth: 6 } }
+        note: "在上海大厂攒下的履历与人脉，几年后成了你谈薪和退守长三角的最大筹码。"
+    textVariants:
+      - text: "陆家嘴与张江的灯火亮到深夜十一点，你拿着远超同龄人的年薪，也第一次真切感到大都市的速度与孤独。"
+    attributionNote: "上海的超高薪酬是用健康与高生活成本一笔笔换来的。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_sh_costly
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: 6, health: -8, spirit: -6 }
+      setTags: [loc:migrant, job:tech]
+      setFlags: [moved_to_metropolis, hardship_burden]
+    textVariants:
+      - text: "入职刚满一年就遇上部门裁员优化，高昂的房租和焦虑让你失眠了整整一个冬天。"
+    attributionNote: "大厂红利见顶的年份里，光鲜头衔背后的脆弱感来得猝不及防。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_civil_triumph
+    tier: triumph
+    weight: 8
+    effects:
+      add: { family: 10, spirit: 7, wealth: 8, network: 6 }
+      setTags: [job:public]
+      setFlags: [stable_unit_path, stayed_hometown]
+      updatePeople: [{ id: mother, bondDelta: 12 }]
+    textVariants:
+      - text: "百里挑一的笔试面试终于上岸，母亲把好消息在亲戚群里发了一整晚。从此你的生活步入了一条安稳有秩序的轨道。"
+    attributionNote: "在充满不确定性的年代里，你靠过硬学识替自己换回一张安稳船票。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_civil_scraping
+    tier: scraping
+    weight: 5
+    effects:
+      add: { knowledge: 5, spirit: -4, wealth: -4 }
+    textVariants:
+      - text: "面试差了两名落榜，看着同届同学都已转正，你收起厚厚的行测真题册，转身投进了园区企业的秋招。"
+    attributionNote: "千军万马过独木桥，差一点运气就得立刻换道止损。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_biz_triumph
+    tier: triumph
+    weight: 6
+    effects:
+      add: { wealth: 20, network: 10, spirit: 9 }
+      setTags: [job:biz]
+      setFlags: [era_started_business]
+      updatePeople:
+        - { id: friend_ming, name: 阿明, role: 合伙发小, ageOffset: 0, statusTag: 一起创业打拼, bondDelta: 18, portraitKey: friend, note: "陪你一起在姑苏老写字楼熬夜发货的合伙人。" }
+    delayed:
+      - delayMonths: 54
+        conditions: [{ op: ageGte, value: 25 }]
+        effects: { add: { network: 3 } }
+        note: "早年并肩打拼的发小阿明资金链出了岔子，深夜敲响了你的门。"
+        triggerSituationId: ep_delayed_friend_loan
+    textVariants:
+      - text: "你们依托长三角供应链把苏绣文创和家居小件卖向海外，第一笔盈利到账那天，两人在观前街喝到天亮。"
+    attributionNote: "长三角密集的制造与外贸网络，放大了年轻创业者的第一桶金。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz20_biz_costly
+    tier: costly
+    weight: 7
+    effects:
+      add: { wealth: -10, spirit: -5, network: 5 }
+      setFlags: [hardship_burden]
+    textVariants:
+      - text: "平台规则一变，投流成本瞬间吞掉了全部利润。清算工作室那天，你背着电脑走出写字楼，兜里只剩几张零钱。"
+    attributionNote: "没有足够家底兜底的创业，每一次算法变动都可能是灭顶之灾。"
+
+# 8. 延迟因果回响处境：发小深夜来借钱（由早年结伴选择 5 年后强制/高优触发！）
+- kind: situation
+  data:
+    id: ep_delayed_friend_loan
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: twist
+    title: 深夜敲门的老友
+    sceneKey: street-evening
+    bypassGap: true
+    conditions:
+      - { op: ageGte, value: 24 }
+      - { op: ageLte, value: 55 }
+    weight: 100
+    maxPerLife: 1
+    minGapMonths: 4
+    beats:
+      - id: ep_dfl_b1
+        speaker: 发小
+        text: "“真不好意思半夜找你……当年咱俩一起扛过苦日子，这回我家里和生意同时周转不开，能不能先借我一笔救急？半年内一定还。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: friend, emotion: sad, cameraMotion: slow_in }
+        sfx: rain
+      - id: ep_dfl_b2
+        text: "屋里是你攒了几年准备买房或给父母留着看病的积蓄，门外是当年替你挡过雨的旧交。雨点打在窗玻璃上，一下一下。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: friend, emotion: tense, cameraMotion: slow_out }
+    textVariants:
+      - text: "旧情与现实账本同时摊在桌面上，这笔钱你借还是不借？"
+    actionIds: [ep_act_loan_full, ep_act_loan_half, ep_act_loan_refuse]
+
+- kind: action
+  data:
+    id: ep_act_loan_full
+    label: 二话不说把大部分积蓄借给他，人情比钱重
+    hintType: risky
+    valueTag: 义气
+    costs: { wealth: -14 }
+    outcomeIds: [ep_out_loan_repaid_big, ep_out_loan_default]
+
+- kind: action
+  data:
+    id: ep_act_loan_half
+    label: 拿出一小笔自己亏得起的救急钱，把话说在明处
+    hintType: safe
+    valueTag: 分寸
+    costs: { wealth: -6 }
+    outcomeIds: [ep_out_loan_half_ok]
+
+- kind: action
+  data:
+    id: ep_act_loan_refuse
+    label: 婉拒借钱，但帮他牵线找活路或一起想办法
+    hintType: confident
+    valueTag: 理性
+    costs: {}
+    outcomeIds: [ep_out_loan_refuse_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_loan_repaid_big
+    tier: triumph
+    weight: 6
+    effects:
+      add: { wealth: 18, network: 12, spirit: 8 }
+      updatePeople: [{ id: friend_qiang, bondDelta: 22 }, { id: friend_ming, bondDelta: 22 }]
+    textVariants:
+      - text: "一年后他翻了身，连本带利把钱送回你手里，还把一条极稳的生意门路分给了你。患难里试出的真心，成了后半生的贵人。"
+    attributionNote: "当年种下的义气，在时运配合下结出了意想不到的硕果。"
+
+- kind: outcome
+  data:
+    id: ep_out_loan_default
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: -4, spirit: -7, family: -4 }
+      updatePeople: [{ id: friend_qiang, bondOverride: estranged, statusTag: 失联躲债 }, { id: friend_ming, bondOverride: estranged, statusTag: 失联躲债 }]
+    textVariants:
+      - text: "半年过去，电话渐渐打不通了。你攒了三年的积蓄打了水漂，心里最难受的不是钱，而是那段再也回不去的年少情分。"
+    attributionNote: "现实的风浪面前，不是每一段旧交都经得起大额金钱的考验。"
+
+- kind: outcome
+  data:
+    id: ep_out_loan_half_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 5, spirit: 4 }
+      updatePeople: [{ id: friend_qiang, bondDelta: 8 }, { id: friend_ming, bondDelta: 8 }]
+    textVariants:
+      - text: "你把钱塞进他手里：“多了家里也要过日子，这笔你先顶着，不用急。”他红着眼点了点头，两家往后仍常走动。"
+    attributionNote: "留有余地的善意，既保住了自家底线，也护住了半生交情。"
+
+- kind: outcome
+  data:
+    id: ep_out_loan_refuse_ok
+    tier: scraping
+    weight: 10
+    effects:
+      add: { network: 2, spirit: -2 }
+      updatePeople: [{ id: friend_qiang, bondDelta: -8 }, { id: friend_ming, bondDelta: -8 }]
+    textVariants:
+      - text: "你帮他联系了两家靠谱的垫资和工作，却没动自家的救命钱。那晚之后，你们之间还是悄悄多了一层客气。"
+    attributionNote: "清醒的选择保护了家庭安全，代价是一段亲密关系的渐行渐远。"
+
+# 9. 买房安家大抉择（26-35岁，1978代2004-2013 vs 1998代2024-2033 史诗级对照！）
+- kind: situation
+  data:
+    id: ep_migration_buy_house
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_migration
+    arcStep: twist
+    title: 房产证与三十年月供
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 26 }
+      - { op: ageLte, value: 36 }
+      - { op: yearGte, value: 2004 }
+      - { op: yearLte, value: 2040 }
+    weight: 70
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ep_mbh_b1
+        speaker: 母亲
+        text: "“售楼处打电话催了三回。你要真想在这座城扎根，我和你爸把存了一辈子的老底掏出来，勉强够凑个首付。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: tense, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_mbh_b2
+        text: "窗外塔吊林立，一张购房合同背后，系着两代人的积蓄与未来二三十年的松紧。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, emotion: solemn, cameraMotion: slow_out }
+    textVariants:
+      - text: "中介把计算器按得啪啪响，首付、利率与父母的白发同时摆在你眼前。"
+    actionIds: [ep_act_house_leverage, ep_act_house_small, ep_act_house_rent, ep_act_house_self_buy]
+
+- kind: action
+  data:
+    id: ep_act_house_leverage
+    label: 掏空两代人积蓄加高杠杆，上车核心地段三居室
+    hintType: risky
+    valueTag: 豪赌
+    costs: { wealth: -14, family: -3 }
+    outcomeIds: [ep_out_house_boom, ep_out_house_trap]
+
+- kind: action
+  data:
+    id: ep_act_house_small
+    label: 量力而行买一套郊区/老小区两居，不让家里喘不过气
+    hintType: safe
+    valueTag: 稳健
+    costs: { wealth: -8 }
+    outcomeIds: [ep_out_house_small_ok]
+
+- kind: action
+  data:
+    id: ep_act_house_rent
+    label: 暂不背三十年房贷，继续租房把现金留在自己手里
+    hintType: chance
+    valueTag: 自由
+    costs: {}
+    outcomeIds: [ep_out_house_rent_early, ep_out_house_rent_late]
+
+- kind: action
+  data:
+    id: ep_act_house_self_buy
+    label: 凭自己这些年的高收入独立付首付，不花父母养老钱
+    hintType: confident
+    valueTag: 独立
+    unlockBadge: 丰厚家底积累
+    costs: { wealth: -12 }
+    requirements: [{ op: attrGte, attr: wealth, value: 62 }]
+    unavailableReason: 需要个人足够丰厚的家底积蓄才能独立上车
+    outcomeIds: [ep_out_house_self_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_house_boom
+    tier: triumph
+    weight: 10
+    conditions: [{ op: yearLte, value: 2018 }]
+    effects:
+      add: { wealth: 24, family: 6, spirit: 8 }
+      setFlags: [owns_prime_house]
+      updatePeople: [{ id: father, bondDelta: 6 }]
+    textVariants:
+      - text: "没过五年，周边通了地铁、建起商圈，房价一路翻番。当初紧巴巴咬牙签下的那张合同，竟成了这辈子最值钱的一次顺势。"
+    attributionNote: "2004–2018 城镇化与资产重估浪潮，给了敢加杠杆者成倍的年代红利。"
+
+- kind: outcome
+  data:
+    id: ep_out_house_trap
+    tier: costly
+    weight: 10
+    conditions: [{ op: yearGte, value: 2019 }]
+    effects:
+      add: { wealth: -12, spirit: -9, health: -5 }
+      setFlags: [heavy_mortgage, hardship_burden]
+      updatePeople: [{ id: mother, bondDelta: -4 }]
+    textVariants:
+      - text: "买在高点后市场横盘回调，每个月雷打不动的房贷把一家人的消费和心气死死锁住，你再也不敢轻易辞职。"
+    attributionNote: "同样是咬牙上车，换到周期高位年份，杠杆从阶梯变成了沉重的锚。"
+
+- kind: outcome
+  data:
+    id: ep_out_house_small_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 6, family: 8, spirit: 6 }
+      setFlags: [owns_modest_house]
+    textVariants:
+      - text: "房子不大，阳台上却能晒满冬日的太阳。月供在承受范围内，家里依然留得住一笔应付急事的活钱。"
+    attributionNote: "克制欲望、留出安全边际，在任何周期里都是最不容易崩盘的活法。"
+
+- kind: outcome
+  data:
+    id: ep_out_house_rent_early
+    tier: costly
+    weight: 10
+    conditions: [{ op: yearLte, value: 2017 }]
+    effects:
+      add: { wealth: -4, spirit: -4, family: -3 }
+    textVariants:
+      - text: "眼看着房价一轮轮涨过头顶，你手里的现金渐渐买不起当初看中的半个客厅，搬家两次后心里难免泛起酸涩。"
+    attributionNote: "在资产快速通胀的十年里，站在原地本身也是一种昂贵的代价。"
+
+- kind: outcome
+  data:
+    id: ep_out_house_rent_late
+    tier: smooth
+    weight: 10
+    conditions: [{ op: yearGte, value: 2018 }]
+    effects:
+      add: { wealth: 10, spirit: 8, health: 4 }
+    textVariants:
+      - text: "几年后楼市降温，你庆幸自己没在最高点掏空父母养老钱。手握充裕现金，进退比同龄人从容得多。"
+    attributionNote: "同样的保守选择，放在不同年代里竟开出了截然相反的果。"
+
+- kind: outcome
+  data:
+    id: ep_out_house_self_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 12, family: 12, spirit: 12 }
+      setFlags: [owns_prime_house]
+      updatePeople: [{ id: father, bondDelta: 12 }, { id: mother, bondDelta: 12 }]
+    textVariants:
+      - text: "乔迁那天你把钥匙放进父母手里：“你们攒了一辈子的钱留着享福，这套房我自己挣出来了。”老两口笑着抹了抹眼角。"
+    attributionNote: "真正的底气，来自多年积累让你免于向亲情透支。"
+
+# 10. 时代风口中段：中年职场瓶颈与行业转型（35-46岁）
+- kind: situation
+  data:
+    id: ep_era_midlife_pivot
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: resolve
+    title: 三十八岁的行业拐点
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 35 }
+      - { op: ageLte, value: 46 }
+      - { op: yearGte, value: 2012 }
+      - { op: yearLte, value: 2046 }
+    weight: 60
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_emp_b1
+        text: "三十八岁这年，老业务肉眼可见地萎缩，部门里来了更年轻、更便宜的新面孔。桌上是体检报告，手机里是家里每月的固定开销。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "中年的危机从来不是一夜塌方，而是你突然听见脚下的冰面发出了细碎裂响。"
+    actionIds: [ep_act_mid_transform, ep_act_mid_hold_line, ep_act_mid_mentor_lead]
+
+- kind: action
+  data:
+    id: ep_act_mid_transform
+    label: 主动跨界转入新赛道/单干接项目，哪怕收入先降一截
+    hintType: chance
+    valueTag: 突围
+    costs: { health: -4, wealth: -5 }
+    outcomeIds: [ep_out_mid_trans_triumph, ep_out_mid_trans_scraping]
+
+- kind: action
+  data:
+    id: ep_act_mid_hold_line
+    label: 低下身段守住现有饭碗，精打细算熬过寒冬
+    hintType: safe
+    valueTag: 守成
+    costs: { spirit: -3 }
+    outcomeIds: [ep_out_mid_hold_smooth]
+
+- kind: action
+  data:
+    id: ep_act_mid_mentor_lead
+    label: 凭借多年人脉与口碑带团队做核心顾问/合伙人
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 长期人脉与专业积累
+    costs: {}
+    requirements:
+      - op: any
+        args:
+          - { op: attrGte, attr: network, value: 52 }
+          - { op: attrGte, attr: knowledge, value: 60 }
+    unavailableReason: 需要长期沉淀的深厚人脉或核心专业壁垒
+    outcomeIds: [ep_out_mid_lead_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_mid_trans_triumph
+    tier: triumph
+    weight: 8
+    effects:
+      add: { wealth: 15, knowledge: 8, spirit: 9 }
+      setFlags: [era_started_business]
+    textVariants:
+      - text: "熬过头一年的冷眼和摸索，你把前半生积累的经验嫁接到新行当里，竟在四十岁后迎来了第二春。"
+    attributionNote: "敢在旧船沉没前纵身一跃的人，往往最先摸到下一块浮木。"
+
+- kind: outcome
+  data:
+    id: ep_out_mid_trans_scraping
+    tier: scraping
+    weight: 6
+    effects:
+      add: { wealth: 2, health: -4, spirit: -2 }
+    textVariants:
+      - text: "新行当同样拥挤，你折腾了两年勉强站稳脚跟，虽没大富，却彻底甩掉了随时被淘汰的恐慌。"
+    attributionNote: "中年转身没有奇迹，能平着落地已是莫大的本事。"
+
+- kind: outcome
+  data:
+    id: ep_out_mid_hold_smooth
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 5, family: 5, spirit: -2 }
+    textVariants:
+      - text: "你学会了在会议室里少争高低、多做实事。虽然少了年轻时的意气，却稳稳把一家人的日子托过了最冷的三年。"
+    attributionNote: "成年人的隐忍，常常是为了身后那几张安稳的饭桌。"
+
+- kind: outcome
+  data:
+    id: ep_out_mid_lead_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 16, network: 10, spirit: 10 }
+      setFlags: [entered_industrial_park]
+    textVariants:
+      - text: "几位老客户和旧同事主动找上门来，你顺势挑起大梁成了业内信得过的带头人，中年危机反倒成了你的分水岭。"
+    attributionNote: "十几年攒下的人品与专业复利，在行业退潮时显出了真正的含金量。"

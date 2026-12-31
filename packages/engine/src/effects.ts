@@ -1,6 +1,7 @@
 import type { AttrKey, Effects, LifeState } from "@lifegame/schema";
 import { ATTR_KEYS } from "@lifegame/schema";
 import { applyTagChanges } from "./tags.js";
+import { applyPersonUpdates } from "./people.js";
 export function clampAttr(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
@@ -30,5 +31,8 @@ export function applyDirectEffects(
     }
   }
   state.flags = Array.from(flagSet).sort();
+  if (effects.updatePeople && effects.updatePeople.length > 0) {
+    applyPersonUpdates(state, effects.updatePeople);
+  }
   return { delta, newTags: tagResult.added, newFlags };
 }

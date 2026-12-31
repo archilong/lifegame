@@ -51,7 +51,11 @@ export type Condition =
   | { op: "locationIn"; values: string[] }
   | { op: "familyClassIn"; values: FamilyClass[] }
   | { op: "eraTagIn"; values: string[] }
-  | { op: "causeOfDeathIs"; value: "natural" | "health" };
+  | { op: "causeOfDeathIs"; value: "natural" | "health" }
+  | { op: "personAlive"; personId: string; alive?: boolean }
+  | { op: "personBondGte"; personId: string; value: number }
+  | { op: "personHasStatus"; personId: string; status: string }
+  | { op: "eraPackIs"; value: string };
 
 const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("attrGte"), attr: AttrKeySchema, value: z.number() }),
@@ -70,6 +74,10 @@ const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("familyClassIn"), values: z.array(FamilyClassSchema).min(1) }),
   z.object({ op: z.literal("eraTagIn"), values: z.array(z.string().min(1)).min(1) }),
   z.object({ op: z.literal("causeOfDeathIs"), value: z.enum(["natural", "health"]) }),
+  z.object({ op: z.literal("personAlive"), personId: z.string().min(1), alive: z.boolean().optional() }),
+  z.object({ op: z.literal("personBondGte"), personId: z.string().min(1), value: z.number() }),
+  z.object({ op: z.literal("personHasStatus"), personId: z.string().min(1), status: z.string().min(1) }),
+  z.object({ op: z.literal("eraPackIs"), value: z.string().min(1) }),
 ]);
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
@@ -90,12 +98,139 @@ export const AttrDeltaSchema = z.object({
   family: z.number().optional(),
 });
 
+export const PersonBondTierSchema = z.enum([
+  "estranged",
+  "distant",
+  "warm",
+  "indebted",
+  "devoted",
+]);
+export type PersonBondTier = z.infer<typeof PersonBondTierSchema>;
+export const PERSON_BOND_LABELS: Record<PersonBondTier, string> = {
+  estranged: "疏离",
+  distant: "平淡",
+  warm: "亲厚",
+  indebted: "亏欠",
+  devoted: "彼此托底",
+};
+
+export const KeyPersonSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  role: z.string().min(1),
+  birthYear: z.number().int(),
+  age: z.number().int(),
+  alive: z.boolean().default(true),
+  statusTag: z.string().min(1),
+  bondScore: z.number().min(-100).max(100).default(40),
+  bond: PersonBondTierSchema.default("warm"),
+  portraitKey: z.string().min(1),
+  note: z.string().default(""),
+});
+export type KeyPerson = z.infer<typeof KeyPersonSchema>;
+
+export const PersonUpdateSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).optional(),
+  role: z.string().min(1).optional(),
+  ageOffset: z.number().int().optional(),
+  statusTag: z.string().min(1).optional(),
+  bondDelta: z.number().optional(),
+  bondOverride: PersonBondTierSchema.optional(),
+  alive: z.boolean().optional(),
+  portraitKey: z.string().min(1).optional(),
+  note: z.string().optional(),
+});
+export type PersonUpdate = z.infer<typeof PersonUpdateSchema>;
+
+export const StageVisualSchema = z.object({
+  mode: z.enum(["card_stage", "realistic_video"]).default("card_stage"),
+  bgAsset: z.string().min(1),
+  actorAsset: z.string().optional(),
+  emotion: z.enum(["calm", "warm", "tense", "sad", "hopeful", "solemn"]).default("calm"),
+  cameraMotion: z.enum(["none", "slow_in", "slow_out", "pan_left", "pan_right"]).default("slow_in"),
+  videoUrl: z.string().optional(),
+  loop: z.boolean().optional(),
+  posterUrl: z.string().optional(),
+});
+export type StageVisual = z.infer<typeof StageVisualSchema>;
+
+export const StageBeatSchema = z.object({
+  id: z.string().min(1),
+  speaker: z.string().optional(),
+  speakerRole: z.string().optional(),
+  text: z.string().min(1),
+  visual: StageVisualSchema.optional(),
+  audioUrl: z.string().optional(),
+  sfx: z.enum(["none", "paper", "stamp", "chime", "rain", "bell"]).optional(),
+  autoAdvance: z.boolean().optional(),
+  durationMs: z.number().int().min(400).max(12000).optional(),
+});
+export type StageBeat = z.infer<typeof StageBeatSchema>;
+
+export const EraForbiddenTermSchema = z.object({
+  term: z.string().min(1),
+  minYear: z.number().int().min(1900).max(2100),
+  reason: z.string().min(1),
+});
+export type EraForbiddenTerm = z.infer<typeof EraForbiddenTermSchema>;
+
+export const EraFeaturedStartSchema = z.object({
+  id: z.string().min(1),
+  birthYear: z.number().int(),
+  birthMonth: z.number().int().min(1).max(12).default(6),
+  locationId: z.string().min(1),
+  title: z.string().min(1),
+  subtitle: z.string().min(1),
+  eraLabel: z.string().min(1),
+  atmosphere: z.string().min(1),
+  bgAsset: z.string().min(1),
+  contrastPartnerId: z.string().optional(),
+  openingBeats: z.array(StageBeatSchema).default([]),
+});
+export type EraFeaturedStart = z.infer<typeof EraFeaturedStartSchema>;
+
+export const EraPackSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  subtitle: z.string().min(1),
+  yearStart: z.number().int(),
+  yearEnd: z.number().int(),
+  themePalette: z.object({
+    primary: z.string(),
+    accent: z.string(),
+    surface: z.string(),
+  }),
+  featuredStarts: z.array(EraFeaturedStartSchema).default([]),
+  forbiddenTerms: z.array(EraForbiddenTermSchema).default([]),
+});
+export type EraPack = z.infer<typeof EraPackSchema>;
+
+export const PortraitEndingSchema = z.object({
+  archetypeId: z.string().min(1),
+  archetypeTitle: z.string().min(1),
+  archetypeSummary: z.string().min(1),
+  relationTone: z.enum(["warm_hearth", "partings", "indebted", "devoted_pair", "solitary"]),
+  relationToneLabel: z.string().min(1),
+  eraEpitaph: z.string().min(1),
+  topAttributions: z.array(
+    z.object({
+      category: z.enum(["era", "region", "family", "accumulation", "luck"]),
+      label: z.string(),
+      percent: z.number(),
+    }),
+  ),
+  keyPersonSummary: z.string().default(""),
+});
+export type PortraitEnding = z.infer<typeof PortraitEndingSchema>;
+
 export const EffectsSchema = z.object({
   add: AttrDeltaSchema.default({}),
   setTags: z.array(z.string().min(1)).default([]),
   removeTags: z.array(z.string().min(1)).default([]),
   setFlags: z.array(z.string().min(1)).default([]),
   clearFlags: z.array(z.string().min(1)).default([]),
+  updatePeople: z.array(PersonUpdateSchema).optional(),
 });
 export type Effects = z.infer<typeof EffectsSchema>;
 export type EffectsInput = z.input<typeof EffectsSchema>;
@@ -106,6 +241,7 @@ export const DelayedEffectSpecSchema = z.object({
   conditions: z.array(ConditionSchema).default([]),
   effects: EffectsSchema,
   note: z.string().min(1),
+  triggerSituationId: z.string().min(1).optional(),
 });
 export type DelayedEffectSpec = z.infer<typeof DelayedEffectSpecSchema>;
 
@@ -155,6 +291,12 @@ export const SituationSchema = z.object({
   bypassGap: z.boolean().default(false),
   textVariants: z.array(TextVariantSchema).min(1),
   actionIds: z.array(z.string().min(1)).min(2).max(4),
+  eraPackId: z.string().min(1).optional(),
+  arcId: z.string().min(1).optional(),
+  arcStep: z.enum(["setup", "build", "twist", "resolve"]).optional(),
+  sceneKey: z.string().min(1).optional(),
+  speakerId: z.string().min(1).optional(),
+  beats: z.array(StageBeatSchema).optional(),
 });
 export type Situation = z.infer<typeof SituationSchema>;
 
@@ -178,8 +320,13 @@ export const ActionSchema = z.object({
   riskJitter: z.number().int().min(0).max(15).default(3),
   outcomeIds: z.array(z.string().min(1)).min(1),
   transitionVideoId: z.string().min(1).optional(),
+  unlockBadge: z.string().optional(),
+  valueTag: z.string().optional(),
 });
 export type Action = z.infer<typeof ActionSchema>;
+
+export const OutcomeTierSchema = z.enum(["triumph", "smooth", "scraping", "costly", "twist"]);
+export type OutcomeTier = z.infer<typeof OutcomeTierSchema>;
 
 export const OutcomeSchema = z.object({
   id: z.string().min(1),
@@ -197,6 +344,8 @@ export const OutcomeSchema = z.object({
   attributionNote: z.string().default(""),
   milestoneScore: z.number().min(0).default(0),
   transitionVideoId: z.string().min(1).optional(),
+  tier: OutcomeTierSchema.optional(),
+  beats: z.array(StageBeatSchema).optional(),
 });
 export type Outcome = z.infer<typeof OutcomeSchema>;
 
@@ -464,8 +613,16 @@ export const DelayedEffectInstanceSchema = z.object({
   conditions: z.array(ConditionSchema).default([]),
   effects: EffectsSchema,
   note: z.string(),
+  triggerSituationId: z.string().optional(),
 });
 export type DelayedEffectInstance = z.infer<typeof DelayedEffectInstanceSchema>;
+
+export const PendingSituationSchema = z.object({
+  situationId: z.string().min(1),
+  dueMonthIndex: z.number().int(),
+  sourceTitle: z.string(),
+});
+export type PendingSituation = z.infer<typeof PendingSituationSchema>;
 
 export const LifeStateSchema = z.object({
   contentVersion: z.string(),
@@ -522,6 +679,11 @@ export const LifeStateSchema = z.object({
   baseLocationId: z.string().optional(),
   customRegionMods: z.record(z.string(), z.number()).optional(),
   worldRules: WorldRulesSchema.optional(),
+  eraPackId: z.string().optional(),
+  featuredStartId: z.string().optional(),
+  people: z.array(KeyPersonSchema).default([]),
+  pendingSituationQueue: z.array(PendingSituationSchema).default([]),
+  arcProgress: z.record(z.string(), z.number()).default({}),
 });
 export type LifeState = z.infer<typeof LifeStateSchema>;
 
@@ -593,6 +755,19 @@ export const ResolutionResultSchema = z.object({
   milestoneScore: z.number(),
   newTags: z.array(z.string()),
   newFlags: z.array(z.string()),
+  outcomeTier: OutcomeTierSchema.optional(),
+  outcomeBeats: z.array(StageBeatSchema).optional(),
+  topStamps: z
+    .array(
+      z.object({
+        category: AttributionCategorySchema,
+        label: z.string(),
+        direction: z.enum(["up", "down", "neutral"]),
+        shortTag: z.string(),
+        explanation: z.string(),
+      }),
+    )
+    .optional(),
 });
 export type ResolutionResult = z.infer<typeof ResolutionResultSchema>;
 
@@ -635,6 +810,10 @@ export const LifeCardSchema = z.object({
   lifeMode: LifeModeSchema.optional(),
   displayLocationName: z.string().optional(),
   priorLifeSummary: z.string().optional(),
+  portrait: PortraitEndingSchema.optional(),
+  eraPackId: z.string().optional(),
+  featuredStartId: z.string().optional(),
+  peopleSnapshot: z.array(KeyPersonSchema).optional(),
 });
 export type LifeCard = z.infer<typeof LifeCardSchema>;
 
@@ -644,6 +823,8 @@ export const LifeInputSchema = z.object({
   birthMonth: z.number().int().min(1).max(12).default(6),
   birthDay: z.number().int().min(1).max(31).default(1),
   locationId: z.string().min(1),
+  eraPackId: z.string().optional(),
+  featuredStartId: z.string().optional(),
 });
 export type LifeInput = z.infer<typeof LifeInputSchema>;
 
@@ -703,6 +884,7 @@ export const ContentBundleSchema = z.object({
   stageTransitionRules: z.array(StageTransitionRuleSchema).default([]),
   chapters: z.array(ChapterSchema).default([]),
   careerLevels: z.array(CareerLevelSchema).default([]),
+  eraPacks: z.array(EraPackSchema).default([]),
 });
 export type ContentBundle = z.infer<typeof ContentBundleSchema>;
 

@@ -9,3 +9,5 @@ export * from "./family.js";
 export * from "./serialize.js";
 export * from "./custom-life.js";
 export * from "./director.js";
+export * from "./people.js";
+export * from "./portrait.js";

@@ -1,0 +1,890 @@
+# ============================================================
+# Era Pack: era-1978-2026 — 家庭与亲情弧 (arc_family)、情感与伴侣弧 (arc_love) 与晚年回响
+# 活人牵绊 + 延迟因果 + 完整生命跨度（10岁至85岁+）
+# ============================================================
+
+# 11. 少年家庭琐事与手足/父母（10-13岁）
+- kind: situation
+  data:
+    id: ep_fam_childhood_dinner
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: setup
+    title: 煤球炉/餐桌旁的悄悄话
+    sceneKey: home-sunset
+    speakerId: mother
+    conditions:
+      - { op: ageGte, value: 10 }
+      - { op: ageLte, value: 13 }
+      - { op: yearGte, value: 1987 }
+      - { op: yearLte, value: 2015 }
+    weight: 50
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_fcd_b1
+        speaker: 母亲
+        text: "“这个月厂里奖金推迟发了，你爸嘴硬不说，夜里翻来覆去睡不着。你想要的那辆新自行车（或新球鞋），咱们过阵子再买行不行？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "十一二岁的你第一次看懂了大人藏在饭碗底下的拮据。"
+    actionIds: [ep_act_fcd_understand, ep_act_fcd_study_hard, ep_act_fcd_insist]
+
+- kind: action
+  data:
+    id: ep_act_fcd_understand
+    label: 懂事摇头说不要了，放学主动帮着择菜收拾屋子
+    hintType: safe
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [ep_out_fcd_warm]
+
+- kind: action
+  data:
+    id: ep_act_fcd_study_hard
+    label: 暗暗憋着一股劲，把全部心思扑在功课和竞赛上
+    hintType: confident
+    valueTag: 自强
+    costs: { health: -2 }
+    outcomeIds: [ep_out_fcd_strive]
+
+- kind: action
+  data:
+    id: ep_act_fcd_insist
+    label: 心里委屈还是闹了脾气，不愿在同学面前抬不起头
+    hintType: chance
+    valueTag: 率性
+    costs: { wealth: -3 }
+    outcomeIds: [ep_out_fcd_spoil]
+
+- kind: outcome
+  data:
+    id: ep_out_fcd_warm
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 9, spirit: 4 }
+      updatePeople: [{ id: mother, bondDelta: 10 }, { id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "母亲摸了摸你的头没说话，第二天却偷偷在你的书包里塞了两个热乎乎的煮鸡蛋。一家人的心贴得更紧了。"
+    attributionNote: "早早懂事的孩子，往往在亲情里最先学会替人着想。"
+
+- kind: outcome
+  data:
+    id: ep_out_fcd_strive
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 9, spirit: 7 }
+      setFlags: [self_taught]
+    textVariants:
+      - text: "你把羡慕藏进草稿纸里，期末捧回一张三好学生奖状。父亲把它端端正正贴在客厅最亮的那面墙上。"
+    attributionNote: "早年的匮乏没有压垮你，反倒成了日后向上的燃料。"
+
+- kind: outcome
+  data:
+    id: ep_out_fcd_spoil
+    tier: scraping
+    weight: 10
+    effects:
+      add: { spirit: 3, family: -4, wealth: -3 }
+    textVariants:
+      - text: "父亲沉默地掏出攒了好久的私房钱替你买了单。多年以后你才明白，那天他少抽了整整三个月的烟。"
+    attributionNote: "年少不懂父母的沉重，往往要到自己成家后才品出滋味。"
+
+# 12. 情感与伴侣弧（起）：相识与现实条件拉扯（23-30岁）
+- kind: situation
+  data:
+    id: ep_love_meet_partner
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_love
+    arcStep: setup
+    title: 晚风里的那个人
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 23 }
+      - { op: ageLte, value: 31 }
+      - { op: yearGte, value: 2001 }
+      - { op: yearLte, value: 2033 }
+    weight: 68
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_lmp_b1
+        speaker: 林敏
+        text: "“家里给我介绍了条件不错的相亲对象，但我还是想听你一句实话——往后这几年，你打算留在这座城安家，还是继续四处闯？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_in }
+        sfx: chime
+      - id: ep_lmp_b2
+        text: "江风/湖风吹动衣角，一段感情能不能走到白头，往往不只看心动，更看两个人的方向与筹码。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: partner, emotion: hopeful, cameraMotion: slow_out }
+    textVariants:
+      - text: "路灯把两人的影子拉得很长，这是你第一次认真面对“两个人过一辈子”的重量。"
+    actionIds: [ep_act_love_commit, ep_act_love_practical, ep_act_love_solo]
+
+- kind: action
+  data:
+    id: ep_act_love_commit
+    label: 握紧对方的手，约定一起在这座城从零筑起小家
+    hintType: confident
+    valueTag: 笃定
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_love_commit_warm, ep_out_love_commit_test]
+
+- kind: action
+  data:
+    id: ep_act_love_practical
+    label: 听父母意见优先考虑门当户对的稳妥联姻
+    hintType: safe
+    valueTag: 务实
+    costs: {}
+    outcomeIds: [ep_out_love_practical_ok]
+
+- kind: action
+  data:
+    id: ep_act_love_solo
+    label: 坦言眼下事业未稳，不想耽误对方，选择先独自赶路
+    hintType: chance
+    valueTag: 独行
+    costs: {}
+    outcomeIds: [ep_out_love_solo_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_love_commit_warm
+    tier: triumph
+    weight: 9
+    effects:
+      add: { family: 12, spirit: 10, health: 4 }
+      setTags: [mar:married]
+      setFlags: [true_love_marriage]
+      updatePeople:
+        - { id: partner_lin, name: 林敏, role: 伴侣, ageOffset: -1, statusTag: 新婚同心, bondDelta: 32, portraitKey: partner, note: "温柔却有主见，愿意陪你从一碗热汤面开始过日子。" }
+    textVariants:
+      - text: "你们没办铺张的酒席，只请最亲近的家人吃了一顿热腾腾的饭。往后不管外面多大风雪，推开门总有一盏等你回家的灯。"
+    attributionNote: "找到一个愿意并肩扛事的伴侣，是普通人对抗时代颠簸最好的锚。"
+
+- kind: outcome
+  data:
+    id: ep_out_love_commit_test
+    tier: scraping
+    weight: 5
+    effects:
+      add: { family: 5, wealth: -6, spirit: 4 }
+      setTags: [mar:married]
+      updatePeople:
+        - { id: partner_lin, name: 林敏, role: 伴侣, ageOffset: -1, statusTag: 磨合过日子, bondDelta: 15, portraitKey: partner, note: "婚后柴米油盐里难免拌嘴，但关键时刻仍站在你这边。" }
+    textVariants:
+      - text: "彩礼、租房和两家人的习惯让婚前一波三折，好在你们终究牵着手迈过了门槛。"
+    attributionNote: "相爱容易，把两个原生家庭揉成一个新家却需要漫长的耐心。"
+
+- kind: outcome
+  data:
+    id: ep_out_love_practical_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 8, family: 6, spirit: -2 }
+      setTags: [mar:married]
+      updatePeople:
+        - { id: partner_lin, name: 沈舟, role: 伴侣, ageOffset: 1, statusTag: 门当户对, bondDelta: 12, portraitKey: partner, note: "踏实本分，话虽不算投机，却把家务与账目打理得井井有条。" }
+    textVariants:
+      - text: "你们像一对靠谱的合伙人，按部就班买房、添置家具。少了些轰轰烈烈，日子倒也过得平顺体面。"
+    attributionNote: "务实联结换来了生活抗风险能力，只是心底偶尔会掠过一点未竟的念想。"
+
+- kind: outcome
+  data:
+    id: ep_out_love_solo_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 6, knowledge: 5, wealth: 6, family: -3 }
+      setFlags: [chose_solo_youth]
+    textVariants:
+      - text: "你们在路口礼貌道别。那之后你把全部精力投进了工作与自己，自由而清醒，只是过年回家总要应付亲戚的追问。"
+    attributionNote: "不将就换来了绝对的自我掌控，也意味着独自承担所有冷暖。"
+
+# 13. 情感与伴侣弧（转）：婚后柴米与分歧（32-42岁）
+- kind: situation
+  data:
+    id: ep_love_marriage_storm
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_love
+    arcStep: twist
+    title: 凌晨两点没关的客厅灯
+    sceneKey: home-sunset
+    speakerId: partner_lin
+    conditions:
+      - { op: hasTag, tag: mar:married }
+      - { op: personAlive, personId: partner_lin }
+      - { op: ageGte, value: 32 }
+      - { op: ageLte, value: 44 }
+    weight: 58
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_lms_b1
+        speaker: 伴侣
+        text: "“这半年你不是加班出差就是闷头算账，孩子发烧、家里漏水全是我一个人顶着。我们到底是在过日子，还是在合租？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: sad, cameraMotion: slow_in }
+        sfx: rain
+    textVariants:
+      - text: "客厅茶几上放着凉透的晚饭，这是婚后最尖锐的一次疲惫爆发。"
+    actionIds: [ep_act_lms_mend, ep_act_lms_work_first, ep_act_lms_deep_talk]
+
+- kind: action
+  data:
+    id: ep_act_lms_mend
+    label: 主动推掉应酬、调整工作节奏，把一半家务和陪伴扛回来
+    hintType: safe
+    valueTag: 护家
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_lms_mend_warm]
+
+- kind: action
+  data:
+    id: ep_act_lms_work_first
+    label: 忍不住争辩自己拼命挣钱也是为了这个家，不肯放慢事业脚步
+    hintType: risky
+    valueTag: 执拗
+    costs: {}
+    outcomeIds: [ep_out_lms_cold]
+
+- kind: action
+  data:
+    id: ep_act_lms_deep_talk
+    label: 冷静坐下来一起重算家庭账本、请保姆或长辈搭把手，重新分工
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 家庭积蓄或深厚羁绊
+    costs: { wealth: -5 }
+    requirements:
+      - op: any
+        args:
+          - { op: attrGte, attr: wealth, value: 48 }
+          - { op: personBondGte, personId: partner_lin, value: 55 }
+    unavailableReason: 需要足够家底或深厚伴侣信任才能平和重组分工
+    outcomeIds: [ep_out_lms_team_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_lms_mend_warm
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 10, health: 5, spirit: 6 }
+      updatePeople: [{ id: partner_lin, statusTag: 相濡以沫, bondDelta: 18 }]
+    textVariants:
+      - text: "那天晚上你们聊到天快亮。你辞掉了没意义的酒局，每周留出两天早早回家做饭，屋里的笑声渐渐回来了。"
+    attributionNote: "愿意为爱人放慢半步，守住了后半生最暖的避风港。"
+
+- kind: outcome
+  data:
+    id: ep_out_lms_cold
+    tier: costly
+    weight: 10
+    effects:
+      add: { wealth: 6, family: -10, spirit: -6 }
+      updatePeople: [{ id: partner_lin, statusTag: 渐生嫌隙, bondDelta: -20 }]
+    textVariants:
+      - text: "争吵没有赢家，从那以后家里很少再大声说话，只剩下客气而冰冷的沉默。"
+    attributionNote: "赢了道理、保了业绩，却悄悄弄丢了屋里的温度。"
+
+- kind: outcome
+  data:
+    id: ep_out_lms_team_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 12, spirit: 10, wealth: 4 }
+      updatePeople: [{ id: partner_lin, statusTag: 彼此托底, bondDelta: 24 }]
+    textVariants:
+      - text: "你们把焦虑摊在灯下逐条拆解，花钱买回了喘息的时间。经此一役，两个人的默契比新婚时更深。"
+    attributionNote: "成熟的婚姻不是没有矛盾，而是能一起把压力拆成两份扛。"
+
+# 14. 家庭与亲情弧（转）：父母重病与照护撕扯（40-56岁，最戳心真实两难！）
+- kind: situation
+  data:
+    id: ep_fam_parents_illness
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: twist
+    title: 医院走廊里的化验单
+    sceneKey: home-sunset
+    speakerId: mother
+    conditions:
+      - { op: ageGte, value: 40 }
+      - { op: ageLte, value: 58 }
+      - { op: any, args: [{ op: personAlive, personId: father }, { op: personAlive, personId: mother }] }
+    weight: 72
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_fpi_b1
+        speaker: 母亲
+        text: "“医生说这回手术和后续康复得花一大笔钱，还得有人天天守在床前照应。你爸怕拖累你，刚刚还在病房里闹着要出院……”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: sad, cameraMotion: slow_in }
+        sfx: rain
+      - id: ep_fpi_b2
+        text: "消毒水味弥漫在走廊里。你突然惊觉，小时候觉得高大无比的父母，如今背已经驼得那样明显。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: father, emotion: solemn, cameraMotion: slow_out }
+    textVariants:
+      - text: "手里的缴费单、请假条和公司催命的消息同时响起，这是中年最沉重的一道考题。"
+    actionIds: [ep_act_fpi_all_in, ep_act_fpi_hire_care, ep_act_fpi_conservative]
+
+- kind: action
+  data:
+    id: ep_act_fpi_all_in
+    label: 请长假亲自守在病床前，花光积蓄也要用最好的药
+    hintType: costly
+    valueTag: 尽孝
+    costs: { wealth: -16, health: -7 }
+    outcomeIds: [ep_out_fpi_allin_ok]
+
+- kind: action
+  data:
+    id: ep_act_fpi_hire_care
+    label: 花钱请专业护工并托人找专家，自己保住工作周末日夜陪伴
+    hintType: confident
+    valueTag: 周全
+    unlockBadge: 家底与人脉托底
+    costs: { wealth: -10 }
+    requirements:
+      - op: any
+        args:
+          - { op: attrGte, attr: wealth, value: 52 }
+          - { op: attrGte, attr: network, value: 52 }
+    unavailableReason: 需要足够家底或医疗人脉才能兼顾专业照护与工作
+    outcomeIds: [ep_out_fpi_hire_triumph]
+
+- kind: action
+  data:
+    id: ep_act_fpi_conservative
+    label: 选择医保内保守治疗方案，尽量不把自家日子拖垮
+    hintType: safe
+    valueTag: 现实
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_fpi_cons_regret]
+
+- kind: outcome
+  data:
+    id: ep_out_fpi_allin_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 15, spirit: 6, health: -4 }
+      setFlags: [cared_for_parents, supported_family_crisis]
+      updatePeople: [{ id: father, statusTag: 康复休养, bondDelta: 22 }, { id: mother, bondDelta: 20 }]
+    textVariants:
+      - text: "你在折叠床上睡了四十天，瘦了一大圈，工作也错失了晋升。但出院那天父亲扶着你的胳膊走出医院大门，你觉得一切都值了。"
+    attributionNote: "钱没了还能再挣，亲人在世时的尽心却只有这一次机会。"
+
+- kind: outcome
+  data:
+    id: ep_out_fpi_hire_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 14, spirit: 10, health: 2 }
+      setFlags: [cared_for_parents, supported_family_crisis]
+      updatePeople: [{ id: father, statusTag: 稳步康复, bondDelta: 20 }, { id: mother, bondDelta: 18 }]
+    textVariants:
+      - text: "多年攒下的积蓄和人脉在这一刻成了最硬的盾牌——手术顺利、护理妥帖，你既守住了父母的平安，也没丢掉自己的岗位。"
+    attributionNote: "前半生所有的节俭与积累，在这一刻露出了它最温柔的意义。"
+
+- kind: outcome
+  data:
+    id: ep_out_fpi_cons_regret
+    tier: costly
+    weight: 10
+    effects:
+      add: { family: -6, spirit: -8 }
+      updatePeople: [{ id: father, statusTag: 年迈体弱, bondOverride: indebted }]
+    textVariants:
+      - text: "父母嘴上一直说“省点钱、别耽误你”，可看着他们出院后依然步履蹒跚，那份隐隐的亏欠从此埋在了你心底。"
+    attributionNote: "现实的账本算清了，心里的账却常常要背很多年。"
+
+# 15. 五十岁知天命：重游旧地与时代回望（48-62岁）
+- kind: situation
+  data:
+    id: ep_late_revisit_old_place
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_migration
+    arcStep: resolve
+    title: 重回童年那条老街
+    sceneKey: wuhan-courtyard
+    conditions:
+      - { op: ageGte, value: 48 }
+      - { op: ageLte, value: 64 }
+    weight: 55
+    maxPerLife: 1
+    minGapMonths: 18
+    beats:
+      - id: ep_lro_b1
+        text: "五十多岁的一个傍晚，你路过童年住过的那片老院/老水巷。拆迁改造的围挡外，几棵老梧桐和香樟还在，只是当年并肩走路的人已各奔东西。"
+        visual: { mode: card_stage, bgAsset: ./stage/wuhan-1978-courtyard.jpg, emotion: warm, cameraMotion: slow_out }
+        sfx: chime
+    textVariants:
+      - text: "夕阳把老墙染成温暖的琥珀色，你想怎么安放接下来的后半程？"
+    actionIds: [ep_act_late_pass_torch, ep_act_late_enjoy_life, ep_act_late_keep_working]
+
+- kind: action
+  data:
+    id: ep_act_late_pass_torch
+    label: 把手艺、经验或家风慢慢传给晚辈，退居幕后做定海神针
+    hintType: safe
+    valueTag: 传承
+    costs: {}
+    outcomeIds: [ep_out_late_torch_ok]
+
+- kind: action
+  data:
+    id: ep_act_late_enjoy_life
+    label: 趁腿脚还利索，和老伴或旧友去看看年轻时没去过的山海
+    hintType: confident
+    valueTag: 自在
+    costs: { wealth: -6 }
+    outcomeIds: [ep_out_late_travel_ok]
+
+- kind: action
+  data:
+    id: ep_act_late_keep_working
+    label: 舍不得闲下来，继续再拼几年替家里多攒一层厚垫子
+    hintType: chance
+    valueTag: 操劳
+    costs: { health: -6 }
+    outcomeIds: [ep_out_late_work_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_late_torch_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 10, spirit: 9, health: 4 }
+      updatePeople: [{ id: partner_lin, bondDelta: 10 }]
+    textVariants:
+      - text: "你不再事事冲在最前头，而是学会泡一壶茶听年轻人讲新世界的故事。岁月在你脸上刻了皱纹，也给了你难得的通透。"
+    attributionNote: "学会退场，是人生后半程最体面的智慧。"
+
+- kind: outcome
+  data:
+    id: ep_out_late_travel_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 14, health: 8, family: 6 }
+      updatePeople: [{ id: partner_lin, bondDelta: 14 }]
+    textVariants:
+      - text: "火车穿过山谷与海岸，你在夕阳里按下快门，突然觉得前半生那些急匆匆赶过的路，终于在此刻真正属于了自己。"
+    attributionNote: "生活不只是账本和头衔，还有留给自己的风和晚霞。"
+
+- kind: outcome
+  data:
+    id: ep_out_late_work_ok
+    tier: scraping
+    weight: 10
+    effects:
+      add: { wealth: 12, health: -5, spirit: 2 }
+    textVariants:
+      - text: "存折上的数字又厚了一截，只是入冬时膝盖和血压开始提醒你：人终究拗不过岁月。"
+    attributionNote: "勤劳了一辈子的惯性，让你直到花甲之年仍惦记着替家人挡风。"
+
+# 16. 晚年灯火与回忆整理（65-82岁）
+- kind: situation
+  data:
+    id: ep_late_twilight_archive
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: resolve
+    title: 抽屉深处的旧相册
+    sceneKey: home-sunset
+    conditions:
+      - { op: ageGte, value: 65 }
+      - { op: ageLte, value: 84 }
+    weight: 65
+    maxPerLife: 1
+    minGapMonths: 24
+    beats:
+      - id: ep_lta_b1
+        text: "一个晴朗的午后，你翻出抽屉最底层的铁皮盒：发黄的准考证、老厂工作证、泛白的车票，还有几张早已卷边的全家福。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_lta_b2
+        text: "窗外楼下传来孩童的笑声，像极了半个多世纪前你刚推开家门的那一年。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, emotion: calm, cameraMotion: slow_out }
+    textVariants:
+      - text: "回望这一生，你把铁皮盒里的故事讲给了谁听？"
+    actionIds: [ep_act_twilight_family, ep_act_twilight_write, ep_act_twilight_peace]
+
+- kind: action
+  data:
+    id: ep_act_twilight_family
+    label: 趁节假日叫齐一家老小，在饭桌上笑着细数当年旧事
+    hintType: safe
+    valueTag: 团圆
+    costs: {}
+    outcomeIds: [ep_out_twilight_family_ok]
+
+- kind: action
+  data:
+    id: ep_act_twilight_write
+    label: 戴上老花镜，把这一生走过的路一页页写进回忆录
+    hintType: confident
+    valueTag: 留痕
+    costs: {}
+    outcomeIds: [ep_out_twilight_write_ok]
+
+- kind: action
+  data:
+    id: ep_act_twilight_peace
+    label: 轻轻合上盒子，去江边/运河边吹吹晚风，一切随缘释怀
+    hintType: safe
+    valueTag: 释然
+    costs: {}
+    outcomeIds: [ep_out_twilight_peace_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_twilight_family_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 10, spirit: 10, health: 4 }
+    textVariants:
+      - text: "满屋热气和笑声里，你突然觉得这一生所有的奔波、遗憾与咬牙坚持，都稳稳落进了眼前的烟火气里。"
+    attributionNote: "人间最暖的句点，莫过于灯火可亲、有人记得你的名字。"
+
+- kind: outcome
+  data:
+    id: ep_out_twilight_write_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 6, spirit: 12 }
+    textVariants:
+      - text: "钢笔划过纸页沙沙作响，你写下那年推开门时的心情，也写下那些陪你走过一程又一程的活生生的人。"
+    attributionNote: "写下来的不只是个人生平，更是一个时代普通人的真实注脚。"
+
+- kind: outcome
+  data:
+    id: ep_out_twilight_peace_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 12, health: 6 }
+    textVariants:
+      - text: "晚风拂过水面，波光碎成一片金黄。你笑着轻轻叹了口气——这趟人间，终究没有白来。"
+    attributionNote: "与岁月和解的那一刻，所有的得失都有了安稳的重量。"
+
+# ============================================================
+# 补充高两难通用时代切片处境（确保 1978 武汉 & 1998 苏州全生命周期 20+ 处境饱满无空窗）
+# ============================================================
+
+# 17. 15-17岁 少年挚友与第一次义气考验
+- kind: situation
+  data:
+    id: ep_youth_friend_pact
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: build
+    title: 放学路上的汽水与约定
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 15 }
+      - { op: ageLte, value: 17 }
+    weight: 42
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_yfp_b1
+        speaker: 发小
+        text: "“咱们这代人哪能一辈子困在一条小巷里？等以后长大了，咱俩要么一起干番大事，要么谁发达了拉兄弟一把！”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: friend, emotion: hopeful, cameraMotion: slow_in }
+        sfx: chime
+    textVariants:
+      - text: "夕阳把路边小卖部的招牌照得通红，少年人的豪言壮语轻得像风，却又重得能记住半辈子。"
+    actionIds: [ep_act_yfp_swear, ep_act_yfp_study_together]
+
+- kind: action
+  data:
+    id: ep_act_yfp_swear
+    label: 碰瓶立约，往后无论走到哪座城都要互相帮衬
+    hintType: safe
+    valueTag: 义气
+    costs: {}
+    outcomeIds: [ep_out_yfp_swear_ok]
+
+- kind: action
+  data:
+    id: ep_act_yfp_study_together
+    label: 拉着他一起去图书馆/自习室，约定用本事说话
+    hintType: confident
+    valueTag: 砥砺
+    costs: {}
+    outcomeIds: [ep_out_yfp_study_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_yfp_swear_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 7, spirit: 6 }
+      updatePeople:
+        - { id: friend_qiang, name: 阿强, role: 发小, ageOffset: 0, statusTag: 少年挚友, bondDelta: 15, portraitKey: friend, note: "年少时一起喝汽水吹牛的发小，脾气直爽重义气。" }
+    textVariants:
+      - text: "两只玻璃瓶清脆一碰，你们都信自己能走出一条大路。"
+    attributionNote: "年少结下的真心交情，会在成年后的冷风里显得格外珍贵。"
+
+- kind: outcome
+  data:
+    id: ep_out_yfp_study_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 7, network: 5, spirit: 5 }
+      updatePeople:
+        - { id: friend_qiang, name: 阿强, role: 发小, ageOffset: 0, statusTag: 同窗共勉, bondDelta: 12, portraitKey: friend, note: "被你拉着一起啃书的发小，后来成了彼此最信任的商量对象。" }
+    textVariants:
+      - text: "你们在闷热的夏夜互相抽背重点、分享笔记，这段并肩努力的日子成了往后最亮的底片。"
+    attributionNote: "彼此托举的同路人，让孤单的爬坡路轻快了许多。"
+
+# 18. 28-34岁 师父/前辈的提携与人情站队
+- kind: situation
+  data:
+    id: ep_career_mentor_choice
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: build
+    title: 车间/办公室里的暗流
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 28 }
+      - { op: ageLte, value: 35 }
+    weight: 48
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ep_cmc_b1
+        speaker: 老周师傅
+        text: "“上面要提一个主管，新来的空降领导拉你进他那组，可老班底这边正缺人顶住老项目。你小子得想清楚，站哪头都有代价。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: mentor, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "职场的晋升从来不只是埋头干活，人情、立场与时机在这一刻交缠在一起。"
+    actionIds: [ep_act_cmc_new_boss, ep_act_cmc_loyal, ep_act_cmc_deliver]
+
+- kind: action
+  data:
+    id: ep_act_cmc_new_boss
+    label: 顺势加入新领导的新业务线，抢占上升通道
+    hintType: chance
+    valueTag: 借势
+    costs: {}
+    outcomeIds: [ep_out_cmc_new_triumph, ep_out_cmc_new_costly]
+
+- kind: action
+  data:
+    id: ep_act_cmc_loyal
+    label: 守在老团队把旧项目做稳，绝不背刺带过自己的前辈
+    hintType: safe
+    valueTag: 忠义
+    costs: {}
+    outcomeIds: [ep_out_cmc_loyal_ok]
+
+- kind: action
+  data:
+    id: ep_act_cmc_deliver
+    label: 拿出一份谁也挑不出毛病的技术/业务方案，靠硬实力让两边都用你
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 专业硬实力
+    costs: { health: -3 }
+    requirements: [{ op: attrGte, attr: knowledge, value: 50 }]
+    unavailableReason: 需要过硬的专业积累才能超脱派系站稳脚跟
+    outcomeIds: [ep_out_cmc_deliver_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_cmc_new_triumph
+    tier: triumph
+    weight: 7
+    effects:
+      add: { wealth: 12, network: 8, spirit: 5 }
+    textVariants:
+      - text: "新业务很快成了公司重点，你顺理成章升了职，只是老同事茶水间见了你，话比从前少了些。"
+    attributionNote: "看准风向借势而上，加快了晋升，也付出了旧情疏远的代价。"
+
+- kind: outcome
+  data:
+    id: ep_out_cmc_new_costly
+    tier: costly
+    weight: 6
+    effects:
+      add: { network: -4, spirit: -5 }
+    textVariants:
+      - text: "新业务半年后遇冷被裁撤，你两头落空，不得不重新从边缘岗位一点点熬起。"
+    attributionNote: "押注他人风口时，一旦风停，最先淋雨的是追随者。"
+
+- kind: outcome
+  data:
+    id: ep_out_cmc_loyal_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 8, spirit: 7, wealth: 4 }
+      updatePeople: [{ id: mentor_zhou, name: 老周师傅, role: 师父, ageOffset: 22, statusTag: 退休老前辈, bondDelta: 14, portraitKey: mentor, note: "一辈子认死理也认人品的老前辈。" }]
+    textVariants:
+      - text: "虽然错过了最快那班车，但你的厚道口碑在圈子里传开了，老前辈退下来前把最核心的客户资源交到了你手里。"
+    attributionNote: "慢一点的路，往往因为人品背书而走得更远。"
+
+- kind: outcome
+  data:
+    id: ep_out_cmc_deliver_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, knowledge: 6, network: 9, spirit: 9 }
+    textVariants:
+      - text: "你连熬三个周末交出无懈可击的方案，新旧两边都不得不服。那一天起，你在单位真正有了不可替代的位置。"
+    attributionNote: "个人硬积累，是职场里唯一不看别人脸色就能兑现的筹码。"
+
+# 19. 44-52岁 孩子/晚辈教育与托举的轮回
+- kind: situation
+  data:
+    id: ep_fam_next_gen
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: resolve
+    title: 书桌前的下一代
+    sceneKey: home-sunset
+    conditions:
+      - { op: ageGte, value: 44 }
+      - { op: ageLte, value: 54 }
+    weight: 52
+    maxPerLife: 1
+    minGapMonths: 16
+    beats:
+      - id: ep_fng_b1
+        text: "家里晚辈/孩子到了升学抉择的年纪。看着那张熟悉的志愿表，你忽然像在镜子里看见了三十年前的自己和父母。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "上一代托举过你，如今轮到你站在后面决定怎么推这一把。"
+    actionIds: [ep_act_fng_invest, ep_act_fng_respect]
+
+- kind: action
+  data:
+    id: ep_act_fng_invest
+    label: 倾力投入家底，替晚辈铺一条更宽、更少吃苦的路
+    hintType: costly
+    valueTag: 托举
+    costs: { wealth: -12 }
+    outcomeIds: [ep_out_fng_invest_ok]
+
+- kind: action
+  data:
+    id: ep_act_fng_respect
+    label: 留住自己的养老底气，鼓励晚辈按自己的志向去闯
+    hintType: safe
+    valueTag: 放手
+    costs: {}
+    outcomeIds: [ep_out_fng_respect_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_fng_invest_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 11, spirit: 6, wealth: -4 }
+    textVariants:
+      - text: "你把大半积蓄化作了托举的台阶。看着年轻的背影比当年的自己走得更远，你打心底里感到欣慰。"
+    attributionNote: "中国家庭的接力棒，就是这样一代接一代默默递出去的。"
+
+- kind: outcome
+  data:
+    id: ep_out_fng_respect_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 6, spirit: 8, health: 4 }
+    textVariants:
+      - text: "你笑着拍拍他的肩：“路得自己走才算自己的，家里永远给你留碗热饭。”两代人都松快了许多。"
+    attributionNote: "不过度捆绑的爱，让晚辈自在，也让自己安稳。"
+
+# 20. 56-68岁 退休交接与健康警钟
+- kind: situation
+  data:
+    id: ep_late_retire_health
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: resolve
+    title: 告别工位的那一天
+    sceneKey: wuhan-courtyard
+    conditions:
+      - { op: ageGte, value: 56 }
+      - { op: ageLte, value: 68 }
+    weight: 56
+    maxPerLife: 1
+    minGapMonths: 18
+    beats:
+      - id: ep_lrh_b1
+        text: "最后一天交完工作证，外面的阳光格外刺眼。忙了大半辈子，明天早上突然不用赶早班车了，心里既轻松又空落落的。"
+        visual: { mode: card_stage, bgAsset: ./stage/wuhan-1978-courtyard.jpg, emotion: calm, cameraMotion: slow_out }
+        sfx: chime
+    textVariants:
+      - text: "人生进入真正的慢板，你打算怎样度过退休后的清晨？"
+    actionIds: [ep_act_lrh_exercise, ep_act_lrh_community]
+
+- kind: action
+  data:
+    id: ep_act_lrh_exercise
+    label: 规律作息、晨练调理身体，把前半生透支的健康补回来
+    hintType: safe
+    valueTag: 养生
+    costs: {}
+    outcomeIds: [ep_out_lrh_exercise_ok]
+
+- kind: action
+  data:
+    id: ep_act_lrh_community
+    label: 加入社区兴趣班或老友茶局，保持与世界的连接
+    hintType: safe
+    valueTag: 烟火
+    costs: {}
+    outcomeIds: [ep_out_lrh_community_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_lrh_exercise_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { health: 14, spirit: 6 }
+    textVariants:
+      - text: "每天清晨沿着江滩/护城河走上五千步，气色渐渐红润起来，体检单上的箭头少了一大半。"
+    attributionNote: "晚年最大的福气，是自己能稳稳照顾好自己的身体。"
+
+- kind: outcome
+  data:
+    id: ep_out_lrh_community_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 10, network: 6, health: 5 }
+    textVariants:
+      - text: "下棋、唱戏、写字、喝茶，你在街坊和老同事中间重新找到了热闹，日子过得有滋有味。"
+    attributionNote: "有人说话、有事挂念，晚年的光阴便不会冷清。"

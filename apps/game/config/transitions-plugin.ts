@@ -10,18 +10,37 @@ export function transitionsStaticPlugin(transitionsDir: string, outDir: string):
   }, next: () => void) => {
     const rawUrl = (req.url ?? "").split("?")[0] ?? "";
     const clean = decodeURIComponent(rawUrl).replace(/^\/+/, "");
-    if (!clean.startsWith("transitions/")) return next();
-    const rel = clean.slice("transitions/".length);
-    if (rel.includes("..")) {
-      res.statusCode = 403;
-      res.end("Forbidden");
-      return;
+    const publicRoot = path.dirname(transitionsDir);
+    let filePath: string | null = null;
+    if (clean.startsWith("transitions/")) {
+      const rel = clean.slice("transitions/".length);
+      if (rel.includes("..")) {
+        res.statusCode = 403;
+        res.end("Forbidden");
+        return;
+      }
+      filePath = path.join(transitionsDir, rel);
+    } else if (clean.startsWith("stage/") || clean === "app-icon.jpg") {
+      if (clean.includes("..")) {
+        res.statusCode = 403;
+        res.end("Forbidden");
+        return;
+      }
+      filePath = path.join(publicRoot, clean);
+    } else {
+      return next();
     }
-    const filePath = path.join(transitionsDir, rel);
-    if (!existsSync(filePath)) return next();
+    if (!filePath || !existsSync(filePath)) return next();
     const stat = statSync(filePath);
     const ext = path.extname(filePath).toLowerCase();
-    const mime = ext === ".mp4" ? "video/mp4" : ext === ".jpg" ? "image/jpeg" : "text/plain; charset=utf-8";
+    const mime =
+      ext === ".mp4"
+        ? "video/mp4"
+        : ext === ".jpg" || ext === ".jpeg"
+          ? "image/jpeg"
+          : ext === ".png"
+            ? "image/png"
+            : "text/plain; charset=utf-8";
     res.setHeader("Content-Type", mime);
     res.setHeader("Accept-Ranges", "bytes");
     const range = req.headers.range;
@@ -58,11 +77,26 @@ export function transitionsStaticPlugin(transitionsDir: string, outDir: string):
       server.middlewares.use(serveFile);
     },
     closeBundle() {
-      if (!existsSync(transitionsDir)) return;
-      const dest = path.join(outDir, "transitions");
-      mkdirSync(dest, { recursive: true });
-      for (const file of readdirSync(transitionsDir)) {
-        copyFileSync(path.join(transitionsDir, file), path.join(dest, file));
+      const publicRoot = path.dirname(transitionsDir);
+      if (existsSync(transitionsDir)) {
+        const dest = path.join(outDir, "transitions");
+        mkdirSync(dest, { recursive: true });
+        for (const file of readdirSync(transitionsDir)) {
+          copyFileSync(path.join(transitionsDir, file), path.join(dest, file));
+        }
+      }
+      const stageDir = path.join(publicRoot, "stage");
+      if (existsSync(stageDir)) {
+        const stageDest = path.join(outDir, "stage");
+        mkdirSync(stageDest, { recursive: true });
+        for (const file of readdirSync(stageDir)) {
+          copyFileSync(path.join(stageDir, file), path.join(stageDest, file));
+        }
+      }
+      const iconSrc = path.join(publicRoot, "app-icon.jpg");
+      if (existsSync(iconSrc)) {
+        mkdirSync(outDir, { recursive: true });
+        copyFileSync(iconSrc, path.join(outDir, "app-icon.jpg"));
       }
     },
   };

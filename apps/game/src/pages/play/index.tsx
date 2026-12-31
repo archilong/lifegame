@@ -1,430 +1,564 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { View, Text, ScrollView } from "@tarojs/components";
-import Taro, { useDidShow } from "@tarojs/taro";
-import { ATTR_KEYS, ATTR_LABELS } from "@lifegame/schema";
-import type { PlaybackPlan, ResolutionResult, LifeSession } from "@lifegame/schema";
-import { tagLabel } from "@lifegame/engine";
-import { content, getChoices, chooseAndAdvance, proceedNextChoice } from "../../services/game-service";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Taro from "@tarojs/taro";
+import type {
+  KeyPerson,
+  LifeSession,
+  ResolutionResult,
+  StageBeat,
+  StageVisual,
+} from "@lifegame/schema";
+import { LandscapeGuard } from "../../components/LandscapeGuard";
+import { StageViewport } from "../../components/StageViewport";
+import { ArchiveJournalModal } from "../../components/ArchiveJournalModal";
+import {
+  chooseAndAdvance,
+  content,
+  getChoices,
+  proceedNextChoice,
+} from "../../services/game-service";
+import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession, saveSession } from "../../services/storage";
-import { platformStorage, getSessionHolder } from "../../services/platform-storage";
-import PageHeader from "../../components/PageHeader";
-import BottomActionBar from "../../components/BottomActionBar";
-import { useBackOverlay } from "../../hooks/useBackOverlay";
-import {
-  backController,
-  setActiveExitConfirmRequester,
-  setActivePlaySaver,
-} from "../../services/navigation-service";
-import {
-  buildOutroPlan,
-  buildPlanByVideoId,
-  buildPlanForResult,
-  summarizeResult,
-} from "../../services/transition-service";
-import VideoTransitionOverlay from "../../components/VideoTransitionOverlay";
+import { isAudioMuted, playSfx, setAudioMuted, unlockAudio } from "../../services/sfx-service";
+
+type StagePhase = "opening" | "situation" | "choosing" | "result";
+
+function seasonOfMonth(monthStr: string): string {
+  const m = Number(monthStr.split("-")[1] ?? "6");
+  if (m >= 3 && m <= 5) return "春";
+  if (m >= 6 && m <= 8) return "夏";
+  if (m >= 9 && m <= 11) return "秋";
+  return "冬";
+}
+
+function defaultBgForSession(session: LifeSession, sceneKey?: string): string {
+  if (sceneKey === "home-sunset") return "./stage/era-home-sunset.jpg";
+  if (sceneKey === "street-evening") return "./stage/era-street-evening.jpg";
+  if (sceneKey === "suzhou-canal") return "./stage/suzhou-1998-canal.jpg";
+  if (sceneKey === "wuhan-courtyard") return "./stage/wuhan-1978-courtyard.jpg";
+  if (session.state.locationId === "suzhou") return "./stage/suzhou-1998-canal.jpg";
+  return "./stage/wuhan-1978-courtyard.jpg";
+}
+
+function resolveActor(session: LifeSession, actorKey?: string): KeyPerson | null {
+  if (!actorKey) return null;
+  const people = session.state.people ?? [];
+  const exact = people.find((p) => p.id === actorKey || p.portraitKey === actorKey);
+  if (exact) return exact;
+  if (actorKey === "friend") return people.find((p) => p.role.includes("发小")) ?? null;
+  if (actorKey === "partner") return people.find((p) => p.role === "伴侣") ?? null;
+  if (actorKey === "mentor") return people.find((p) => p.role === "师父") ?? null;
+  return null;
+}
+
+function buildSituationBeats(session: LifeSession): StageBeat[] {
+  const sit = session.currentSituation;
+  if (!sit) return [];
+  if (sit.beats && sit.beats.length > 0) {
+    return sit.beats;
+  }
+  return [
+    {
+      id: `${sit.id}_default`,
+      text: session.currentSituationText,
+      visual: {
+        mode: "card_stage",
+        bgAsset: defaultBgForSession(session, sit.sceneKey),
+        actorAsset: sit.speakerId,
+        emotion: "calm",
+        cameraMotion: "slow_in",
+      },
+      sfx: "paper",
+    },
+  ];
+}
+
+function buildResultBeats(session: LifeSession, res: ResolutionResult): StageBeat[] {
+  if (res.outcomeBeats && res.outcomeBeats.length > 0) {
+    return res.outcomeBeats;
+  }
+  const beats: StageBeat[] = [
+    {
+      id: `res_${res.outcomeId}_1`,
+      text: res.text,
+      visual: {
+        mode: "card_stage",
+        bgAsset: defaultBgForSession(session),
+        emotion: res.outcomeTier === "costly" ? "sad" : res.outcomeTier === "triumph" ? "hopeful" : "warm",
+        cameraMotion: "slow_out",
+      },
+      sfx: "stamp",
+    },
+  ];
+  if (res.attributionNote) {
+    beats.push({
+      id: `res_${res.outcomeId}_2`,
+      text: res.attributionNote,
+      visual: {
+        mode: "card_stage",
+        bgAsset: defaultBgForSession(session),
+        emotion: "calm",
+        cameraMotion: "slow_in",
+      },
+      sfx: "paper",
+    });
+  }
+  if (res.delayedTriggered && res.delayedTriggered.length > 0) {
+    for (let i = 0; i < res.delayedTriggered.length; i++) {
+      const d = res.delayedTriggered[i]!;
+      beats.push({
+        id: `res_delay_${i}`,
+        speaker: "岁月回响",
+        text: d.note,
+        visual: {
+          mode: "card_stage",
+          bgAsset: "./stage/era-home-sunset.jpg",
+          emotion: "warm",
+          cameraMotion: "slow_in",
+        },
+        sfx: "chime",
+      });
+    }
+  }
+  return beats;
+}
 
 export default function PlayPage() {
   const [session, setSession] = useState<LifeSession | null>(null);
-  const [fateOpen, setFateOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [goalOpen, setGoalOpen] = useState(false);
-  const [whyOpen, setWhyOpen] = useState(false);
+  const [phase, setPhase] = useState<StagePhase>("opening");
+  const [beats, setBeats] = useState<StageBeat[]>([]);
+  const [beatIdx, setBeatIdx] = useState(0);
+  const [typedLen, setTypedLen] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [fastSpeed, setFastSpeed] = useState(false);
+  const [muted, setMuted] = useState(isAudioMuted());
   const [lastResult, setLastResult] = useState<ResolutionResult | null>(null);
-  const [plan, setPlan] = useState<PlaybackPlan | null>(null);
-  const [outroPlan, setOutroPlan] = useState<PlaybackPlan | null>(null);
-  const [fateCards, setFateCards] = useState<
-    Array<{ situationTitle: string; actionLabel: string; text: string; month: string }>
-  >([]);
-  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
-  const lockRef = useRef(false);
-  const sessionRef = useRef<LifeSession | null>(null);
-  sessionRef.current = session;
-  const exitConfirmResolveRef = useRef<((ok: boolean) => void) | null>(null);
+  const [activeStampIdx, setActiveStampIdx] = useState<number | null>(null);
+  const [showJournal, setShowJournal] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const pendingEndedRef = useRef(false);
 
-  const settleExitConfirm = useCallback((ok: boolean) => {
-    const resolve = exitConfirmResolveRef.current;
-    exitConfirmResolveRef.current = null;
-    setExitConfirmOpen(false);
-    resolve?.(ok);
-  }, []);
-
+  // 初始化会话并准备开篇动画或恢复当前处境
   useEffect(() => {
-    setActiveExitConfirmRequester(
-      () =>
-        new Promise<boolean>((resolve) => {
-          exitConfirmResolveRef.current = resolve;
-          setExitConfirmOpen(true);
-        }),
-    );
-    setActivePlaySaver(() => {
-      const s = sessionRef.current;
-      if (s && !s.lifeCard && !s.state.ended) saveSession(platformStorage, s);
-    });
-    return () => {
-      setActiveExitConfirmRequester(null);
-      setActivePlaySaver(null);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (process.env.TARO_ENV !== "weapp") return;
-    if (session && !session.state.ended && !session.lifeCard) {
-      Taro.enableAlertBeforeUnload({ message: "退出本局？进度已保存" });
-    } else {
-      Taro.disableAlertBeforeUnload();
-    }
-    return () => {
-      Taro.disableAlertBeforeUnload();
-    };
-  }, [session, session?.state.ended, session?.lifeCard]);
-
-  useBackOverlay(exitConfirmOpen, () => settleExitConfirm(false));
-  useBackOverlay(fateOpen, () => setFateOpen(false));
-  useBackOverlay(drawerOpen, () => setDrawerOpen(false));
-  useBackOverlay(goalOpen, () => setGoalOpen(false));
-  useBackOverlay(whyOpen, () => setWhyOpen(false));
-  void backController;
-
-  useDidShow(() => {
-    let s = getSessionHolder().__lifegameSession ?? null;
-    if (!s) s = loadSession(platformStorage);
+    const holder = getSessionHolder();
+    const s = holder.__lifegameSession ?? loadSession(platformStorage);
     if (!s) {
-      Taro.redirectTo({ url: "/pages/career/index" });
+      Taro.reLaunch({ url: "/pages/index/index" });
       return;
     }
-    getSessionHolder().__lifegameSession = s;
-    setSession({ ...s });
-    try {
-      const raw = Taro.getStorageSync("lifegame:last-fate-cards");
-      if (raw && typeof raw === "string") setFateCards(JSON.parse(raw));
-      const introId = Taro.getStorageSync("lifegame:pending-intro-video");
-      if (introId && typeof introId === "string" && introId.length > 0) {
-        Taro.removeStorageSync("lifegame:pending-intro-video");
-        setPlan(buildPlanByVideoId(introId, "一段新的生涯开始了"));
-      }
-    } catch {
-      // ignore
-    }
-  });
-
-  if (!session)
-    return (
-      <View className="app-shell">
-        <PageHeader title="人生进行" />
-        <Text>载入中…</Text>
-      </View>
-    );
-
-  const views = session.currentSituation ? getChoices(session) : [];
-  const recentWorld = session.history.filter((h) => h.kind === "world").slice(-2);
-  const level = session.careerLevelId
-    ? content.careerLevels.find((l) => l.id === session.careerLevelId)
-    : undefined;
-
-  const onChoose = (actionId: string) => {
-    if (lockRef.current || plan || !session || session.state.ended) return;
-    lockRef.current = true;
-    const beforeAge = session.state.age;
-    const beforeLoc = session.state.locationId;
-    try {
-      const res = chooseAndAdvance(platformStorage, session, actionId);
-      Taro.setStorageSync("lifegame:last-result", JSON.stringify(res.result));
-      setLastResult(res.result);
-      const nextPlan = buildPlanForResult(beforeAge, beforeLoc, session, res.result);
-      setPlan(nextPlan);
-      setSession({ ...session });
-    } catch {
-      // 保持当前处境可重试
-    } finally {
-      setTimeout(() => {
-        lockRef.current = false;
-      }, 160);
-    }
-  };
-
-  const handleTransitionDone = () => {
-    if (outroPlan) {
-      setPlan(outroPlan);
-      setOutroPlan(null);
-      return;
-    }
-    setPlan(null);
-    const s = session;
-    if (s.state.ended) {
-      proceedNextChoice(platformStorage, s);
-      setSession({ ...s });
+    if (s.state.ended || s.lifeCard) {
+      holder.__lifegameSession = s;
       Taro.redirectTo({ url: "/pages/lifecard/index" });
       return;
     }
+    holder.__lifegameSession = s;
+    const isFresh = (() => {
+      try {
+        return Taro.getCurrentInstance().router?.params?.fresh === "1";
+      } catch {
+        return false;
+      }
+    })();
+
+    if (isFresh && s.state.choiceCount === 0 && s.state.featuredStartId) {
+      const ep = content.eraPacks.find((p) => p.id === s.state.eraPackId);
+      const start = ep?.featuredStarts.find((fs) => fs.id === s.state.featuredStartId);
+      if (start && start.openingBeats.length > 0) {
+        setSession({ ...s });
+        setPhase("opening");
+        setBeats(start.openingBeats);
+        setBeatIdx(0);
+        setTypedLen(0);
+        return;
+      }
+    }
+
     if (!s.currentSituation) {
       const out = proceedNextChoice(platformStorage, s);
-      if (out.fateCards.length > 0) {
-        setFateCards(out.fateCards);
-        Taro.setStorageSync("lifegame:last-fate-cards", JSON.stringify(out.fateCards));
-      }
       if (out.ended) {
         Taro.redirectTo({ url: "/pages/lifecard/index" });
         return;
       }
     }
     setSession({ ...s });
+    setPhase("situation");
+    setBeats(buildSituationBeats(s));
+    setBeatIdx(0);
+    setTypedLen(0);
+  }, []);
+
+  const currentBeat = beats[beatIdx] ?? null;
+  const fullText = currentBeat?.text ?? "";
+  const isTypingDone = typedLen >= fullText.length;
+
+  // 打字机逐字浮现效果
+  useEffect(() => {
+    if (phase === "choosing" || !currentBeat) return;
+    if (typedLen === 0 && currentBeat.sfx) {
+      playSfx(currentBeat.sfx);
+    }
+    if (typedLen >= fullText.length) return;
+    const stepMs = fastSpeed ? 14 : 28;
+    const timer = window.setTimeout(() => {
+      setTypedLen((prev) => Math.min(fullText.length, prev + 1));
+    }, stepMs);
+    return () => window.clearTimeout(timer);
+  }, [phase, currentBeat, typedLen, fullText, fastSpeed]);
+
+  const advanceNextSituation = useCallback(
+    (s: LifeSession) => {
+      const out = proceedNextChoice(platformStorage, s);
+      getSessionHolder().__lifegameSession = s;
+      if (out.ended || s.state.ended) {
+        Taro.redirectTo({ url: "/pages/lifecard/index" });
+        return;
+      }
+      setSession({ ...s });
+      setLastResult(null);
+      setActiveStampIdx(null);
+      setPhase("situation");
+      setBeats(buildSituationBeats(s));
+      setBeatIdx(0);
+      setTypedLen(0);
+    },
+    [],
+  );
+
+  const handleAdvanceBeat = useCallback(() => {
+    if (!session || phase === "choosing" || showJournal || showMenu) return;
+    unlockAudio();
+    setActiveStampIdx(null);
+
+    // AVG 黄金两段手感：正在打字时点击立即补全整句
+    if (!isTypingDone) {
+      setTypedLen(fullText.length);
+      return;
+    }
+
+    // 若还有下一句节拍
+    if (beatIdx + 1 < beats.length) {
+      playSfx("paper");
+      setBeatIdx((i) => i + 1);
+      setTypedLen(0);
+      return;
+    }
+
+    // 当前阶段最后一个节拍播完，无缝切换下一态
+    if (phase === "opening") {
+      advanceNextSituation(session);
+      return;
+    }
+    if (phase === "situation") {
+      playSfx("tap");
+      setPhase("choosing");
+      return;
+    }
+    if (phase === "result") {
+      if (pendingEndedRef.current || session.state.ended) {
+        Taro.redirectTo({ url: "/pages/lifecard/index" });
+        return;
+      }
+      advanceNextSituation(session);
+    }
+  }, [
+    session,
+    phase,
+    showJournal,
+    showMenu,
+    isTypingDone,
+    fullText.length,
+    beatIdx,
+    beats.length,
+    advanceNextSituation,
+  ]);
+
+  // 自动连播（剧集模式）或 autoAdvance 节拍自动推进
+  useEffect(() => {
+    if (phase === "choosing" || !currentBeat || !isTypingDone || showJournal || showMenu) return;
+    if (!autoPlay && !currentBeat.autoAdvance) return;
+    const waitMs = currentBeat.durationMs
+      ? Math.max(900, currentBeat.durationMs - fullText.length * 20)
+      : fastSpeed
+        ? 1100
+        : 1850;
+    const timer = window.setTimeout(() => {
+      handleAdvanceBeat();
+    }, waitMs);
+    return () => window.clearTimeout(timer);
+  }, [
+    phase,
+    currentBeat,
+    isTypingDone,
+    autoPlay,
+    fastSpeed,
+    showJournal,
+    showMenu,
+    fullText.length,
+    handleAdvanceBeat,
+  ]);
+
+  const choices = useMemo(() => {
+    if (!session || phase !== "choosing") return [];
+    return getChoices(session);
+  }, [session, phase]);
+
+  const handleChoose = (actionId: string) => {
+    if (!session) return;
+    unlockAudio();
+    playSfx("stamp");
+    const { result, ended } = chooseAndAdvance(platformStorage, session, actionId);
+    getSessionHolder().__lifegameSession = session;
+    pendingEndedRef.current = ended;
+    setSession({ ...session });
+    setLastResult(result);
+    setActiveStampIdx(null);
+    const resBeats = buildResultBeats(session, result);
+    setPhase("result");
+    setBeats(resBeats);
+    setBeatIdx(0);
+    setTypedLen(0);
   };
 
-  const rules = session.customConfig?.worldRules;
-  const isMuted = rules?.audio === "muted" || Boolean(Taro.getStorageSync("lifegame:video-muted"));
+  if (!session) return null;
+
+  const currentVisual: StageVisual = currentBeat?.visual ?? {
+    mode: "card_stage",
+    bgAsset: defaultBgForSession(session, session.currentSituation?.sceneKey),
+    actorAsset: session.currentSituation?.speakerId,
+    emotion: "calm",
+    cameraMotion: "slow_in",
+  };
+  const stageActor = resolveActor(session, currentVisual.actorAsset);
+  const yearNum = session.state.currentMonth.slice(0, 4);
+  const cityLabel =
+    content.locations.find((l) => l.id === session.state.locationId)?.name ??
+    session.state.locationId;
+  const stamps = phase === "result" ? lastResult?.topStamps ?? [] : [];
 
   return (
-    <View className="app-shell">
-      <PageHeader title={`${session.state.currentMonth} · ${session.state.age} 岁`} subtitle={session.lifeMode === "career" ? "生涯关卡进行中" : "人生进行中"} />
-      <View className="masthead">
-        <Text className="masthead-title">{session.state.currentMonth}</Text>
-        <Text className="stamp">{session.state.age} 岁</Text>
-      </View>
-      <View className="ticket-card">
-        <View style={{ display: "flex", justifyContent: "space-between" }}>
-          <Text className="small-title">
-            {session.lifeMode === "career"
-              ? `生涯关卡 · ${level?.yearLabel ?? session.state.archiveName}`
-              : session.lifeMode === "custom"
-                ? "自定义人生"
-                : `车票 · ${session.state.archiveName}`}
-          </Text>
-          <Text className="muted">第 {session.state.choiceCount + 1} 次抉择</Text>
-        </View>
-        <View className="muted">
-          {session.state.displayLocationName ??
-            content.locations.find((l) => l.id === session.state.locationId)?.name}
-          {" · "}种子 {session.seed}
-        </View>
-      </View>
-      {lastResult && !plan && (
-        <View className="result-summary-bar" data-testid="result-summary-bar">
-          <View className="small-title">上一段回响</View>
-          <View style={{ fontSize: "26px" }}>{summarizeResult(lastResult)}</View>
-          <View
-            className="btn-secondary"
-            style={{ margin: "8px 0 0", padding: "10px 16px", fontSize: "23px" }}
-            onClick={() => setWhyOpen(true)}
+    <div className="stage-shell">
+      <LandscapeGuard />
+      <div className="stage-frame">
+        {/* 满屏 16:9 视觉舞台 */}
+        <StageViewport
+          visual={currentVisual}
+          dimmed={phase === "choosing"}
+          actor={stageActor}
+          actorLabelFallback={currentBeat?.speaker}
+        />
+
+        {/* 顶部透明浮层 HUD */}
+        <div className="play-hud">
+          <button
+            type="button"
+            className="hud-pill"
+            onClick={() => {
+              playSfx("paper");
+              setShowJournal(true);
+            }}
           >
-            为什么 · 五类归因
-          </View>
-        </View>
-      )}
-      {recentWorld.map((w) => (
-        <View
-          className="paper-card"
-          key={`${w.title}-${w.monthIndex}`}
-          style={{ borderLeft: "8px solid #3f5566", padding: "20px" }}
-        >
-          <View className="small-title">时代简报 · {w.month}</View>
-          <View style={{ fontSize: "26px", lineHeight: "1.7" }}>
-            <Text>
-              {w.title}：{w.text}
-            </Text>
-          </View>
-        </View>
-      ))}
-      {session.currentSituation && (
-        <View className="paper-card" data-testid="current-situation-card">
-          <View className="small-title">
-            处境 · 第 {session.currentSituationTriggeredCount} 次经历
-          </View>
-          <View className="section-title" style={{ marginTop: 0 }}>
-            {session.currentSituation.title}
-          </View>
-          <View className="body-text">{session.currentSituationText}</View>
-        </View>
-      )}
-      <View className="small-title">你打算怎么做？（选择前只看定性提示）</View>
-      {views.map((v) => (
-        <View
-          key={v.action.id}
-          className={`btn-choice ${v.available ? "" : "btn-choice-disabled"}`}
-          onClick={() => v.available && onChoose(v.action.id)}
-        >
-          <View style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-            <View>
-              <Text className="hint-badge">{v.hintLabel}</Text>
-              <Text style={{ fontSize: "30px", fontWeight: 700 }}>{v.action.label}</Text>
-            </View>
-          </View>
-          {v.costLabels.length > 0 && (
-            <View className="muted" style={{ fontSize: "23px" }}>
-              代价：{v.costLabels.join(" · ")}
-            </View>
-          )}
-          {!v.available && (
-            <View style={{ color: "#9e2b25", fontSize: "24px", marginTop: "8px" }}>
-              暂不可选：{v.unavailableReason}
-            </View>
-          )}
-        </View>
-      ))}
-      <BottomActionBar>
-        <View className="bottom-action-row">
-        <View className="btn-secondary" style={{ flex: 1 }} onClick={() => setDrawerOpen(true)}>
-          属性与人生档案
-        </View>
-        {level && (
-          <View className="btn-secondary" style={{ flex: 1 }} data-testid="open-goals-drawer" onClick={() => setGoalOpen(true)}>
-            本关目标
-          </View>
-        )}
-        {fateCards.length > 0 && (
-          <View className="btn-secondary" style={{ flex: 1 }} onClick={() => setFateOpen(true)}>
-            童年命运卡（{fateCards.length}）
-          </View>
-        )}
-        </View>
-      </BottomActionBar>
-      {exitConfirmOpen && (
-        <View className="confirm-modal-mask" data-testid="exit-game-modal" onClick={() => settleExitConfirm(false)}>
-          <View className="confirm-modal-card" onClick={(e) => e.stopPropagation()}>
-            <View className="section-title">退出本局？</View>
-            <View className="body-text" style={{ fontSize: "27px" }}>
-              进度已保存，下次可从首页“继续这段人生”接着玩。
-            </View>
-            <View className="confirm-modal-actions">
-              <View
-                className="btn-secondary"
-                data-testid="exit-game-cancel-btn"
-                onClick={() => settleExitConfirm(false)}
-              >
-                继续游戏
-              </View>
-              <View
-                className="btn-primary"
-                data-testid="exit-game-confirm-btn"
-                onClick={() => {
-                  saveSession(platformStorage, session);
-                  settleExitConfirm(true);
+            档案
+          </button>
+
+          <div className="hud-center">
+            {yearNum}·{seasonOfMonth(session.state.currentMonth)} · {session.state.age}岁 · {cityLabel}
+          </div>
+
+          <div className="hud-right">
+            <button
+              type="button"
+              className={`hud-pill ${autoPlay ? "hud-pill--active" : ""}`}
+              onClick={() => {
+                playSfx("tap");
+                setAutoPlay((v) => !v);
+              }}
+            >
+              {autoPlay ? "自动中" : "自动"}
+            </button>
+            <button
+              type="button"
+              className="hud-pill"
+              onClick={() => {
+                playSfx("tap");
+                setShowMenu(true);
+              }}
+            >
+              ≡
+            </button>
+          </div>
+        </div>
+
+        {/* 底部对话/结果窗（opening / situation / result） */}
+        {phase !== "choosing" && currentBeat && (
+          <div className="dialogue-dock" onClick={handleAdvanceBeat}>
+            <div className="dialogue-top-row">
+              <div className="speaker-tag">
+                {currentBeat.speaker ??
+                  (phase === "result"
+                    ? "岁月落笔"
+                    : session.currentSituation?.title ?? "时代开篇")}
+              </div>
+
+              {stamps.length > 0 && (
+                <div
+                  className="stamps-row"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {stamps.map((st, idx) => (
+                    <button
+                      key={`${st.category}-${idx}`}
+                      type="button"
+                      className={`attr-stamp attr-stamp--${st.direction}`}
+                      onClick={() => {
+                        playSfx("tap");
+                        setActiveStampIdx((prev) => (prev === idx ? null : idx));
+                      }}
+                    >
+                      {st.shortTag}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {activeStampIdx !== null && stamps[activeStampIdx] && (
+              <div
+                className="stamp-tooltip"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveStampIdx(null);
                 }}
               >
-                保存并退出
-              </View>
-            </View>
-          </View>
-        </View>
-      )}
-      {fateOpen && (
-        <View className="drawer-mask" onClick={() => setFateOpen(false)}>
-          <View className="drawer" onClick={(e) => e.stopPropagation()}>
-            <View className="section-title">0–6 岁命运卡回顾</View>
-            {fateCards.map((f, i) => (
-              <View key={i} className="timeline-item">
-                <View className="small-title">
-                  {f.month} · {f.situationTitle}
-                </View>
-                <View className="body-text" style={{ fontSize: "26px" }}>
-                  {f.actionLabel}——{f.text}
-                </View>
-              </View>
-            ))}
-            <View className="btn-primary" onClick={() => setFateOpen(false)}>
-              收起
-            </View>
-          </View>
-        </View>
-      )}
-      {goalOpen && level && (
-        <View className="drawer-mask" onClick={() => setGoalOpen(false)}>
-          <View className="drawer" onClick={(e) => e.stopPropagation()}>
-            <View className="section-title">本关目标</View>
-            {level.objectives.map((o, i) => (
-              <View key={o.id} className="paper-card" style={{ padding: "18px" }}>
-                <View className="small-title">
-                  {i + 1}. {o.title}
-                </View>
-                <View className="body-text" style={{ fontSize: "25px" }}>{o.description}</View>
-              </View>
-            ))}
-            <View className="btn-primary" onClick={() => setGoalOpen(false)}>合上目标</View>
-          </View>
-        </View>
-      )}
-      {whyOpen && lastResult && (
-        <View className="drawer-mask" onClick={() => setWhyOpen(false)}>
-          <View className="drawer" onClick={(e) => e.stopPropagation()}>
-            <View className="section-title">五类归因 · 为什么会这样？</View>
-            <View className="body-text" style={{ marginBottom: "14px" }}>{lastResult.text}</View>
-            {Object.entries(lastResult.attribution).map(([k, item]) => (
-              <View key={k} className="attribution-card">
-                <Text style={{ fontWeight: 700 }}>
-                  {k === "era" ? "时代" : k === "region" ? "地域" : k === "family" ? "家庭" : k === "accumulation" ? "积累" : "运气"}：
-                </Text>
-                <Text>
-                  {item.note}（{item.value > 0 ? "+" : ""}
-                  {item.value}）
-                </Text>
-              </View>
-            ))}
-            <View className="small-title" style={{ marginTop: "12px" }}>完整数值变化</View>
-            <View className="muted">
-              {Object.entries(lastResult.finalDelta)
-                .map(([k, v]) => `${ATTR_LABELS[k as keyof typeof ATTR_LABELS] ?? k} ${v > 0 ? "+" : ""}${v}`)
-                .join(" · ") || "无明显数值变化"}
-            </View>
-            <View className="btn-primary" onClick={() => setWhyOpen(false)}>继续选择</View>
-          </View>
-        </View>
-      )}
-      {drawerOpen && (
-        <View className="drawer-mask" onClick={() => setDrawerOpen(false)}>
-          <View className="drawer" onClick={(e) => e.stopPropagation()}>
-            <View className="section-title">当前人物档案</View>
-            {ATTR_KEYS.map((k) => (
-              <View className="attr-row" key={k}>
-                <Text>{ATTR_LABELS[k]}</Text>
-                <Text>{session.state.attrs[k]}</Text>
-              </View>
-            ))}
-            <View className="small-title" style={{ marginTop: "18px" }}>
-              身份与经历标签
-            </View>
-            {session.state.tags.map((t) => (
-              <Text key={t} className="tag-pill">
-                {tagLabel(t)}
-              </Text>
-            ))}
-            <View className="small-title" style={{ marginTop: "18px" }}>
-              延迟回响（{session.state.delayedEffects.length} 项未兑现）
-            </View>
-            {session.state.delayedEffects.map((d) => (
-              <View key={d.id} className="muted">
-                {d.sourceSituationTitle}：{d.note}
-              </View>
-            ))}
-            <View className="small-title" style={{ marginTop: "18px" }}>
-              人生履历
-            </View>
-            <ScrollView scrollY style={{ maxHeight: "36vh" }}>
-              {[...session.history].reverse().map((h, i) => (
-                <View key={i} className="timeline-item">
-                  <View className="small-title">
-                    {h.month}（{h.age} 岁）
-                  </View>
-                  <View className="muted">{h.text}</View>
-                </View>
+                <strong style={{ color: "#d5ab63", marginRight: 6 }}>
+                  {stamps[activeStampIdx]!.shortTag}
+                </strong>
+                {stamps[activeStampIdx]!.explanation}
+              </div>
+            )}
+
+            <div className="dialogue-body">{fullText.slice(0, typedLen)}</div>
+
+            <div className="dialogue-footer">
+              <span>
+                {phase === "opening"
+                  ? "入场开篇"
+                  : phase === "result"
+                    ? "点击任意处继续（点击右上印章可查看因果）"
+                    : `${beatIdx + 1} / ${beats.length}`}
+              </span>
+              <span className="dialogue-next-caret">{isTypingDone ? "▼ 点击继续" : "…"}</span>
+            </div>
+          </div>
+        )}
+
+        {/* 原地平滑切换：横屏 2×2 双列抉择区 */}
+        {phase === "choosing" && session.currentSituation && (
+          <div className="choice-dock">
+            <div className="choice-anchor">
+              <span>▍{session.currentSituation.title}</span>
+              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.68)" }}>
+                请做出你的选择
+              </span>
+            </div>
+            <div className="choice-grid">
+              {choices.map((opt) => (
+                <button
+                  key={opt.action.id}
+                  type="button"
+                  disabled={!opt.available}
+                  className={`choice-card ${opt.unlockBadge && opt.available ? "choice-card--unlock" : ""}`}
+                  onClick={() => handleChoose(opt.action.id)}
+                >
+                  <div className="choice-card__top">
+                    {opt.unlockBadge ? (
+                      <span className="choice-tag choice-tag--unlock">★ {opt.unlockBadge}</span>
+                    ) : (
+                      <span className="choice-tag">{opt.valueTag ?? opt.hintLabel}</span>
+                    )}
+                    <span>{opt.action.label}</span>
+                  </div>
+                  {!opt.available && opt.unavailableReason && (
+                    <div className="choice-reason">暂不可选：{opt.unavailableReason}</div>
+                  )}
+                </button>
               ))}
-            </ScrollView>
-            <View className="btn-primary" onClick={() => setDrawerOpen(false)}>
-              合上档案
-            </View>
-          </View>
-        </View>
-      )}
-      <View className="muted" style={{ textAlign: "center", marginTop: "12px" }}>
-        内容版本 {content.contentVersion}
-      </View>
-      {plan && (
-        <VideoTransitionOverlay
-          key={`${plan.videoId}-${plan.resultSummary}`}
-          plan={plan}
-          muted={isMuted}
-          dataSaver={rules?.videoQuality === "data_saver"}
-          onFinished={handleTransitionDone}
-        />
-      )}
-    </View>
+            </div>
+          </div>
+        )}
+
+        {/* 档案手账浮层 */}
+        {showJournal && (
+          <ArchiveJournalModal session={session} onClose={() => setShowJournal(false)} />
+        )}
+
+        {/* 右上 ≡ 轻量设置菜单 */}
+        {showMenu && (
+          <div className="modal-backdrop" onClick={() => setShowMenu(false)}>
+            <div
+              className="journal-book"
+              style={{ maxWidth: 400, maxHeight: 270, gridTemplateColumns: "1fr" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="journal-page journal-page--right">
+                <div className="journal-title">
+                  <span>舞台菜单</span>
+                  <button
+                    type="button"
+                    className="journal-close"
+                    onClick={() => setShowMenu(false)}
+                  >
+                    继续游玩
+                  </button>
+                </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>微音效开关</span>
+                    <button
+                      type="button"
+                      className="journal-tab journal-tab--active"
+                      onClick={() => {
+                        const next = !muted;
+                        setMuted(next);
+                        setAudioMuted(next);
+                      }}
+                    >
+                      {muted ? "已静音" : "已开启"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>文字浮现语速</span>
+                    <button
+                      type="button"
+                      className="journal-tab journal-tab--active"
+                      onClick={() => setFastSpeed((v) => !v)}
+                    >
+                      {fastSpeed ? "快速" : "标准"}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-dossier-primary"
+                  onClick={() => {
+                    saveSession(platformStorage, session);
+                    Taro.reLaunch({ url: "/pages/index/index" });
+                  }}
+                >
+                  保存进度并回到首页
+                </button>
+
+                <div style={{ fontSize: 10, color: "#7a6a5a", textAlign: "right", marginTop: "auto" }}>
+                  档案编号 #{session.seed}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

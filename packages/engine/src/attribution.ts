@@ -1,4 +1,12 @@
-import type { Action, AttrKey, FiveAttribution, LifeState, Outcome } from "@lifegame/schema";
+import type {
+  Action,
+  AttrKey,
+  AttributionCategory,
+  FiveAttribution,
+  LifeState,
+  Outcome,
+  OutcomeTier,
+} from "@lifegame/schema";
 import { ATTR_LABELS } from "@lifegame/schema";
 
 export interface ModifierResult {
@@ -172,4 +180,90 @@ export function buildFiveAttribution(
 
 function fmt(n: number): string {
   return n > 0 ? `+${n}` : `${n}`;
+}
+
+/**
+ * 强权重五类归因：计算当前时代/地域/家庭/积累综合势能，用于真实偏移结果档位权重
+ */
+export function computeOutcomeWeightMultiplier(
+  outcome: Outcome,
+  mods: ModifierResult,
+  attrsToMod: AttrKey[],
+): number {
+  if (!outcome.tier) return 1;
+  const totalBias = attrsToMod.reduce(
+    (s, k) =>
+      s +
+      (mods.era[k] ?? 0) * 1.4 +
+      (mods.region[k] ?? 0) * 1.2 +
+      (mods.family[k] ?? 0) * 1.2 +
+      (mods.accumulation[k] ?? 0) * 1.5,
+    0,
+  );
+  const clamped = Math.max(-8, Math.min(8, totalBias));
+  switch (outcome.tier) {
+    case "triumph":
+      return Math.max(0.25, 1 + clamped * 0.18);
+    case "smooth":
+      return Math.max(0.4, 1 + clamped * 0.1);
+    case "scraping":
+      return Math.max(0.45, 1 - Math.abs(clamped) * 0.04);
+    case "costly":
+      return Math.max(0.25, 1 - clamped * 0.16);
+    case "twist":
+      return 1;
+  }
+}
+
+export interface AttributionStamp {
+  category: AttributionCategory;
+  label: string;
+  direction: "up" | "down" | "neutral";
+  shortTag: string;
+  explanation: string;
+}
+
+const STAMP_LABELS: Record<AttributionCategory, string> = {
+  era: "时代",
+  region: "地方",
+  family: "家庭",
+  accumulation: "积累",
+  luck: "时运",
+};
+
+export function buildTopAttributionStamps(
+  attribution: FiveAttribution,
+  maxCount = 3,
+): AttributionStamp[] {
+  const entries = (["era", "region", "family", "accumulation", "luck"] as const)
+    .map((category) => {
+      const item = attribution[category];
+      const direction: "up" | "down" | "neutral" =
+        item.value > 0 ? "up" : item.value < 0 ? "down" : "neutral";
+      const arrow = direction === "up" ? "↑" : direction === "down" ? "↓" : "·";
+      return {
+        category,
+        abs: Math.abs(item.value),
+        label: STAMP_LABELS[category],
+        direction,
+        shortTag: `${STAMP_LABELS[category]}${arrow}`,
+        explanation: item.note,
+      };
+    })
+    .filter((e) => e.abs > 0)
+    .sort((a, b) => b.abs - a.abs);
+
+  const picked = entries.slice(0, maxCount);
+  if (picked.length === 0) {
+    return [
+      {
+        category: "accumulation",
+        label: "积累",
+        direction: "neutral",
+        shortTag: "积累·",
+        explanation: attribution.accumulation.note,
+      },
+    ];
+  }
+  return picked.map(({ abs: _abs, ...rest }) => rest);
 }

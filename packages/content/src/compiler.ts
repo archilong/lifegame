@@ -7,6 +7,7 @@ import {
   ContentBundle,
   ContentBundleSchema,
   EndingSchema,
+  EraPackSchema,
   LocationCardSchema,
   OutcomeSchema,
   TransitionVideoSchema,
@@ -68,6 +69,7 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
   const chapters: unknown[] = [];
   const careerLevels: unknown[] = [];
   const stageTransitionRules: unknown[] = [];
+  const eraPacks: unknown[] = [];
   let contentVersion = "0.1.0-slice";
   let birthYears = [1900, 1912, 1937, 1949, 1962, 1978, 1988, 1998, 2008, 2020];
 
@@ -83,6 +85,8 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     else if (rec.kind === "action") actions.push(rec.data);
     else if (rec.kind === "outcome") outcomes.push(rec.data);
     else if (rec.kind === "ending") endings.push(rec.data);
+    else if (rec.kind === "eraPack") eraPacks.push(rec.data);
+    else if (rec.featuredStarts && rec.yearStart) eraPacks.push(rec);
     else if (rec.profiles) locations.push(rec);
     else if (rec.eraTags && rec.start) worldEvents.push(rec);
     else if (rec.actionIds) situations.push(rec);
@@ -113,6 +117,12 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     transitionVideoManifest,
     TransitionVideoSchema,
     "TransitionVideo",
+    errors,
+  );
+  const eraPackParsed = parseAll(eraPacks, EraPackSchema, "EraPack", errors);
+  assertUniqueIds(
+    eraPackParsed.map((ep) => ep.id),
+    "eraPack",
     errors,
   );
 
@@ -151,9 +161,43 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
   const outcomeIds = new Set(outParsed.map((o) => o.id));
   const locIds = new Set(locParsed.map((l) => l.id));
 
+  const sitIds = new Set(sitParsed.map((s) => s.id));
+  const eraPackActionIds = new Set<string>();
+  const eraPackMap = new Map(eraPackParsed.map((ep) => [ep.id, ep]));
+
   for (const s of sitParsed) {
+    if (s.eraPackId) {
+      for (const aid of s.actionIds) eraPackActionIds.add(aid);
+      if (s.eraPackId !== "common" && !eraPackMap.has(s.eraPackId)) {
+        errors.push(`Situation ${s.id} 引用了不存在的 EraPack: ${s.eraPackId}`);
+      }
+      // 时代禁用词静态扫描（防止时代穿帮）
+      const ep = eraPackMap.get(s.eraPackId);
+      if (ep && ep.forbiddenTerms.length > 0) {
+        const minYear = extractMinYear(s.conditions, ep.yearStart);
+        const allText = [
+          s.title,
+          ...s.textVariants.map((v) => v.text),
+          ...(s.beats ?? []).map((b) => b.text),
+        ].join("\n");
+        for (const ft of ep.forbiddenTerms) {
+          if (minYear < ft.minYear && allText.includes(ft.term)) {
+            errors.push(
+              `时代穿帮：Situation ${s.id} 最早可在 ${minYear} 年触发，却包含禁用词「${ft.term}」（要求 >= ${ft.minYear} 年：${ft.reason}）`,
+            );
+          }
+        }
+      }
+    }
     for (const aid of s.actionIds) {
       if (!actionIds.has(aid)) errors.push(`Situation ${s.id} 引用了不存在的 Action: ${aid}`);
+    }
+  }
+  for (const o of outParsed) {
+    for (const d of o.delayed) {
+      if (d.triggerSituationId && !sitIds.has(d.triggerSituationId)) {
+        errors.push(`Outcome ${o.id} 的延迟触发引用了不存在的 Situation: ${d.triggerSituationId}`);
+      }
     }
   }
   for (const a of actParsed) {
@@ -217,7 +261,9 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
   }
   for (const a of actParsed) {
     if (!a.transitionVideoId) {
-      errors.push(`Action ${a.id} 缺少 transitionVideoId`);
+      if (!eraPackActionIds.has(a.id)) {
+        errors.push(`Action ${a.id} 缺少 transitionVideoId`);
+      }
     } else if (!tvIds.has(a.transitionVideoId)) {
       errors.push(`Action ${a.id} 引用了不存在的 TransitionVideo: ${a.transitionVideoId}`);
     }
@@ -263,6 +309,7 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     stageTransitionRules: ruleParsed,
     chapters: chParsed,
     careerLevels: levelParsed,
+    eraPacks: eraPackParsed,
   };
   const parsedBundle = ContentBundleSchema.safeParse(bundle);
   if (!parsedBundle.success) {
@@ -287,10 +334,22 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
         transitionVideos: tvParsed.length,
         careerLevels: levelParsed.length,
         achievements: allAchIds.length,
+        eraPacks: eraPackParsed.length,
+        eraSituations: sitParsed.filter((s) => Boolean(s.eraPackId)).length,
         startCards: locParsed.length * birthYears.length,
       },
     },
   };
+}
+
+function extractMinYear(conditions: Condition[], fallbackYear: number): number {
+  let minY = fallbackYear;
+  const walk = (c: Condition) => {
+    if (c.op === "all") c.args.forEach(walk);
+    else if (c.op === "yearGte") minY = Math.max(minY, c.value);
+  };
+  conditions.forEach(walk);
+  return minY;
 }
 
 function parseAll<T>(

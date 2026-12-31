@@ -1,0 +1,383 @@
+# ============================================================
+# Era Pack: era-1978-2026 — 城市肌理与命运对照扩展切片
+# 强化 1978·武汉 vs 1998·苏州 的年代肌理、两难选择与多周目重玩差异
+# ============================================================
+
+# 21. 1998 武汉长江特大洪水志愿守堤（武汉专属，19-21岁）
+- kind: situation
+  data:
+    id: ep_wh_1998_flood
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: build
+    title: 1998 · 龙王庙大堤上的沙袋
+    sceneKey: wuhan-courtyard
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [wuhan] }
+      - { op: yearGte, value: 1998 }
+      - { op: yearLte, value: 1999 }
+    weight: 85
+    maxPerLife: 1
+    minGapMonths: 6
+    beats:
+      - id: ep_whf_b1
+        speaker: 父亲
+        text: "“暴雨连着下了半个月，江水已经高过街面了！厂里组织青年突击队去大堤扛沙袋，老周师傅和我报了名，你留家里守着你妈还是跟我上堤？”"
+        visual: { mode: card_stage, bgAsset: ./stage/wuhan-1978-courtyard.jpg, actorAsset: father, emotion: solemn, cameraMotion: slow_in }
+        sfx: rain
+    textVariants:
+      - text: "1998 年夏天的武汉暴雨倾盆，江堤的灯火彻夜未熄。"
+    actionIds: [ep_act_whf_join, ep_act_whf_home]
+
+- kind: action
+  data:
+    id: ep_act_whf_join
+    label: 披上雨衣跟父亲一起上堤扛沙袋，守住江城
+    hintType: costly
+    valueTag: 担当
+    costs: { health: -5 }
+    outcomeIds: [ep_out_whf_join_ok]
+
+- kind: action
+  data:
+    id: ep_act_whf_home
+    label: 留在后方照看母亲与院里老人，帮着熬姜汤送物资
+    hintType: safe
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [ep_out_whf_home_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_whf_join_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 12, network: 8, family: 6 }
+      updatePeople: [{ id: father, bondDelta: 15 }]
+    textVariants:
+      - text: "你在齐腰的积水里和父亲并肩传了一整夜沙袋。天亮洪水退去一寸时，全堤欢呼起来，父亲拍着你湿透的背说：“娃长大了。”"
+    attributionNote: "1998 年的长江大堤，把这座城市的血性刻进了整整一代武汉人骨子里。"
+
+- kind: outcome
+  data:
+    id: ep_out_whf_home_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 9, spirit: 5 }
+      updatePeople: [{ id: mother, bondDelta: 10 }]
+    textVariants:
+      - text: "你把热腾腾的姜汤和干粮一趟趟送到集合点，大院里几位独居老人拉着你的手直道谢。"
+    attributionNote: "守住后方的烟火，同样是风浪里最稳的担当。"
+
+# 22. 苏州 2012-2016 姑苏老房拆迁/置换风口（苏州专属，14-20岁）
+- kind: situation
+  data:
+    id: ep_sz_old_house_remodel
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: build
+    title: 老巷拆迁与安置房抉择
+    sceneKey: suzhou-canal
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [suzhou] }
+      - { op: yearGte, value: 2010 }
+      - { op: yearLte, value: 2018 }
+      - { op: ageGte, value: 12 }
+      - { op: ageLte, value: 22 }
+    weight: 70
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_szr_b1
+        speaker: 父亲
+        text: "“街道贴了片区更新告示，咱家老巷这片要么拿一笔现金补偿，要么置换两套远一点的安置新房。你念书懂新道理，说说看怎么选？”"
+        visual: { mode: card_stage, bgAsset: ./stage/suzhou-1998-canal.jpg, actorAsset: father, emotion: tense, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "青石板巷口挂起了红横幅，这一笔签字直接改写你们家未来十年的家底厚薄。"
+    actionIds: [ep_act_szr_house, ep_act_szr_cash]
+
+- kind: action
+  data:
+    id: ep_act_szr_house
+    label: 建议父母咬牙要房子，看好长三角未来的地段价值
+    hintType: confident
+    valueTag: 远见
+    costs: {}
+    outcomeIds: [ep_out_szr_house_triumph]
+
+- kind: action
+  data:
+    id: ep_act_szr_cash
+    label: 建议落袋为安拿现金，留着供读书与稳妥理财
+    hintType: safe
+    valueTag: 稳妥
+    costs: {}
+    outcomeIds: [ep_out_szr_cash_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_szr_house_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 18, family: 6, spirit: 5 }
+      updatePeople: [{ id: father, bondDelta: 10 }]
+    textVariants:
+      - text: "几年后地铁通到安置区门口，两套房的价值翻了几番。父母常笑着念叨，多亏当年听了你这句主意。"
+    attributionNote: "长三角城镇化提速期，不动产选择让普通家庭拥有了意想不到的安全垫。"
+
+- kind: outcome
+  data:
+    id: ep_out_szr_cash_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 8, knowledge: 5, family: 4 }
+    textVariants:
+      - text: "家里手头一下子宽裕了不少，你读大学和考证再也没为学费发过愁，只是后来再看房价时难免感慨两句。"
+    attributionNote: "现金换来了即时的体面与求学自由，但也错过了资产翻倍的窗口。"
+
+# 23. 2007/2015 股市与理财热潮（27-42岁通用时代诱惑）
+- kind: situation
+  data:
+    id: ep_era_market_fever
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_era_wave
+    arcStep: twist
+    title: 办公室里涨停的红线
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 27 }
+      - { op: ageLte, value: 44 }
+      - { op: yearGte, value: 2006 }
+    weight: 48
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_emf_b1
+        text: "连理发店和菜市场都在聊大盘点位，隔壁工位同事三个月赚出了半年工资，拉着你一起加仓。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, emotion: tense, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "满屏刺眼的红色数字跳动着，你的定期存款正静静躺在银行卡里。"
+    actionIds: [ep_act_mf_allin, ep_act_mf_small, ep_act_mf_stay_out]
+
+- kind: action
+  data:
+    id: ep_act_mf_allin
+    label: 趁行情火热把大半闲钱投进去搏一把财务翻身
+    hintType: risky
+    valueTag: 贪搏
+    costs: { wealth: -8 }
+    outcomeIds: [ep_out_mf_win, ep_out_mf_crash]
+
+- kind: action
+  data:
+    id: ep_act_mf_small
+    label: 只拿一成闲钱试水并设好止盈线，见好就收
+    hintType: confident
+    valueTag: 克制
+    unlockBadge: 理性积累
+    costs: {}
+    requirements: [{ op: attrGte, attr: knowledge, value: 45 }]
+    unavailableReason: 需要足够金融常识与定力才能严守纪律
+    outcomeIds: [ep_out_mf_small_win]
+
+- kind: action
+  data:
+    id: ep_act_mf_stay_out
+    label: 不碰看不懂的行情，安心存银行踏实上班
+    hintType: safe
+    valueTag: 稳健
+    costs: {}
+    outcomeIds: [ep_out_mf_out_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_mf_win
+    tier: triumph
+    weight: 4
+    effects:
+      add: { wealth: 22, spirit: 7 }
+    textVariants:
+      - text: "你踩中了主升浪，赶在拐点前及时抽身，账户里多出了一笔足够改变生活节奏的横财。"
+    attributionNote: "时运与果断撞在一起，让你尝到了资本浪潮的甜头。"
+
+- kind: outcome
+  data:
+    id: ep_out_mf_crash
+    tier: costly
+    weight: 8
+    effects:
+      add: { wealth: -12, spirit: -8, family: -4 }
+      setFlags: [hardship_burden]
+    textVariants:
+      - text: "几个跌停板砸下来，几年攒下的血汗钱蒸发了大半。你在阳台上吹了半宿冷风，彻底戒掉了暴富的念头。"
+    attributionNote: "市场从不怜悯晚入场的普通人，贪念的账单总是来得又快又狠。"
+
+- kind: outcome
+  data:
+    id: ep_out_mf_small_win
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 9, spirit: 5 }
+    textVariants:
+      - text: "你按纪律落袋为安，虽没暴富，却在满城哀鸿遍野时保住了本金还赚了趟全家出游的钱。"
+    attributionNote: "懂得克制的人，才能在狂热时代里全身而退。"
+
+- kind: outcome
+  data:
+    id: ep_out_mf_out_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 4, family: 4 }
+    textVariants:
+      - text: "行情大起大落那几个月，你照常睡觉吃饭。后来听见同事唉声叹气，你倒觉得手里的定期存单格外安稳。"
+    attributionNote: "守住能力圈，本身就是一种稀缺的智慧。"
+
+# 24. 30-42岁 异乡返乡还是继续扎根（离乡弧中后期回响）
+- kind: situation
+  data:
+    id: ep_migration_return_or_stay
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_migration
+    arcStep: build
+    title: 春运归途上的动摇
+    sceneKey: street-evening
+    conditions:
+      - { op: ageGte, value: 30 }
+      - { op: ageLte, value: 42 }
+      - { op: hasTag, tag: loc:migrant }
+    weight: 60
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_mrs_b1
+        speaker: 母亲
+        text: "“每年过年就回来五六天，饭菜刚热好你又得拎箱子走。老家这几年也建了新区，要不回来找份安稳活儿？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: sad, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "行李箱塞满了家乡腊味和母亲织的毛衣，异乡的高薪与故乡的灯火拉扯着你的脚步。"
+    actionIds: [ep_act_mrs_stay_far, ep_act_mrs_return_home]
+
+- kind: action
+  data:
+    id: ep_act_mrs_stay_far
+    label: 咬牙继续在异乡扎根，把父母接来小住
+    hintType: chance
+    valueTag: 扎根
+    costs: { family: -3 }
+    outcomeIds: [ep_out_mrs_stay_ok]
+
+- kind: action
+  data:
+    id: ep_act_mrs_return_home
+    label: 带着外地攒下的经验和人脉回乡发展，守在父母身旁
+    hintType: safe
+    valueTag: 归乡
+    costs: { wealth: -4 }
+    outcomeIds: [ep_out_mrs_return_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_mrs_stay_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 10, network: 6, spirit: 4 }
+      updatePeople: [{ id: mother, bondDelta: 4 }]
+    textVariants:
+      - text: "你在异乡彻底站稳了脚跟，冬天把父母接来住上两个月。故乡成了回忆，眼前这座城成了新家。"
+    attributionNote: "每一代异乡筑巢者，都在用半生完成一次艰难的水土迁移。"
+
+- kind: outcome
+  data:
+    id: ep_out_mrs_return_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 14, health: 6, spirit: 6 }
+      removeTags: [loc:migrant]
+      setTags: [loc:local]
+      setFlags: [stayed_hometown]
+      updatePeople: [{ id: mother, bondDelta: 16 }, { id: father, bondDelta: 14 }]
+    textVariants:
+      - text: "收入虽比一线城市少了一截，但下班二十分钟就能推开父母家门喝上一碗热汤。你很久没睡过这么踏实的觉了。"
+    attributionNote: "回到熟悉的水土，换回了最难用金钱衡量的亲情与从容。"
+
+# 25. 42-55岁 身体亮黄灯：体检报告的警告
+- kind: situation
+  data:
+    id: ep_midlife_health_alarm
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_family
+    arcStep: build
+    title: 体检单上的三个向上箭头
+    sceneKey: home-sunset
+    conditions:
+      - { op: ageGte, value: 42 }
+      - { op: ageLte, value: 56 }
+    weight: 48
+    maxPerLife: 1
+    minGapMonths: 16
+    beats:
+      - id: ep_mha_b1
+        text: "体检中心医生推了推眼镜，指着血脂、血压和颈椎几项红字提醒你：“再这么熬夜应酬下去，过几年可不是吃药就能压住的。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "四十多岁的身体像一辆跑了二十万公里的老车，第一次发出了清晰的警报。"
+    actionIds: [ep_act_mha_slow_down, ep_act_mha_push_on]
+
+- kind: action
+  data:
+    id: ep_act_mha_slow_down
+    label: 立刻戒熬夜、坚持锻炼清淡饮食，放慢工作节奏
+    hintType: safe
+    valueTag: 惜命
+    costs: { wealth: -3 }
+    outcomeIds: [ep_out_mha_recover]
+
+- kind: action
+  data:
+    id: ep_act_mha_push_on
+    label: 家里正值用钱关头，先配点药顶着继续拼
+    hintType: risky
+    valueTag: 硬扛
+    costs: { health: -9 }
+    outcomeIds: [ep_out_mha_worn]
+
+- kind: outcome
+  data:
+    id: ep_out_mha_recover
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 14, spirit: 6, family: 5 }
+    textVariants:
+      - text: "你把夜宵换成了晨跑，半年后复查指标全回到了安全线内。家人都说你气色像年轻了五岁。"
+    attributionNote: "中年及时踩下的那脚刹车，替你保住了后半程的体面。"
+
+- kind: outcome
+  data:
+    id: ep_out_mha_worn
+    tier: costly
+    weight: 10
+    effects:
+      add: { wealth: 8, health: -6, spirit: -4 }
+    textVariants:
+      - text: "项目拿下来了，奖金也发了，可你从此随身揣着降压药盒，换季时总觉得胸口发闷。"
+    attributionNote: "用健康换来的钱，晚年往往要加倍交还给医院。"

@@ -54,6 +54,21 @@ export function evaluateCondition(cond: Condition, state: LifeState): boolean {
         );
       }
       return state.alive === false && state.attrs.health <= 0;
+    case "personAlive": {
+      const p = (state.people ?? []).find((x) => x.id === cond.personId);
+      const want = cond.alive ?? true;
+      return want ? Boolean(p && p.alive) : !p || !p.alive;
+    }
+    case "personBondGte": {
+      const p = (state.people ?? []).find((x) => x.id === cond.personId);
+      return Boolean(p && p.bondScore >= cond.value);
+    }
+    case "personHasStatus": {
+      const p = (state.people ?? []).find((x) => x.id === cond.personId);
+      return Boolean(p && p.statusTag.includes(cond.status));
+    }
+    case "eraPackIs":
+      return state.eraPackId === cond.value;
   }
 }
 export function evaluateAll(conditions: Condition[] | undefined, state: LifeState): boolean {
@@ -94,6 +109,14 @@ export function explainCondition(cond: Condition, state: LifeState): string {
       return `需要处于特定时代背景`;
     case "causeOfDeathIs":
       return cond.value === "natural" ? "寿终正寝时触发" : "健康耗尽离世时触发";
+    case "personAlive":
+      return cond.alive === false ? "相关亲友已离世时触发" : "需要相关亲友健在";
+    case "personBondGte":
+      return "需要更深厚的亲友羁绊";
+    case "personHasStatus":
+      return `需要亲友处于「${cond.status}」状态`;
+    case "eraPackIs":
+      return "仅限对应时代切片";
     case "not":
       return "不满足排除条件";
     case "any":

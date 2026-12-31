@@ -35,9 +35,13 @@ export function deepValidateContent(bundle: ContentBundle): DeepValidationResult
     if (v.durationMs < 1800 || v.durationMs > 2400)
       errors.push(`转场视频 ${v.id} 时长 ${v.durationMs} 越界（1800-2400ms）`);
   }
+  const eraPackActionIds = new Set(
+    bundle.situations.filter((s) => Boolean(s.eraPackId)).flatMap((s) => s.actionIds),
+  );
   for (const a of bundle.actions) {
-    if (!a.transitionVideoId) errors.push(`行动 ${a.id} 缺少 transitionVideoId`);
-    else if (!videoMap.has(a.transitionVideoId))
+    if (!a.transitionVideoId) {
+      if (!eraPackActionIds.has(a.id)) errors.push(`行动 ${a.id} 缺少 transitionVideoId`);
+    } else if (!videoMap.has(a.transitionVideoId))
       errors.push(`行动 ${a.id} 引用了不存在的视频 ${a.transitionVideoId}`);
   }
   for (const o of bundle.outcomes) {

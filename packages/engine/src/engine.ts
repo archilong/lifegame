@@ -25,14 +25,32 @@ import { computeAge, fromMonthIndex, parsePartialDate, toMonthIndex } from "./ti
 import { evaluateAll, explainRequirementsFailure } from "./conditions.js";
 import { applyDirectEffects, clampAttr } from "./effects.js";
 import { familyInitialAttrs, generateFamilyBackground, getProfileForYear } from "./family.js";
-import { buildFiveAttribution, computeModifiers } from "./attribution.js";
+import {
+  buildFiveAttribution,
+  buildTopAttributionStamps,
+  computeModifiers,
+  computeOutcomeWeightMultiplier,
+} from "./attribution.js";
 import { tagLabel } from "./tags.js";
 import { stableStringify } from "./serialize.js";
 import { createCustomLife } from "./custom-life.js";
+import { ageKeyPeopleOneYear, createInitialKeyPeople } from "./people.js";
+import { buildPortraitEnding } from "./portrait.js";
 
 export const MAX_SIM_AGE = 105;
 export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 22;
 export const MIN_CHOICE_GAP_FLOOR_MONTHS = 32;
+
+/**
+ * 分阶段动态时间流速（v3 Era Pack 专用）：
+ * 6-14 岁童年启蒙：18-24 月；14-32 岁求学立业：10-16 月；33-55 岁中年承重：18-26 月；56+ 岁晚年沉静：28-40 月
+ */
+export function getDynamicMinChoiceGap(age: number): number {
+  if (age < 14) return 18;
+  if (age < 33) return 10;
+  if (age < 56) return 18;
+  return 28;
+}
 
 export interface ChoiceOptionView {
   action: Action;
@@ -40,6 +58,8 @@ export interface ChoiceOptionView {
   available: boolean;
   unavailableReason: string | null;
   costLabels: string[];
+  unlockBadge?: string;
+  valueTag?: string;
 }
 
 export interface AdvanceOutput {
@@ -137,9 +157,14 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
   };
   const family = generateFamilyBackground(session, profile, input.birthYear);
   const initialAttrs = familyInitialAttrs(family, session);
-  const fateTargetCount = nextInt(session, 3, 5);
-  const firstOffset = nextInt(session, 4, Math.max(6, Math.floor(72 / fateTargetCount)));
+  const fateTargetCount = input.eraPackId ? 0 : nextInt(session, 3, 5);
+  const firstOffset = input.eraPackId
+    ? 999
+    : nextInt(session, 4, Math.max(6, Math.floor(72 / fateTargetCount)));
   const nextFateMonthOffset = firstOffset;
+  const people = input.eraPackId
+    ? createInitialKeyPeople(session, input.birthYear, input.locationId, family)
+    : [];
   session.state = {
     contentVersion: content.contentVersion,
     birthYear: input.birthYear,
@@ -173,6 +198,11 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
     regionMods: { ...profile.regionMods },
     attributionTotals: { era: 0, region: 0, family: 0, accumulation: 0, luck: 0 },
     careerMilestones: [],
+    eraPackId: input.eraPackId,
+    featuredStartId: input.featuredStartId,
+    people,
+    pendingSituationQueue: [],
+    arcProgress: {},
   };
   syncWorldAndLocation(session, content);
   return session;
@@ -180,6 +210,12 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
 
 export function canSituationTrigger(session: LifeSession, sit: Situation): boolean {
   const state = session.state;
+  // Era Pack 严格隔离：避免任何跨时代穿帮
+  if (state.eraPackId) {
+    if (sit.eraPackId !== state.eraPackId && sit.eraPackId !== "common") return false;
+  } else if (sit.eraPackId) {
+    return false;
+  }
   const count = state.triggeredCounts[sit.id] ?? 0;
   if (count >= sit.maxPerLife) return false;
   const lastMonth = state.lastTriggeredMonth[sit.id];
@@ -187,11 +223,11 @@ export function canSituationTrigger(session: LifeSession, sit: Situation): boole
     return false;
   }
   if (sit.kind === "choice") {
-    const requiredGap = Math.max(
-      sit.minGapMonths,
-      MIN_CHOICE_GAP_FLOOR_MONTHS,
-      DEFAULT_MIN_CHOICE_GAP_MONTHS,
-    );
+    const requiredGap = state.eraPackId
+      ? sit.bypassGap
+        ? 0
+        : Math.max(sit.minGapMonths, getDynamicMinChoiceGap(state.age))
+      : Math.max(sit.minGapMonths, MIN_CHOICE_GAP_FLOOR_MONTHS, DEFAULT_MIN_CHOICE_GAP_MONTHS);
     if (state.currentMonthIndex - state.lastChoiceMonthIndex < requiredGap) return false;
   }
   return evaluateAll(sit.conditions, state);
@@ -234,15 +270,14 @@ export function getCurrentChoices(
           void label;
         }
       }
-      if (session.currentSituation!.minGapMonths > 12) {
-        costLabels.push(`约需投入 ${Math.round(session.currentSituation!.minGapMonths)} 个月精力`);
-      }
       return {
         action,
         hintLabel: HINT_LABELS[action.hintType],
         available: reason === null,
         unavailableReason: reason,
         costLabels,
+        unlockBadge: action.unlockBadge,
+        valueTag: action.valueTag,
       };
     });
 }
@@ -303,6 +338,16 @@ function settleDelayed(session: LifeSession, content: ContentBundle): void {
           score: 12,
           delta: res.delta,
         });
+        if (item.triggerSituationId) {
+          state.pendingSituationQueue = state.pendingSituationQueue ?? [];
+          if (!state.pendingSituationQueue.some((q) => q.situationId === item.triggerSituationId)) {
+            state.pendingSituationQueue.push({
+              situationId: item.triggerSituationId,
+              dueMonthIndex: state.currentMonthIndex,
+              sourceTitle: item.sourceSituationTitle,
+            });
+          }
+        }
       }
     } else {
       remaining.push(item);
@@ -334,6 +379,21 @@ function stepOneMonth(session: LifeSession, content: ContentBundle): void {
   syncWorldAndLocation(session, content);
   settleDelayed(session, content);
   naturalAttrDrift(session);
+  if (session.state.eraPackId && session.state.currentMonthIndex % 12 === 0) {
+    const { events } = ageKeyPeopleOneYear(session, session.state);
+    for (const evText of events) {
+      session.history.push({
+        monthIndex: session.state.currentMonthIndex,
+        month: session.state.currentMonth,
+        age: session.state.age,
+        kind: "delayed",
+        title: "亲友变故",
+        text: evText,
+        score: 18,
+        delta: {},
+      });
+    }
+  }
   // 85 岁以后若身体底子尚在，存在自然寿终（非病死）的可能，健康越好越能活到高寿
   if (
     !session.state.ended &&
@@ -387,7 +447,20 @@ export function settleChoiceInternal(
   if (candidates.length === 0) {
     throw new Error(`Action ${action.id} 没有可命中的 Outcome`);
   }
-  const outcome = pickWeighted(session, candidates, (o) => o.weight);
+  const activeEventsForMods = getActiveWorldEvents(session, content);
+  const outcome = state.eraPackId
+    ? pickWeighted(session, candidates, (o) => {
+        const previewAttrs = Object.keys(o.effects.add).filter(
+          (k) => (o.effects.add[k as AttrKey] ?? 0) !== 0,
+        ) as AttrKey[];
+        const previewMods = computeModifiers(
+          state,
+          activeEventsForMods,
+          previewAttrs.length > 0 ? previewAttrs : ["spirit"],
+        );
+        return o.weight * computeOutcomeWeightMultiplier(o, previewMods, previewAttrs.length > 0 ? previewAttrs : ["spirit"]);
+      })
+    : pickWeighted(session, candidates, (o) => o.weight);
   const direct = action.costs as Partial<Record<AttrKey, number>>;
   const combinedBase: Partial<Record<AttrKey, number>> = {};
   for (const key of ATTR_KEYS) {
@@ -452,7 +525,12 @@ export function settleChoiceInternal(
       conditions: item.conditions,
       effects: item.effects,
       note: item.note,
+      triggerSituationId: item.triggerSituationId,
     });
+  }
+  if (situation.arcId) {
+    state.arcProgress = state.arcProgress ?? {};
+    state.arcProgress[situation.arcId] = (state.arcProgress[situation.arcId] ?? 0) + 1;
   }
   const text = pickOutcomeText(session, outcome);
   const attribution = buildFiveAttribution(
@@ -522,6 +600,9 @@ export function settleChoiceInternal(
     milestoneScore: score,
     newTags: attrsResult.newTags.map(tagLabel),
     newFlags: attrsResult.newFlags,
+    outcomeTier: outcome.tier,
+    outcomeBeats: outcome.beats,
+    topStamps: buildTopAttributionStamps(attribution, 3),
   };
   session.lastResults.push(result);
   if (session.lastResults.length > 12) session.lastResults.shift();
@@ -635,6 +716,27 @@ export function advanceToNextChoice(session: LifeSession, content: ContentBundle
       }
     }
     if (state.age >= 6) {
+      // 优先检查延迟因果预约队列（Delayed Situation Trigger）
+      if (state.eraPackId && state.pendingSituationQueue && state.pendingSituationQueue.length > 0) {
+        const dueIndex = state.pendingSituationQueue.findIndex(
+          (q) => q.dueMonthIndex <= state.currentMonthIndex,
+        );
+        if (dueIndex >= 0) {
+          const queued = state.pendingSituationQueue[dueIndex]!;
+          const queuedSit = content.situations.find((s) => s.id === queued.situationId);
+          state.pendingSituationQueue.splice(dueIndex, 1);
+          if (
+            queuedSit &&
+            (state.triggeredCounts[queuedSit.id] ?? 0) < queuedSit.maxPerLife &&
+            evaluateAll(queuedSit.conditions, state)
+          ) {
+            session.currentSituation = queuedSit;
+            session.currentSituationText = pickSituationText(session, queuedSit);
+            session.currentSituationTriggeredCount = (state.triggeredCounts[queuedSit.id] ?? 0) + 1;
+            return { status: "choice", fateCards };
+          }
+        }
+      }
       const candidates = content.situations.filter(
         (s) => s.kind === "choice" && canSituationTrigger(session, s),
       );
@@ -682,7 +784,10 @@ export function choose(
   if (reason) throw new Error(`选项不可选：${reason}`);
   const result = settleChoiceInternal(session, content, sit, action, false);
   session.state.nextChoiceAfterMonthIndex =
-    session.state.currentMonthIndex + Math.max(MIN_CHOICE_GAP_FLOOR_MONTHS, sit.minGapMonths);
+    session.state.currentMonthIndex +
+    (session.state.eraPackId
+      ? Math.max(getDynamicMinChoiceGap(session.state.age), sit.minGapMonths)
+      : Math.max(MIN_CHOICE_GAP_FLOOR_MONTHS, sit.minGapMonths));
   result.delayedTriggered = drainPendingDelayed(session);
   if (session.state.ended) {
     result.delayedTriggered = drainPendingDelayed(session);
@@ -751,17 +856,18 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
       note: `${catNameMap[cat]}约占人生转折影响权重的 ${pct}%`,
     };
   }
+  const portrait = state.eraPackId ? buildPortraitEnding(session) : undefined;
   const deathMonth = state.currentMonth;
   const card: LifeCard = {
-    endingId: ending.id,
-    title: ending.title,
+    endingId: portrait ? portrait.archetypeId : ending.id,
+    title: portrait ? `${portrait.archetypeTitle} · ${portrait.relationToneLabel}` : ending.title,
     birthDate: `${inputYear(state)}年${state.birthMonth}月`,
     deathDate: `${deathMonth.split("-")[0]}年${Number(deathMonth.split("-")[1])}月`,
     deathLabel: state.age >= 85 ? "寿终" : "卒年",
     locationName: state.displayLocationName ?? loc.name,
     archiveName: state.archiveName,
-    summary: ending.summary,
-    epitaph: ending.epitaph,
+    summary: portrait ? portrait.archetypeSummary : ending.summary,
+    epitaph: portrait ? portrait.eraEpitaph : ending.epitaph,
     turningPoints,
     attributionSummary,
     finalAttrs: { ...state.attrs },
@@ -773,6 +879,10 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
     displayLocationName: state.displayLocationName ?? loc.name,
     priorLifeSummary:
       session.history.find((h) => h.title === "此前人生摘要")?.text ?? undefined,
+    portrait,
+    eraPackId: state.eraPackId,
+    featuredStartId: state.featuredStartId,
+    peopleSnapshot: state.people && state.people.length > 0 ? state.people.map((p) => ({ ...p })) : undefined,
   };
   session.lifeCard = card;
   return card;

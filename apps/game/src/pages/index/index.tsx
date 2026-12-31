@@ -1,103 +1,176 @@
-import { useState } from "react";
-import { View, Text } from "@tarojs/components";
-import Taro, { useDidShow } from "@tarojs/taro";
-import { content } from "../../services/game-service";
-import { loadCollection, loadSession } from "../../services/storage";
-import { platformStorage } from "../../services/platform-storage";
-import { navigateForward } from "../../services/navigation-service";
-import { usePreserveScroll } from "../../hooks/usePreserveScroll";
+import { useEffect, useState } from "react";
+import Taro from "@tarojs/taro";
+import { LandscapeGuard } from "../../components/LandscapeGuard";
+import { StageViewport } from "../../components/StageViewport";
 import UpdateSettingsCard from "../../components/UpdateSettingsCard";
-import type { LifeSession } from "@lifegame/schema";
+import { loadCollection, loadSession } from "../../services/storage";
+import { getSessionHolder, platformStorage } from "../../services/platform-storage";
+import { isAudioMuted, playSfx, setAudioMuted, unlockAudio } from "../../services/sfx-service";
 
-export default function IndexPage() {
-  const [saved, setSaved] = useState<LifeSession | null>(null);
-  const [colCount, setColCount] = useState(0);
-  const [endCount, setEndCount] = useState(0);
-  useDidShow(() => {
-    setSaved(loadSession(platformStorage));
+export default function HomePage() {
+  const [hasActiveRun, setHasActiveRun] = useState(false);
+  const [activeSummary, setActiveSummary] = useState("");
+  const [completedCount, setCompletedCount] = useState(0);
+  const [showSettings, setShowSettings] = useState(false);
+  const [muted, setMuted] = useState(false);
+
+  const refresh = () => {
+    const saved = loadSession(platformStorage);
+    if (saved && !saved.state.ended && !saved.lifeCard) {
+      setHasActiveRun(true);
+      setActiveSummary(
+        `${saved.state.currentMonth.slice(0, 4)}年 · ${saved.state.age}岁 · ${saved.state.archiveName}`,
+      );
+    } else {
+      setHasActiveRun(false);
+      setActiveSummary("");
+    }
     const col = loadCollection(platformStorage);
-    setColCount(col.records.length);
-    setEndCount(col.unlockedEndingIds.length);
-  });
-  usePreserveScroll("pages/index/index");
-  const continueGame = () => {
-    if (!saved) return;
-    (globalThis as { __lifegameSession?: LifeSession }).__lifegameSession = saved;
-    void Taro.redirectTo({ url: saved.lifeCard ? "/pages/lifecard/index" : "/pages/play/index" });
+    setCompletedCount(col.records.length);
+    setMuted(isAudioMuted());
   };
+
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  const handleStart = () => {
+    unlockAudio();
+    playSfx("paper");
+    Taro.navigateTo({ url: "/pages/setup/index" });
+  };
+
+  const handleContinue = () => {
+    unlockAudio();
+    playSfx("paper");
+    const saved = loadSession(platformStorage);
+    if (saved) {
+      getSessionHolder().__lifegameSession = saved;
+      Taro.navigateTo({ url: "/pages/play/index" });
+    }
+  };
+
+  const handleCollection = () => {
+    unlockAudio();
+    playSfx("tap");
+    Taro.navigateTo({ url: "/pages/collection/index" });
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    setAudioMuted(next);
+    if (!next) {
+      unlockAudio();
+      playSfx("chime");
+    }
+  };
+
   return (
-    <View className="app-shell app-shell-home" data-testid="home-page">
-      <View className="masthead">
-        <Text className="masthead-title">人生模拟器</Text>
-        <Text className="masthead-sub">岁月档案 · 第一卷</Text>
-      </View>
-      <View className="paper-card">
-        <View style={{ display: "flex", justifyContent: "space-between", marginBottom: "18px" }}>
-          <Text className="small-title">单机 · 离线 · 2 秒视频转场</Text>
-          <Text className="stamp">档</Text>
-        </View>
-        <View className="body-text" style={{ marginBottom: "18px" }}>
-          三种起点，三种问法：在固定年代关卡里闯关收集成就，或亲手写下你的出身。
-        </View>
-        <View className="muted">
-          每次抉择后都会先播放一段约 2 秒的竖屏短影像与旁白，再展开下一组人生选项。
-        </View>
-      </View>
-      {saved && (
-        <View className="ticket-card">
-          <View className="small-title">未完的档案 · 续玩</View>
-          <View className="body-text">
-            {saved.state.archiveName}，{saved.state.currentMonth}，{saved.state.age} 岁
-          </View>
-          <View className="muted">
-            已完成 {saved.state.choiceCount} 次抉择 · 种子 {saved.seed}
-          </View>
-          <View className="btn-primary" hoverClass="btn-primary-active" onClick={continueGame}>
-            继续这段人生
-          </View>
-        </View>
-      )}
-      <View className="btn-primary" hoverClass="btn-primary-active" data-testid="home-career-btn" onClick={() => navigateForward("/pages/career/index")}>
-        生涯模式
-      </View>
-      <View className="btn-primary" hoverClass="btn-primary-active" data-testid="home-custom-btn" onClick={() => navigateForward("/pages/custom/index")}>
-        自定义模式
-      </View>
-      <View className="btn-secondary" hoverClass="btn-secondary-active" data-testid="home-setup-btn" onClick={() => navigateForward("/pages/setup/index")}>
-        快捷自由开局（经典随机起点）
-      </View>
-      <View className="grid-2" style={{ marginTop: "16px" }}>
-        <View
-          className="btn-secondary"
-          hoverClass="btn-secondary-active"
-          data-testid="home-collection-btn"
-          onClick={() => {
-            Taro.setStorageSync("lifegame:view-history", "0");
-            navigateForward("/pages/collection/index");
-          }}
-        >
-          人生图鉴（{endCount}）
-        </View>
-        <View
-          className="btn-secondary"
-          hoverClass="btn-secondary-active"
-          data-testid="home-history-btn"
-          onClick={() => {
-            Taro.setStorageSync("lifegame:view-history", "1");
-            navigateForward("/pages/collection/index");
-          }}
-        >
-          历史回看（{colCount}）
-        </View>
-      </View>
-      <View className="btn-secondary" hoverClass="btn-secondary-active" data-testid="home-achievements-btn" onClick={() => navigateForward("/pages/achievements/index")}>
-        生涯成就总览
-      </View>
-      <View className="muted" style={{ marginTop: "28px", textAlign: "center" }}>
-        本版含 {content.birthYears.length} 个出生年份 · {content.locations.length} 张地点卡 ·{" "}
-        {content.worldEvents.length} 条时代事件
-      </View>
-      <UpdateSettingsCard />
-    </View>
+    <div className="stage-shell">
+      <LandscapeGuard />
+      <div className="stage-frame">
+        <div className="home-layout">
+          {/* 左半幅 64%：满幅时代氛围舞台 */}
+          <div className="home-left">
+            <StageViewport
+              visual={{
+                mode: "card_stage",
+                bgAsset: "./stage/wuhan-1978-courtyard.jpg",
+                emotion: "warm",
+                cameraMotion: "slow_in",
+              }}
+            />
+            <div className="home-left__quote">
+              <div className="home-left__tag">时代对照实验 · 1978 武汉 × 1998 苏州</div>
+              <div className="home-left__text">
+                同样的读书、离乡与守家，放进不同的年代与城池，便会走出截然不同的价码与归宿。
+              </div>
+            </div>
+          </div>
+
+          {/* 右半幅 36%：极简聚焦档案入口 */}
+          <div className="home-right">
+            <div className="home-brand">
+              <img className="home-brand__icon" src="./app-icon.jpg" alt="人生模拟器" />
+              <div>
+                <div className="home-brand__title">人生模拟器</div>
+                <div className="home-brand__sub">推开一扇年代之门</div>
+              </div>
+            </div>
+
+            <div className="home-actions">
+              <button type="button" className="btn-cinnabar" onClick={handleStart}>
+                开启一段人生
+              </button>
+
+              {hasActiveRun && (
+                <button type="button" className="btn-ghost" onClick={handleContinue}>
+                  继续未完的人生
+                  <div style={{ fontSize: 10, color: "#d5ab63", marginTop: 2 }}>{activeSummary}</div>
+                </button>
+              )}
+
+              <div className="home-secondary-row">
+                <button type="button" className="btn-ghost" onClick={handleCollection}>
+                  岁月图鉴{completedCount > 0 ? ` (${completedCount})` : ""}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => {
+                    unlockAudio();
+                    playSfx("tap");
+                    setShowSettings(true);
+                  }}
+                >
+                  设置
+                </button>
+              </div>
+            </div>
+
+            <div className="home-footer-note">
+              <span>纯本地离线体验</span>
+              <span>v2.0.0 · 改开卷</span>
+            </div>
+          </div>
+        </div>
+
+        {showSettings && (
+          <div className="modal-backdrop" onClick={() => setShowSettings(false)}>
+            <div
+              className="journal-book"
+              style={{ maxWidth: 480, maxHeight: 330, gridTemplateColumns: "1fr" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="journal-page journal-page--right">
+                <div className="journal-title">
+                  <span>舞台、声音与版本更新</span>
+                  <button
+                    type="button"
+                    className="journal-close"
+                    onClick={() => setShowSettings(false)}
+                  >
+                    关闭
+                  </button>
+                </div>
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>翻页与落章微音效</span>
+                    <button type="button" className="journal-tab journal-tab--active" onClick={toggleMute}>
+                      {muted ? "已静音" : "已开启"}
+                    </button>
+                  </div>
+                  <div className="person-row__note">
+                    轻柔纸页与朱砂印章提示音，不干扰阅读沉浸感。
+                  </div>
+                </div>
+                <UpdateSettingsCard />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

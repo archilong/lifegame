@@ -1,0 +1,602 @@
+# ============================================================
+# Era Pack: era-1978-2026 — 求学与出路弧 (arc_study)
+# 覆盖 6 岁启蒙至 30 岁学历/手艺兑现，武汉 1978 与苏州 1998 强对照
+# ============================================================
+
+# 1. 武汉 1984 启蒙入学（6-9岁）
+- kind: situation
+  data:
+    id: ep_wh_school_entry
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: setup
+    title: 子弟小学的木课桌
+    sceneKey: wuhan-courtyard
+    speakerId: mother
+    conditions:
+      - { op: locationIn, values: [wuhan] }
+      - { op: ageGte, value: 6 }
+      - { op: ageLte, value: 9 }
+      - { op: yearGte, value: 1984 }
+      - { op: yearLte, value: 1990 }
+    weight: 45
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_wh_se_b1
+        speaker: 母亲
+        text: "“厂里子弟小学下周报名，你爸托人打听了市里实验小学的名额，只是离得远，每天得坐两站渡轮和公交。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_wh_se_b2
+        speaker: 父亲
+        text: "“大院里孩子都在子弟校念，省心也省钱；可要往外走，眼光得早点放开。你自己想好，愿不愿早起赶路？”"
+        visual: { mode: card_stage, bgAsset: ./stage/wuhan-1978-courtyard.jpg, actorAsset: father, emotion: calm, cameraMotion: slow_out }
+    textVariants:
+      - text: "桌上摊着崭新的生字本和半张粮票，你第一次站到大院内外的路口。"
+    actionIds: [ep_act_wh_zidi_school, ep_act_wh_city_school, ep_act_wh_help_home]
+
+- kind: action
+  data:
+    id: ep_act_wh_zidi_school
+    label: 就近进厂里子弟小学，放学还能在大院帮家里搭把手
+    hintType: safe
+    valueTag: 稳妥
+    costs: {}
+    outcomeIds: [ep_out_wh_zidi_ok]
+
+- kind: action
+  data:
+    id: ep_act_wh_city_school
+    label: 咬牙去考市里实验小学，每天早起转车
+    hintType: confident
+    valueTag: 进取
+    unlockBadge: 家庭托举
+    costs: { wealth: -4, health: -2 }
+    requirements: [{ op: attrGte, attr: wealth, value: 26 }]
+    unavailableReason: 家里眼下手头太紧，凑不出借读费与车钱
+    outcomeIds: [ep_out_wh_city_triumph, ep_out_wh_city_costly]
+
+- kind: action
+  data:
+    id: ep_act_wh_help_home
+    label: 先在家跟邻院老木匠学点活计，晚一点再紧抓功课
+    hintType: chance
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [ep_out_wh_craft_seed]
+
+- kind: outcome
+  data:
+    id: ep_out_wh_zidi_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 5, knowledge: 4, network: 3 }
+      setFlags: [wh_zidi_school]
+      updatePeople: [{ id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "子弟小学的操场紧挨着家属院红墙，你和大院孩子一块儿长大，父母省了不少操心，家里晚饭总是热腾腾的。"
+    attributionNote: "大院熟人社会托住了你的童年，却也让你晚些才看见江那头的世界。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh_city_triumph
+    tier: triumph
+    weight: 8
+    effects:
+      add: { knowledge: 10, spirit: 5, wealth: -3 }
+      setFlags: [early_city_school, academic_path]
+      updatePeople: [{ id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "清晨的江雾里你攥着书包赶早班车，虽累得打瞌睡，却在市里重点班撞见了一群眼界完全不同的同学。"
+    attributionNote: "早年的多走那两站路，悄悄把你推上了另一条求学斜坡。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh_city_costly
+    tier: costly
+    weight: 5
+    effects:
+      add: { knowledge: 6, health: -5, spirit: -2 }
+      setFlags: [early_city_school]
+    textVariants:
+      - text: "借读手续和每天奔波让一家人都绷紧了弦，你在班上闷头追赶，夜里常伏在饭桌上睡着。"
+    attributionNote: "越级择校的代价，早早落在了体力与家底的账单上。"
+
+- kind: outcome
+  data:
+    id: ep_out_wh_craft_seed
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 6, family: 5, knowledge: 2 }
+      setFlags: [craft_seed]
+      updatePeople: [{ id: mentor_zhou, name: 老周师傅, role: 师父, ageOffset: 28, statusTag: 厂里八级钳工, bondDelta: 15, portraitKey: mentor, note: "住在大院西头，手艺精湛，惜才却严厉。" }]
+    textVariants:
+      - text: "你在院角帮老周师傅递扳手、磨木料，他眯眼笑道：“读书人多，肯沉下心学门真手艺的娃娃少。”"
+    attributionNote: "早年结下的一份师徒缘，会在十几年后的车间里重新发光。"
+
+# 2. 苏州 2004 启蒙择校（6-9岁）
+- kind: situation
+  data:
+    id: ep_sz_school_entry
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: setup
+    title: 老城水巷与园区新校
+    sceneKey: suzhou-canal
+    speakerId: mother
+    conditions:
+      - { op: locationIn, values: [suzhou] }
+      - { op: ageGte, value: 6 }
+      - { op: ageLte, value: 9 }
+      - { op: yearGte, value: 2004 }
+      - { op: yearLte, value: 2010 }
+    weight: 45
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ep_sz_se_b1
+        speaker: 母亲
+        text: "“老城小学离家就隔一座石桥，可同事们都在抢工业园区那边的新学校，说是双语教学，配了微机室。”"
+        visual: { mode: card_stage, bgAsset: ./stage/suzhou-1998-canal.jpg, actorAsset: mother, emotion: tense, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_sz_se_b2
+        speaker: 父亲
+        text: "“要进园区划片，要么凑钱换一套小房子，要么托关系办借读。咱们得算清楚，家里积蓄禁不禁得起这么折腾。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: father, emotion: calm, cameraMotion: slow_out }
+    textVariants:
+      - text: "2004 年的苏州正被一条金鸡湖划出新旧两面，学区两个字第一次落进了你们家的晚饭桌。"
+    actionIds: [ep_act_sz_old_school, ep_act_sz_park_school, ep_act_sz_weekend_class]
+
+- kind: action
+  data:
+    id: ep_act_sz_old_school
+    label: 留在老城小学，省下钱让家里别背重债
+    hintType: safe
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [ep_out_sz_old_ok]
+
+- kind: action
+  data:
+    id: ep_act_sz_park_school
+    label: 咬牙凑借读费去园区新校，早点接触英语和电脑
+    hintType: costly
+    valueTag: 进取
+    unlockBadge: 家庭积蓄
+    costs: { wealth: -8 }
+    requirements: [{ op: attrGte, attr: wealth, value: 30 }]
+    unavailableReason: 家里存款不够凑园区新校的借读与通勤开销
+    outcomeIds: [ep_out_sz_park_triumph, ep_out_sz_park_costly]
+
+- kind: action
+  data:
+    id: ep_act_sz_weekend_class
+    label: 留在老校，但周末去少年宫报奥数与英语班
+    hintType: confident
+    valueTag: 折中
+    costs: { wealth: -3, health: -3 }
+    outcomeIds: [ep_out_sz_weekend_ok]
+
+- kind: outcome
+  data:
+    id: ep_out_sz_old_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 6, health: 4, knowledge: 4 }
+      setFlags: [sz_old_town_kid]
+      updatePeople: [{ id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "放学走过青石板桥就能闻见家里的桂花糖藕香，你的童年少了焦虑，却在几年后才意识到同龄人的起跑线早已拉开。"
+    attributionNote: "千禧年后的苏州，松弛与竞争开始同时标价。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz_park_triumph
+    tier: triumph
+    weight: 9
+    effects:
+      add: { knowledge: 11, network: 5, spirit: 4 }
+      setFlags: [sz_park_school, academic_path]
+      updatePeople: [{ id: father, bondDelta: 6 }]
+    textVariants:
+      - text: "宽敞明亮的微机室和外教课打开了新世界，你在园区校门前看着一排排合资工厂的班车，暗暗定下了目标。"
+    attributionNote: "时代红利与家庭咬牙托举叠加，替你换来一张提前入场券。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz_park_costly
+    tier: costly
+    weight: 5
+    effects:
+      add: { knowledge: 7, family: -3, spirit: -3 }
+      setFlags: [sz_park_school]
+    textVariants:
+      - text: "父母为了你的借读费连着两年不敢换新衣，你在光鲜的同学群里第一次尝到了家境差距的滋味。"
+    attributionNote: "昂贵的赛道门票，往往由全家人的静默省吃俭用来支付。"
+
+- kind: outcome
+  data:
+    id: ep_out_sz_weekend_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 8, health: -2, spirit: 2 }
+      setFlags: [self_taught]
+    textVariants:
+      - text: "周末少年宫的阶梯教室挤满了背书包的孩子，你虽然少了不少玩闹时间，却把数理底子打得扎扎实实。"
+    attributionNote: "没有硬挤昂贵学区，却靠周末的滴水穿石攒下了第一份底气。"
+
+# 3. 少年分流：中专/技校 vs 高中（14-16岁，武汉/苏州时代反差核心！）
+- kind: situation
+  data:
+    id: ep_study_highschool_split
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: build
+    title: 中考前的分岔口
+    sceneKey: home-sunset
+    speakerId: father
+    conditions:
+      - { op: ageGte, value: 14 }
+      - { op: ageLte, value: 16 }
+      - { op: yearGte, value: 1991 }
+      - { op: yearLte, value: 2018 }
+    weight: 60
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ep_shs_b1
+        speaker: 父亲
+        text: "“班主任今天找我谈了话。你这成绩，稳妥点报中专或技校，早三年拿工资帮衬家里；搏一把读重点高中，往后三年开销可不小。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: father, emotion: tense, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_shs_b2
+        text: "不同的年代里，一张中专文凭的分量天差地别——1993 年它还连着城镇户口与包分配，2013 年它却意味着提前退出大学赛道。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: father, emotion: solemn, cameraMotion: slow_out }
+    textVariants:
+      - text: "志愿表摊在台灯下，钢笔悬在“中专/技校”与“普通高中”两栏之间。"
+    actionIds: [ep_act_hs_vocational, ep_act_hs_academic, ep_act_hs_scholarship]
+
+- kind: action
+  data:
+    id: ep_act_hs_vocational
+    label: 读中专/技校，早点学门技术拿工资替家里减负
+    hintType: safe
+    valueTag: 务实
+    costs: {}
+    outcomeIds: [ep_out_hs_voc_90s, ep_out_hs_voc_10s]
+
+- kind: action
+  data:
+    id: ep_act_hs_academic
+    label: 咬牙读普通高中，拼三年去考大学
+    hintType: chance
+    valueTag: 搏前程
+    costs: { wealth: -6, health: -3 }
+    outcomeIds: [ep_out_hs_acad_smooth, ep_out_hs_acad_hard]
+
+- kind: action
+  data:
+    id: ep_act_hs_scholarship
+    label: 凭优异成绩冲刺重点高中实验班（减免学费）
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 早年学识积累
+    costs: { health: -2 }
+    requirements: [{ op: attrGte, attr: knowledge, value: 24 }]
+    unavailableReason: 需要前期扎实学识积累才能免试冲刺实验班
+    outcomeIds: [ep_out_hs_elite_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_hs_voc_90s
+    tier: smooth
+    weight: 10
+    conditions: [{ op: yearLte, value: 1998 }]
+    effects:
+      add: { wealth: 8, family: 6, network: 5 }
+      setTags: [edu:vocational]
+      setFlags: [mastered_craft, vocational_90s]
+      updatePeople: [{ id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "九十年代初的中专生仍是香饽饽，毕业进厂直接算技术干部。父母看着录取通知书，长长松了口气。"
+    attributionNote: "时代刻度决定了选择价码：90年代初的中专是一张稳妥的铁车票。"
+
+- kind: outcome
+  data:
+    id: ep_out_hs_voc_10s
+    tier: scraping
+    weight: 10
+    conditions: [{ op: yearGte, value: 1999 }]
+    effects:
+      add: { wealth: 4, network: 5, knowledge: 2, spirit: -3 }
+      setTags: [edu:vocational]
+      setFlags: [mastered_craft, vocational_modern]
+    textVariants:
+      - text: "千禧年后高校扩招，进了技校意味着提早面对产线与车间。你把委屈咽进肚里，暗下决心把数控和电路啃透。"
+    attributionNote: "同样选了技校，放到2010年代，学历门槛的隐形高墙立刻显了形。"
+
+- kind: outcome
+  data:
+    id: ep_out_hs_acad_smooth
+    tier: smooth
+    weight: 9
+    effects:
+      add: { knowledge: 10, spirit: 5 }
+      setTags: [edu:highschool]
+      setFlags: [academic_path]
+    textVariants:
+      - text: "晚自习的日光灯亮到十点半，你凭着一股韧劲把成绩稳稳拉进了年级前列。"
+    attributionNote: "个人积累与家庭咬牙托底，让你保住了往上走的台阶。"
+
+- kind: outcome
+  data:
+    id: ep_out_hs_acad_hard
+    tier: costly
+    weight: 5
+    effects:
+      add: { knowledge: 6, health: -5, spirit: -3 }
+      setTags: [edu:highschool]
+    textVariants:
+      - text: "高中三年压力骤增，模考起起伏伏，你常在走廊吹着冷风怀疑自己是不是选了条太陡的路。"
+    attributionNote: "每条看起来光鲜的路，中途都有无人替你分担的暗夜。"
+
+- kind: outcome
+  data:
+    id: ep_out_hs_elite_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 14, spirit: 8, family: 5 }
+      setTags: [edu:highschool]
+      setFlags: [academic_path, top_student]
+      updatePeople: [{ id: mother, bondDelta: 10 }]
+    textVariants:
+      - text: "实验班的红榜贴在校门口，学费全免还发了奖学金。母亲站在榜前看了三遍，眼眶红红地笑着拍你肩膀。"
+    attributionNote: "过往积累在此刻兑现成第三条路：既省了家底，又抢占了高地。"
+
+# 4. 18岁成人大关：高考与志愿（武汉1996 vs 苏州2016）
+- kind: situation
+  data:
+    id: ep_study_gaokao
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: twist
+    title: 十八岁的志愿表
+    sceneKey: street-evening
+    speakerId: mother
+    conditions:
+      - { op: ageGte, value: 17 }
+      - { op: ageLte, value: 19 }
+      - { op: hasTag, tag: edu:highschool }
+      - { op: yearGte, value: 1995 }
+      - { op: yearLte, value: 2022 }
+    weight: 70
+    maxPerLife: 1
+    minGapMonths: 8
+    beats:
+      - id: ep_gk_b1
+        speaker: 母亲
+        text: "“分数线出来了。亲戚劝你留在本省读师范或工科，稳当离家近；可你一直盯着北京、上海那边的新兴专业。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+      - id: ep_gk_b2
+        text: "七月的蝉鸣震耳欲聋，志愿表上的每一行字，都在悄悄决定你未来十年站在哪座城市的风口。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, emotion: hopeful, cameraMotion: slow_out }
+    textVariants:
+      - text: "高考成绩单摆在电风扇旁被吹得微微作响，你该往哪儿填第一志愿？"
+    actionIds: [ep_act_gk_far_city, ep_act_gk_local_stable, ep_act_gk_top_uni]
+
+- kind: action
+  data:
+    id: ep_act_gk_far_city
+    label: 冲一把外省大城市高校，去看更大的天
+    hintType: chance
+    valueTag: 远行
+    costs: { wealth: -6 }
+    outcomeIds: [ep_out_gk_far_triumph, ep_out_gk_far_scraping]
+
+- kind: action
+  data:
+    id: ep_act_gk_local_stable
+    label: 稳妥留在本地高校读实用专业，离父母近也好照应
+    hintType: safe
+    valueTag: 守家
+    costs: { wealth: -2 }
+    outcomeIds: [ep_out_gk_local_smooth]
+
+- kind: action
+  data:
+    id: ep_act_gk_top_uni
+    label: 凭高分冲刺全国顶尖重点大学王牌专业
+    hintType: confident
+    valueTag: 破局
+    unlockBadge: 寒窗苦读
+    costs: { wealth: -4 }
+    requirements: [{ op: attrGte, attr: knowledge, value: 38 }]
+    unavailableReason: 需要长期过硬的学识分数才能冲刺顶尖名校
+    outcomeIds: [ep_out_gk_top_triumph]
+
+- kind: outcome
+  data:
+    id: ep_out_gk_far_triumph
+    tier: triumph
+    weight: 8
+    effects:
+      add: { knowledge: 12, network: 8, spirit: 8, family: -2 }
+      setTags: [edu:college, loc:migrant]
+      setFlags: [moved_to_metropolis, college_grad]
+      updatePeople: [{ id: father, bondDelta: 4 }]
+    delayed:
+      - delayMonths: 48
+        conditions: [{ op: ageGte, value: 21 }]
+        effects: { add: { network: 5 } }
+        note: "外地求学四年让你练就了独立闯荡的胆气，毕业季的招聘会为你敞开了更宽的视野。"
+    textVariants:
+      - text: "绿皮火车或高铁载着一只帆布箱驶离家乡，车窗外夜色掠过，你知道自己从此不再只是小院里的孩子。"
+    attributionNote: "离开熟悉水土虽添了几分孤单，却提前接入了大城市的机遇网络。"
+
+- kind: outcome
+  data:
+    id: ep_out_gk_far_scraping
+    tier: scraping
+    weight: 5
+    effects:
+      add: { knowledge: 8, network: 4, wealth: -4 }
+      setTags: [edu:college, loc:migrant]
+      setFlags: [college_grad]
+    textVariants:
+      - text: "第一志愿擦线滑档，调剂去了外省一所普通院校的冷门专业。你咬着牙在陌生城市租下第一张上下铺。"
+    attributionNote: "差之毫厘的志愿运气，让你在异乡多走了两步弯路。"
+
+- kind: outcome
+  data:
+    id: ep_out_gk_local_smooth
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 9, family: 7, network: 6 }
+      setTags: [edu:college]
+      setFlags: [stayed_hometown, college_grad]
+      updatePeople: [{ id: mother, bondDelta: 8 }]
+    textVariants:
+      - text: "每逢周末提着母亲塞满的菜篮子回宿舍，本地校友圈后来成了你步入社会最早的依靠。"
+    attributionNote: "本地高校的人脉与亲情底色，给了你最踏实的安全垫。"
+
+- kind: outcome
+  data:
+    id: ep_out_gk_top_triumph
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 16, network: 12, spirit: 10 }
+      setTags: [edu:college]
+      setFlags: [top_university, college_grad, academic_path]
+      updatePeople: [{ id: father, bondDelta: 12 }, { id: mother, bondDelta: 12 }]
+    textVariants:
+      - text: "大红录取通知书寄到那天，整条巷子都知道了。父亲难得倒了一杯酒，手微微发抖却一句话也没多说。"
+    attributionNote: "十余年个人积累厚积薄发，一举改写了原生家庭的天花板。"
+
+# 5. 夜校/考证/考研充电（22-28岁，求学弧后期兑现）
+- kind: situation
+  data:
+    id: ep_study_adult_upgrade
+    kind: choice
+    eraPackId: era-1978-2026
+    arcId: arc_study
+    arcStep: resolve
+    title: 下班后的台灯与考证潮
+    sceneKey: home-sunset
+    conditions:
+      - { op: ageGte, value: 22 }
+      - { op: ageLte, value: 28 }
+      - { op: yearGte, value: 2000 }
+      - { op: yearLte, value: 2030 }
+    weight: 42
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ep_sau_b1
+        text: "工作头两年，你发现光靠眼下的饭碗很难再往上走。同事们有的报了夜校/在职考证，有的咬牙脱产考研，也有的趁下班跑副业攒首付。"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "晚上九点的出租屋里，书桌一角堆着参考书，另一角是还没算完的账本。"
+    actionIds: [ep_act_upgrade_cert, ep_act_upgrade_sidebiz, ep_act_upgrade_rest]
+
+- kind: action
+  data:
+    id: ep_act_upgrade_cert
+    label: 晚上啃书考职业资格证/在职深造，熬两年换硬筹码
+    hintType: confident
+    valueTag: 沉淀
+    costs: { health: -5, wealth: -4 }
+    outcomeIds: [ep_out_upgrade_cert_triumph, ep_out_upgrade_cert_scraping]
+
+- kind: action
+  data:
+    id: ep_act_upgrade_sidebiz
+    label: 不卷文凭，晚上去跑业务/做兼职先把兜里攒实
+    hintType: chance
+    valueTag: 务实
+    costs: { health: -4 }
+    outcomeIds: [ep_out_upgrade_biz_smooth, ep_out_upgrade_biz_costly]
+
+- kind: action
+  data:
+    id: ep_act_upgrade_rest
+    label: 留出时间锻炼身体、陪伴家人，不把自己逼进死胡同
+    hintType: safe
+    valueTag: 平衡
+    costs: {}
+    outcomeIds: [ep_out_upgrade_rest_smooth]
+
+- kind: outcome
+  data:
+    id: ep_out_upgrade_cert_triumph
+    tier: triumph
+    weight: 9
+    effects:
+      add: { knowledge: 12, wealth: 6, spirit: 6 }
+      setFlags: [professional_cert, self_taught]
+    delayed:
+      - delayMonths: 36
+        conditions: [{ op: ageGte, value: 25 }]
+        effects: { add: { wealth: 8, network: 6 } }
+        note: "当年熬夜考下的专业证书在公司架构调整时派上了大用场，你顺理成章升了职。"
+    textVariants:
+      - text: "连着十八个月下班就扎进自习室，放榜那天看见“通过”二字，积压两年的疲惫瞬间化成了底气。"
+    attributionNote: "每一盏深夜不灭的台灯，都会在几年后的行业洗牌里折算成身价。"
+
+- kind: outcome
+  data:
+    id: ep_out_upgrade_cert_scraping
+    tier: scraping
+    weight: 5
+    effects:
+      add: { knowledge: 6, health: -3 }
+    textVariants:
+      - text: "差三分没过线，书页翻卷了一厚摞。虽然没立刻拿到红本本，但实打实长进的本事谁也拿不走。"
+    attributionNote: "运气差了半步，但知识底子留在了自己身上。"
+
+- kind: outcome
+  data:
+    id: ep_out_upgrade_biz_smooth
+    tier: smooth
+    weight: 9
+    effects:
+      add: { wealth: 11, network: 7, health: -2 }
+      setFlags: [early_hustler]
+    textVariants:
+      - text: "白天上班晚上跑单，你摸清了市场最真实的冷暖，存折上终于有了第一笔像样的应急钱。"
+    attributionNote: "提前跳进真实市场的烟火里，换来了实打实的现金流与人情世故。"
+
+- kind: outcome
+  data:
+    id: ep_out_upgrade_biz_costly
+    tier: costly
+    weight: 5
+    effects:
+      add: { wealth: -2, health: -5, spirit: -3 }
+    textVariants:
+      - text: "遇上不靠谱的合作方白忙活了三个月，还落下一身胃病，你才明白钱从来不好挣。"
+    attributionNote: "年轻时交过的学费，提醒你往后每笔账都要看清对手。"
+
+- kind: outcome
+  data:
+    id: ep_out_upgrade_rest_smooth
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 8, family: 6, spirit: 5 }
+    textVariants:
+      - text: "你按时吃饭、陪父母散步、周末打场球。旁人焦虑赶路时，你先把身子和心气养稳了。"
+    attributionNote: "人生是马拉松，早年没透支的健康会在四十岁后显出复利。"

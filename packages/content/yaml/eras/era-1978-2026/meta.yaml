@@ -1,0 +1,100 @@
+- kind: eraPack
+  data:
+    id: era-1978-2026
+    name: 改开至当代 · 时代对照卷
+    subtitle: 一扇门内，两种年代；同样抉择，截然代价
+    yearStart: 1978
+    yearEnd: 2090
+    themePalette:
+      primary: "#b83b2a"
+      accent: "#c59b5f"
+      surface: "#1a1512"
+    forbiddenTerms:
+      - { term: "新华书店", minYear: 1937, reason: "新华书店创立于 1937 年延安" }
+      - { term: "新兵连", minYear: 1949, reason: "建国后军队编制用语" }
+      - { term: "下岗", minYear: 1992, reason: "国企大规模下岗分流始于 1990 年代中后期" }
+      - { term: "买断工龄", minYear: 1995, reason: "买断工龄政策出现于 1990 年代中后期改制" }
+      - { term: "工业园区", minYear: 1994, reason: "苏州工业园区始建于 1994 年" }
+      - { term: "智能手机", minYear: 2007, reason: "智能手机普及始于 2007 年以后" }
+      - { term: "微信", minYear: 2011, reason: "微信发布于 2011 年 1 月" }
+      - { term: "外卖骑手", minYear: 2013, reason: "即时外卖平台骑手群体兴起于 2013 年以后" }
+      - { term: "直播带货", minYear: 2016, reason: "直播电商兴起于 2016 年以后" }
+    featuredStarts:
+      - id: start_1978_wuhan
+        birthYear: 1978
+        birthMonth: 9
+        locationId: wuhan
+        title: 1978 · 武汉
+        subtitle: 国企大院 · 改开一代
+        eraLabel: 1978 改开元年
+        atmosphere: 红砖家属院里高炉汽笛长鸣，江风穿过梧桐树影，铁饭碗与下海潮都在前方的拐弯处等着你。
+        bgAsset: ./stage/wuhan-1978-courtyard.jpg
+        contrastPartnerId: start_1998_suzhou
+        openingBeats:
+          - id: open_wh_1
+            text: "1978 年秋，长江大桥的汽笛隔着雾气传进红砖家属院。梧桐树下排着二八大杠，广播里正播着恢复高考后的第二批录取消息。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/wuhan-1978-courtyard.jpg
+              emotion: warm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_wh_2
+            speaker: 母亲
+            text: "“外面风向说变就要变了，厂里老师傅都说，往后光靠老本可不够。你这孩子，得长一双看路的眼睛。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: mother
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_wh_3
+            text: "你推开 1978 年武汉家属院的木门。这一生，是守住铁饭碗、南下闯潮头，还是替家里扛住风浪——每一笔都算在时代账本上。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/wuhan-1978-courtyard.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
+      - id: start_1998_suzhou
+        birthYear: 1998
+        birthMonth: 9
+        locationId: suzhou
+        title: 1998 · 苏州
+        subtitle: 水巷与工业园 · 千禧一代
+        eraLabel: 1998 千禧前夜
+        atmosphere: 粉墙黛瓦的运河水巷之外，金鸡湖畔正亮起第一批外企厂房的灯火。学历、房价与全球化浪潮同时涌来。
+        bgAsset: ./stage/suzhou-1998-canal.jpg
+        contrastPartnerId: start_1978_wuhan
+        openingBeats:
+          - id: open_sz_1
+            text: "1998 年秋，细雨落在姑苏石板桥上。老巷里还飘着评弹和煤球炉的烟火，桥东头却已竖起工业园区第一排玻璃厂房。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/suzhou-1998-canal.jpg
+              emotion: calm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_sz_2
+            speaker: 父亲
+            text: "“水巷外头修大路了，厂里招的都是懂外语、会电脑的年轻人。咱们家底不算厚，但供你往前走的劲不能松。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: father
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_sz_3
+            text: "你推开 1998 年苏州水巷的木门。同一套努力、同一份亲情，放到千禧年后的长三角，会走出怎样的价码与归宿？"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/suzhou-1998-canal.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
