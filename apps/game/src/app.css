@@ -531,6 +531,78 @@ body {
   margin: 0;
 }
 
+.update-card {
+  margin-top: 28px;
+  margin-bottom: 16px;
+}
+.update-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.update-check-btn {
+  min-width: 180px;
+  margin: 0;
+  padding: 14px 24px;
+  font-size: 24px;
+}
+.update-hint {
+  margin-top: 14px;
+  font-size: 22px;
+  line-height: 1.5;
+}
+.update-modal {
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.update-modal-version {
+  margin: 12px 0 20px;
+}
+.update-detail-box {
+  background: #f3ecdc;
+  border: 1px solid #cfc4ae;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.update-notes {
+  margin-top: 14px;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: #26221c;
+}
+.update-mandatory-tip {
+  margin-top: 10px;
+  color: #9e2b25;
+  font-weight: 700;
+}
+.update-error-text {
+  color: #9e2b25;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.update-progress-box {
+  margin: 20px 0;
+}
+.update-progress-track {
+  height: 20px;
+  border-radius: 10px;
+  background: #e4dac5;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.update-progress-fill {
+  height: 100%;
+  background: #9e2b25;
+  transition: width 0.2s ease;
+}
+.update-source-link {
+  margin-top: 20px;
+  font-size: 20px;
+  text-align: center;
+}
+
 .confirm-modal-mask {
   position: fixed;
   inset: 0;
