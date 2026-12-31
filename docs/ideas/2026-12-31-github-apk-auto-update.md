@@ -1,7 +1,7 @@
 ---
 title: GitHub APK 自动更新构想
 date: 2026-12-31
-status: 讨论中（待 GitHub 地址与签名方案）
+status: 讨论中（仓库地址已提供，待确认公开性与签名方案）
 version: v1
 tags:
   - 功能构想
@@ -71,10 +71,14 @@ https://github.com/<owner>/<repo>/releases/latest/download/update.json
 
 ## 仓库公开性
 
+- 已提供的仓库地址：`https://github.com/archilong/lifegame.git`。
+- 2026-12-31 检查时，未登录访问该仓库页面和 GitHub API 均返回 404，`git ls-remote` 也读不到分支；当前表现为私有仓库或空仓库，需要用户确认。
 - 推荐使用公开仓库或单独的公开 release 仓库。
 - 私有仓库的 Release 资产需要认证，不能把 GitHub Token 硬编码进 APK。
 - 如果仓库必须私有，需要增加一个轻量代理服务或使用单独的公开发布仓库；这会增加后端和维护成本。
 - 国内网络访问 GitHub 可能不稳定，后续可增加镜像地址或备用下载源，但 APK 仍必须做 SHA-256 校验。
+
+如果 `archilong/lifegame` 必须保持私有，推荐新建一个公开的发布仓库（例如 `archilong/lifegame-releases`），只存放 GitHub Release 的 `lifegame.apk` 和 `update.json`，源代码仍留在私有仓库。
 
 ## APP 内更新流程
 
@@ -148,7 +152,7 @@ https://github.com/<owner>/<repo>/releases/latest/download/update.json
 
 ## 待确认
 
-- GitHub 仓库地址和仓库是否公开。
+- `archilong/lifegame` 是私有仓库还是空仓库；如果私有，是否接受新建公开的 release 仓库，还是增加代理服务。
 - 是否已有固定 release 签名密钥；如果没有，需要生成并妥善保存一套。
 - 首版是否只做可选更新，还是同时支持强制更新。
 - 是否只直连 GitHub，还是增加国内可访问的镜像下载源。
@@ -162,5 +166,6 @@ https://github.com/<owner>/<repo>/releases/latest/download/update.json
 - 明确仅 Android 独立 APK 可以安装 APK；H5、微信小程序和 iOS 不走此流程。
 - 明确 Android 普通应用不能完全静默安装，只能自动检查、下载、校验并调起系统安装器。
 - 推荐使用 GitHub Releases 存放 `lifegame.apk` 和 `update.json`，不把 APK 提交进 Git 历史。
-- 待用户提供 GitHub 地址，并确认仓库公开性和 release 签名方案。
+- 用户提供 GitHub 地址：`https://github.com/archilong/lifegame.git`。
+- 检查发现该地址当前无法匿名访问，可能是私有仓库或空仓库；待确认公开方式。
 
