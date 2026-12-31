@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import Taro from "@tarojs/taro";
 import type { CollectionData } from "@lifegame/schema";
-import { LandscapeGuard } from "../../components/LandscapeGuard";
 import { loadCollection } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { playSfx } from "../../services/sfx-service";
 
 export default function CollectionPage() {
   const [data, setData] = useState<CollectionData | null>(null);
+  const [activeCity, setActiveCity] = useState<"wuhan" | "suzhou">("wuhan");
 
   useEffect(() => {
     setData(loadCollection(platformStorage));
@@ -20,9 +20,10 @@ export default function CollectionPage() {
     (r) => r.record.initialInput.locationId === "suzhou" && r.record.initialInput.birthYear === 1998,
   );
 
+  const currentRuns = activeCity === "wuhan" ? wuhanRuns : suzhouRuns;
+
   return (
     <div className="stage-shell">
-      <LandscapeGuard />
       <div className="stage-frame">
         <div className="setup-layout">
           <div className="setup-header">
@@ -36,74 +37,66 @@ export default function CollectionPage() {
             >
               ← 返回
             </button>
-            <div className="setup-header__title">岁月图鉴 · 命运对照档案</div>
+            <div className="setup-header__title">岁月图鉴</div>
             <div style={{ fontSize: 11, color: "#d5ab63" }}>
-              共走过 {data?.records.length ?? 0} 段人生
+              共 {data?.records.length ?? 0} 段人生
             </div>
           </div>
 
           <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 14,
-            }}
+            className="journal-book"
+            style={{ maxWidth: "100%", maxHeight: "100%", flex: 1 }}
           >
-            {/* 左列：1978·武汉 */}
-            <div className="journal-page journal-page--left" style={{ borderRadius: 12, color: "#241c17" }}>
-              <div className="journal-title">
-                <span>1978 · 武汉（改开一代）</span>
-                <span className="person-bond-pill">{wuhanRuns.length} 局</span>
+            <div className="journal-page" style={{ flex: 1 }}>
+              <div className="journal-tabs" style={{ gridTemplateColumns: "1fr 1fr" }}>
+                <button
+                  type="button"
+                  className={`journal-tab ${activeCity === "wuhan" ? "journal-tab--active" : ""}`}
+                  onClick={() => {
+                    playSfx("tap");
+                    setActiveCity("wuhan");
+                  }}
+                >
+                  1978 · 武汉 ({wuhanRuns.length})
+                </button>
+                <button
+                  type="button"
+                  className={`journal-tab ${activeCity === "suzhou" ? "journal-tab--active" : ""}`}
+                  onClick={() => {
+                    playSfx("tap");
+                    setActiveCity("suzhou");
+                  }}
+                >
+                  1998 · 苏州 ({suzhouRuns.length})
+                </button>
               </div>
-              {wuhanRuns.length === 0 ? (
-                <div className="person-row">
-                  <div className="person-row__note">尚未体验 1978·武汉 国企大院人生。</div>
-                  <button
-                    type="button"
-                    className="btn-dossier-primary"
-                    style={{ marginTop: 6 }}
-                    onClick={() => Taro.navigateTo({ url: "/pages/setup/index?startId=start_1978_wuhan" })}
-                  >
-                    去推开 1978·武汉 的门
-                  </button>
-                </div>
-              ) : (
-                wuhanRuns.slice(0, 6).map((r) => (
-                  <div className="person-row" key={r.id}>
-                    <div className="person-row__top">
-                      <span>{r.card.title}</span>
-                      <span style={{ fontSize: 10, color: "#5c4e43" }}>
-                        {r.card.birthDate} – {r.card.deathDate}
-                      </span>
-                    </div>
-                    <div className="person-row__note">{r.card.epitaph}</div>
-                  </div>
-                ))
-              )}
-            </div>
 
-            {/* 右列：1998·苏州 */}
-            <div className="journal-page journal-page--right" style={{ borderRadius: 12, color: "#241c17" }}>
-              <div className="journal-title">
-                <span>1998 · 苏州（千禧一代）</span>
-                <span className="person-bond-pill">{suzhouRuns.length} 局</span>
-              </div>
-              {suzhouRuns.length === 0 ? (
+              {currentRuns.length === 0 ? (
                 <div className="person-row">
-                  <div className="person-row__note">尚未体验 1998·苏州 水巷与工业园人生。</div>
+                  <div className="person-row__note">
+                    {activeCity === "wuhan"
+                      ? "尚未体验 1978·武汉 国企大院人生。"
+                      : "尚未体验 1998·苏州 水巷与工业园人生。"}
+                  </div>
                   <button
                     type="button"
                     className="btn-dossier-primary"
-                    style={{ marginTop: 6 }}
-                    onClick={() => Taro.navigateTo({ url: "/pages/setup/index?startId=start_1998_suzhou" })}
+                    style={{ marginTop: 8 }}
+                    onClick={() =>
+                      Taro.navigateTo({
+                        url: `/pages/setup/index?startId=${
+                          activeCity === "wuhan" ? "start_1978_wuhan" : "start_1998_suzhou"
+                        }`,
+                      })
+                    }
                   >
-                    去推开 1998·苏州 的门
+                    {activeCity === "wuhan"
+                      ? "去推开 1978·武汉 的门"
+                      : "去推开 1998·苏州 的门"}
                   </button>
                 </div>
               ) : (
-                suzhouRuns.slice(0, 6).map((r) => (
+                currentRuns.slice(0, 12).map((r) => (
                   <div className="person-row" key={r.id}>
                     <div className="person-row__top">
                       <span>{r.card.title}</span>

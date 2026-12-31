@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import Taro from "@tarojs/taro";
-import { LandscapeGuard } from "../../components/LandscapeGuard";
 import { StageViewport } from "../../components/StageViewport";
 import UpdateSettingsCard from "../../components/UpdateSettingsCard";
 import { loadCollection, loadSession } from "../../services/storage";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { isAudioMuted, playSfx, setAudioMuted, unlockAudio } from "../../services/sfx-service";
+import { isBgmEnabled, setBgmEnabled, startBgm } from "../../services/bgm-service";
+import {
+  isNarrationEnabled,
+  setNarrationEnabled,
+  stopNarration,
+} from "../../services/narration-service";
 
 export default function HomePage() {
   const [hasActiveRun, setHasActiveRun] = useState(false);
@@ -13,6 +18,8 @@ export default function HomePage() {
   const [completedCount, setCompletedCount] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [bgmOn, setBgmOn] = useState(true);
+  const [narrationOn, setNarrationOn] = useState(true);
 
   const refresh = () => {
     const saved = loadSession(platformStorage);
@@ -28,20 +35,30 @@ export default function HomePage() {
     const col = loadCollection(platformStorage);
     setCompletedCount(col.records.length);
     setMuted(isAudioMuted());
+    setBgmOn(isBgmEnabled());
+    setNarrationOn(isNarrationEnabled());
   };
 
   useEffect(() => {
     refresh();
+    stopNarration();
   }, []);
 
-  const handleStart = () => {
+  const ensureAudioReady = () => {
     unlockAudio();
+    if (isBgmEnabled()) {
+      startBgm("home");
+    }
+  };
+
+  const handleStart = () => {
+    ensureAudioReady();
     playSfx("paper");
     Taro.navigateTo({ url: "/pages/setup/index" });
   };
 
   const handleContinue = () => {
-    unlockAudio();
+    ensureAudioReady();
     playSfx("paper");
     const saved = loadSession(platformStorage);
     if (saved) {
@@ -51,7 +68,7 @@ export default function HomePage() {
   };
 
   const handleCollection = () => {
-    unlockAudio();
+    ensureAudioReady();
     playSfx("tap");
     Taro.navigateTo({ url: "/pages/collection/index" });
   };
@@ -66,13 +83,26 @@ export default function HomePage() {
     }
   };
 
+  const toggleBgm = () => {
+    const next = !bgmOn;
+    setBgmOn(next);
+    unlockAudio();
+    setBgmEnabled(next);
+    if (next) startBgm("home");
+  };
+
+  const toggleNarration = () => {
+    const next = !narrationOn;
+    setNarrationOn(next);
+    setNarrationEnabled(next);
+  };
+
   return (
-    <div className="stage-shell">
-      <LandscapeGuard />
+    <div className="stage-shell" onClick={ensureAudioReady}>
       <div className="stage-frame">
         <div className="home-layout">
-          {/* 左半幅 64%：满幅时代氛围舞台 */}
-          <div className="home-left">
+          {/* 上半幅：竖幅时代氛围舞台 */}
+          <div className="home-top">
             <StageViewport
               visual={{
                 mode: "card_stage",
@@ -81,21 +111,21 @@ export default function HomePage() {
                 cameraMotion: "slow_in",
               }}
             />
-            <div className="home-left__quote">
-              <div className="home-left__tag">时代对照实验 · 1978 武汉 × 1998 苏州</div>
-              <div className="home-left__text">
+            <div className="home-top__quote">
+              <div className="home-top__tag">时代对照实验 · 1978 武汉 × 1998 苏州</div>
+              <div className="home-top__text">
                 同样的读书、离乡与守家，放进不同的年代与城池，便会走出截然不同的价码与归宿。
               </div>
             </div>
           </div>
 
-          {/* 右半幅 36%：极简聚焦档案入口 */}
-          <div className="home-right">
+          {/* 下半幅：现代简洁入口（单手拇指黄金区） */}
+          <div className="home-bottom">
             <div className="home-brand">
               <img className="home-brand__icon" src="./app-icon.jpg" alt="人生模拟器" />
               <div>
                 <div className="home-brand__title">人生模拟器</div>
-                <div className="home-brand__sub">推开一扇年代之门</div>
+                <div className="home-brand__sub">推开一扇年代之门 · 竖版配乐解说版</div>
               </div>
             </div>
 
@@ -107,7 +137,7 @@ export default function HomePage() {
               {hasActiveRun && (
                 <button type="button" className="btn-ghost" onClick={handleContinue}>
                   继续未完的人生
-                  <div style={{ fontSize: 10, color: "#d5ab63", marginTop: 2 }}>{activeSummary}</div>
+                  <div style={{ fontSize: 11, color: "#d5ab63", marginTop: 2 }}>{activeSummary}</div>
                 </button>
               )}
 
@@ -119,33 +149,29 @@ export default function HomePage() {
                   type="button"
                   className="btn-ghost"
                   onClick={() => {
-                    unlockAudio();
+                    ensureAudioReady();
                     playSfx("tap");
                     setShowSettings(true);
                   }}
                 >
-                  设置
+                  设置与声音
                 </button>
               </div>
             </div>
 
             <div className="home-footer-note">
-              <span>纯本地离线体验</span>
-              <span>v2.0.0 · 改开卷</span>
+              <span>配乐：{bgmOn ? "开" : "关"} · 旁白：{narrationOn ? "开" : "关"}</span>
+              <span>改开卷 · 42 幕</span>
             </div>
           </div>
         </div>
 
         {showSettings && (
           <div className="modal-backdrop" onClick={() => setShowSettings(false)}>
-            <div
-              className="journal-book"
-              style={{ maxWidth: 480, maxHeight: 330, gridTemplateColumns: "1fr" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="journal-page journal-page--right">
+            <div className="journal-book" onClick={(e) => e.stopPropagation()}>
+              <div className="journal-page">
                 <div className="journal-title">
-                  <span>舞台、声音与版本更新</span>
+                  <span>声音、配乐与版本更新</span>
                   <button
                     type="button"
                     className="journal-close"
@@ -154,17 +180,52 @@ export default function HomePage() {
                     关闭
                   </button>
                 </div>
+
                 <div className="person-row">
                   <div className="person-row__top">
-                    <span>翻页与落章微音效</span>
-                    <button type="button" className="journal-tab journal-tab--active" onClick={toggleMute}>
-                      {muted ? "已静音" : "已开启"}
+                    <span>年代氛围配乐（BGM）</span>
+                    <button
+                      type="button"
+                      className={`journal-tab ${bgmOn ? "journal-tab--active" : ""}`}
+                      onClick={toggleBgm}
+                    >
+                      {bgmOn ? "已开启" : "已关闭"}
                     </button>
                   </div>
                   <div className="person-row__note">
-                    轻柔纸页与朱砂印章提示音，不干扰阅读沉浸感。
+                    随年代、城市与情绪柔和切换，旁白解说时自动轻柔避让。
                   </div>
                 </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>旁白语音解说</span>
+                    <button
+                      type="button"
+                      className={`journal-tab ${narrationOn ? "journal-tab--active" : ""}`}
+                      onClick={toggleNarration}
+                    >
+                      {narrationOn ? "已开启" : "已关闭"}
+                    </button>
+                  </div>
+                  <div className="person-row__note">
+                    逐句解说开篇、处境旁白与人物对白，轻点切句立即响应不叠音。
+                  </div>
+                </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>翻页与落章微音效</span>
+                    <button
+                      type="button"
+                      className={`journal-tab ${!muted ? "journal-tab--active" : ""}`}
+                      onClick={toggleMute}
+                    >
+                      {muted ? "已静音" : "已开启"}
+                    </button>
+                  </div>
+                </div>
+
                 <UpdateSettingsCard />
               </div>
             </div>

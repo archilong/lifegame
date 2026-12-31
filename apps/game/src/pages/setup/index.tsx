@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import Taro from "@tarojs/taro";
 import type { Gender } from "@lifegame/schema";
-import { LandscapeGuard } from "../../components/LandscapeGuard";
 import { content, startNewLife } from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { playSfx, unlockAudio } from "../../services/sfx-service";
+import { isBgmEnabled, setBgmTheme } from "../../services/bgm-service";
 
 const FAMILY_PREVIEW: Record<string, Record<Gender, string>> = {
   start_1978_wuhan: {
@@ -38,10 +38,21 @@ export default function SetupPage() {
 
   const selectedStart = featuredStarts.find((s) => s.id === selectedId) ?? featuredStarts[0];
 
+  const handleSelectStart = (id: string) => {
+    playSfx("paper");
+    setSelectedId(id);
+    if (isBgmEnabled()) {
+      setBgmTheme(id === "start_1998_suzhou" ? "suzhou_canal" : "wuhan_warm");
+    }
+  };
+
   const handleBegin = () => {
     if (!selectedStart || !eraPack) return;
     unlockAudio();
     playSfx("chime");
+    if (isBgmEnabled()) {
+      setBgmTheme(selectedStart.locationId === "suzhou" ? "suzhou_canal" : "wuhan_warm");
+    }
     const seed = Math.floor(Date.now() % 2147483647);
     const session = startNewLife(
       platformStorage,
@@ -62,7 +73,6 @@ export default function SetupPage() {
 
   return (
     <div className="stage-shell">
-      <LandscapeGuard />
       <div className="stage-frame">
         <div className="setup-layout">
           <div className="setup-header">
@@ -76,23 +86,18 @@ export default function SetupPage() {
             >
               ← 返回
             </button>
-            <div className="setup-header__title">选择你的时代对照起点</div>
-            <div style={{ fontSize: 11, color: "#d5ab63", letterSpacing: "0.06em" }}>
-              标杆对照组 · 已锁定
-            </div>
+            <div className="setup-header__title">选择时代对照起点</div>
+            <div style={{ fontSize: 11, color: "#d5ab63" }}>标杆对照</div>
           </div>
 
-          <div className="setup-cards-row">
+          <div className="setup-cards-col">
             {featuredStarts.map((item) => {
               const active = item.id === selectedId;
               return (
                 <div
                   key={item.id}
                   className={`era-card ${active ? "era-card--selected" : ""}`}
-                  onClick={() => {
-                    playSfx("paper");
-                    setSelectedId(item.id);
-                  }}
+                  onClick={() => handleSelectStart(item.id)}
                 >
                   <img className="era-card__bg" src={item.bgAsset} alt={item.title} />
                   <div className="era-card__shade" />
@@ -106,65 +111,46 @@ export default function SetupPage() {
               );
             })}
 
-            <div className="era-card era-card--locked">
-              <div style={{ fontSize: 20, color: "#d5ab63", opacity: 0.7, marginBottom: 6 }}>
-                ✦
-              </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: 13,
-                  color: "#f4ebd9",
-                  opacity: 0.82,
-                  letterSpacing: "0.08em",
-                }}
-              >
-                更多时代胶囊
-              </div>
-              <div style={{ fontSize: 11, color: "rgba(246,239,227,0.55)", marginTop: 6, lineHeight: 1.5 }}>
-                1962 · 沈阳
-                <br />
-                1988 · 成都
-                <br />
-                即将陆续开放
-              </div>
+            <div className="era-upcoming-bar">
+              <span>✦ 更多时代胶囊陆续开放</span>
+              <span style={{ color: "#d5ab63" }}>1962 沈阳 · 1988 成都</span>
             </div>
           </div>
 
           <div className="setup-bottom">
-            <div className="gender-pills">
-              <button
-                type="button"
-                className={`gender-pill ${gender === "male" ? "gender-pill--active" : ""}`}
-                onClick={() => {
-                  playSfx("tap");
-                  setGender("male");
-                }}
-              >
-                男
-              </button>
-              <button
-                type="button"
-                className={`gender-pill ${gender === "female" ? "gender-pill--active" : ""}`}
-                onClick={() => {
-                  playSfx("tap");
-                  setGender("female");
-                }}
-              >
-                女
-              </button>
+            <div className="setup-gender-row">
+              <span style={{ fontSize: 12, color: "#d5ab63" }}>档案性别</span>
+              <div className="gender-pills">
+                <button
+                  type="button"
+                  className={`gender-pill ${gender === "male" ? "gender-pill--active" : ""}`}
+                  onClick={() => {
+                    playSfx("tap");
+                    setGender("male");
+                  }}
+                >
+                  男
+                </button>
+                <button
+                  type="button"
+                  className={`gender-pill ${gender === "female" ? "gender-pill--active" : ""}`}
+                  onClick={() => {
+                    playSfx("tap");
+                    setGender("female");
+                  }}
+                >
+                  女
+                </button>
+              </div>
             </div>
 
             <div className="setup-preview-note">
-              {selectedStart ? FAMILY_PREVIEW[selectedStart.id]?.[gender] ?? selectedStart.atmosphere : ""}
+              {selectedStart
+                ? FAMILY_PREVIEW[selectedStart.id]?.[gender] ?? selectedStart.atmosphere
+                : ""}
             </div>
 
-            <button
-              type="button"
-              className="btn-cinnabar"
-              style={{ width: "auto", minWidth: 168, flexShrink: 0 }}
-              onClick={handleBegin}
-            >
+            <button type="button" className="btn-cinnabar" onClick={handleBegin}>
               推开这一年的门
             </button>
           </div>

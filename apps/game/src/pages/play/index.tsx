@@ -7,7 +7,6 @@ import type {
   StageBeat,
   StageVisual,
 } from "@lifegame/schema";
-import { LandscapeGuard } from "../../components/LandscapeGuard";
 import { StageViewport } from "../../components/StageViewport";
 import { ArchiveJournalModal } from "../../components/ArchiveJournalModal";
 import {
@@ -19,6 +18,18 @@ import {
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession, saveSession } from "../../services/storage";
 import { isAudioMuted, playSfx, setAudioMuted, unlockAudio } from "../../services/sfx-service";
+import {
+  isBgmEnabled,
+  resolveBgmTheme,
+  setBgmEnabled,
+  setBgmTheme,
+} from "../../services/bgm-service";
+import {
+  isNarrationEnabled,
+  setNarrationEnabled,
+  speakNarration,
+  stopNarration,
+} from "../../services/narration-service";
 
 type StagePhase = "opening" | "situation" | "choosing" | "result";
 
@@ -83,7 +94,12 @@ function buildResultBeats(session: LifeSession, res: ResolutionResult): StageBea
       visual: {
         mode: "card_stage",
         bgAsset: defaultBgForSession(session),
-        emotion: res.outcomeTier === "costly" ? "sad" : res.outcomeTier === "triumph" ? "hopeful" : "warm",
+        emotion:
+          res.outcomeTier === "costly"
+            ? "sad"
+            : res.outcomeTier === "triumph"
+              ? "hopeful"
+              : "warm",
         cameraMotion: "slow_out",
       },
       sfx: "stamp",
@@ -92,6 +108,7 @@ function buildResultBeats(session: LifeSession, res: ResolutionResult): StageBea
   if (res.attributionNote) {
     beats.push({
       id: `res_${res.outcomeId}_2`,
+      speaker: "时代旁白",
       text: res.attributionNote,
       visual: {
         mode: "card_stage",
@@ -131,6 +148,9 @@ export default function PlayPage() {
   const [autoPlay, setAutoPlay] = useState(false);
   const [fastSpeed, setFastSpeed] = useState(false);
   const [muted, setMuted] = useState(isAudioMuted());
+  const [bgmOn, setBgmOn] = useState(isBgmEnabled());
+  const [narrationOn, setNarrationOn] = useState(isNarrationEnabled());
+  const [speaking, setSpeaking] = useState(false);
   const [lastResult, setLastResult] = useState<ResolutionResult | null>(null);
   const [activeStampIdx, setActiveStampIdx] = useState<number | null>(null);
   const [showJournal, setShowJournal] = useState(false);
@@ -186,9 +206,53 @@ export default function PlayPage() {
     setTypedLen(0);
   }, []);
 
+  // 卸载页面时清理旁白语音
+  useEffect(() => {
+    return () => {
+      stopNarration();
+    };
+  }, []);
+
   const currentBeat = beats[beatIdx] ?? null;
   const fullText = currentBeat?.text ?? "";
   const isTypingDone = typedLen >= fullText.length;
+
+  // 随场景/城市/情绪平滑切换年代配乐主题
+  useEffect(() => {
+    if (!session || !bgmOn) return;
+    const theme = resolveBgmTheme({
+      locationId: session.state.locationId,
+      sceneKey: session.currentSituation?.sceneKey,
+      emotion: currentBeat?.visual?.emotion,
+    });
+    setBgmTheme(theme);
+  }, [session, bgmOn, currentBeat?.visual?.emotion, session?.currentSituation?.sceneKey]);
+
+  // 旁白语音解说：每进入一句新节拍自动播报；进入抉择/打开浮层时优雅停止
+  useEffect(() => {
+    if (phase === "choosing" || !currentBeat || showJournal || showMenu) {
+      stopNarration();
+      setSpeaking(false);
+      return;
+    }
+    if (!narrationOn) {
+      stopNarration();
+      setSpeaking(false);
+      return;
+    }
+    speakNarration({
+      text: currentBeat.text,
+      speaker: currentBeat.speaker,
+      audioUrl: currentBeat.audioUrl,
+      fast: fastSpeed,
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+    });
+    return () => {
+      stopNarration();
+      setSpeaking(false);
+    };
+  }, [phase, currentBeat, narrationOn, fastSpeed, showJournal, showMenu]);
 
   // 打字机逐字浮现效果
   useEffect(() => {
@@ -197,31 +261,29 @@ export default function PlayPage() {
       playSfx(currentBeat.sfx);
     }
     if (typedLen >= fullText.length) return;
-    const stepMs = fastSpeed ? 14 : 28;
+    const stepMs = fastSpeed ? 15 : 30;
     const timer = window.setTimeout(() => {
       setTypedLen((prev) => Math.min(fullText.length, prev + 1));
     }, stepMs);
     return () => window.clearTimeout(timer);
   }, [phase, currentBeat, typedLen, fullText, fastSpeed]);
 
-  const advanceNextSituation = useCallback(
-    (s: LifeSession) => {
-      const out = proceedNextChoice(platformStorage, s);
-      getSessionHolder().__lifegameSession = s;
-      if (out.ended || s.state.ended) {
-        Taro.redirectTo({ url: "/pages/lifecard/index" });
-        return;
-      }
-      setSession({ ...s });
-      setLastResult(null);
-      setActiveStampIdx(null);
-      setPhase("situation");
-      setBeats(buildSituationBeats(s));
-      setBeatIdx(0);
-      setTypedLen(0);
-    },
-    [],
-  );
+  const advanceNextSituation = useCallback((s: LifeSession) => {
+    stopNarration();
+    const out = proceedNextChoice(platformStorage, s);
+    getSessionHolder().__lifegameSession = s;
+    if (out.ended || s.state.ended) {
+      Taro.redirectTo({ url: "/pages/lifecard/index" });
+      return;
+    }
+    setSession({ ...s });
+    setLastResult(null);
+    setActiveStampIdx(null);
+    setPhase("situation");
+    setBeats(buildSituationBeats(s));
+    setBeatIdx(0);
+    setTypedLen(0);
+  }, []);
 
   const handleAdvanceBeat = useCallback(() => {
     if (!session || phase === "choosing" || showJournal || showMenu) return;
@@ -233,6 +295,8 @@ export default function PlayPage() {
       setTypedLen(fullText.length);
       return;
     }
+
+    stopNarration();
 
     // 若还有下一句节拍
     if (beatIdx + 1 < beats.length) {
@@ -271,15 +335,18 @@ export default function PlayPage() {
     advanceNextSituation,
   ]);
 
-  // 自动连播（剧集模式）或 autoAdvance 节拍自动推进
+  // 自动连播（剧集模式）或 autoAdvance 节拍自动推进（等待旁白读完后顺滑切句）
   useEffect(() => {
     if (phase === "choosing" || !currentBeat || !isTypingDone || showJournal || showMenu) return;
     if (!autoPlay && !currentBeat.autoAdvance) return;
-    const waitMs = currentBeat.durationMs
-      ? Math.max(900, currentBeat.durationMs - fullText.length * 20)
-      : fastSpeed
-        ? 1100
-        : 1850;
+    if (narrationOn && speaking) return;
+    const waitMs = narrationOn
+      ? 650
+      : currentBeat.durationMs
+        ? Math.max(900, currentBeat.durationMs - fullText.length * 20)
+        : fastSpeed
+          ? 1100
+          : 1850;
     const timer = window.setTimeout(() => {
       handleAdvanceBeat();
     }, waitMs);
@@ -289,6 +356,8 @@ export default function PlayPage() {
     currentBeat,
     isTypingDone,
     autoPlay,
+    narrationOn,
+    speaking,
     fastSpeed,
     showJournal,
     showMenu,
@@ -304,6 +373,7 @@ export default function PlayPage() {
   const handleChoose = (actionId: string) => {
     if (!session) return;
     unlockAudio();
+    stopNarration();
     playSfx("stamp");
     const { result, ended } = chooseAndAdvance(platformStorage, session, actionId);
     getSessionHolder().__lifegameSession = session;
@@ -336,9 +406,8 @@ export default function PlayPage() {
 
   return (
     <div className="stage-shell">
-      <LandscapeGuard />
       <div className="stage-frame">
-        {/* 满屏 16:9 视觉舞台 */}
+        {/* 满屏竖幅视觉舞台 */}
         <StageViewport
           visual={currentVisual}
           dimmed={phase === "choosing"}
@@ -360,7 +429,8 @@ export default function PlayPage() {
           </button>
 
           <div className="hud-center">
-            {yearNum}·{seasonOfMonth(session.state.currentMonth)} · {session.state.age}岁 · {cityLabel}
+            {yearNum}·{seasonOfMonth(session.state.currentMonth)} · {session.state.age}岁 ·{" "}
+            {cityLabel}
           </div>
 
           <div className="hud-right">
@@ -387,38 +457,54 @@ export default function PlayPage() {
           </div>
         </div>
 
-        {/* 底部对话/结果窗（opening / situation / result） */}
+        {/* 底部对话/旁白解说窗（opening / situation / result） */}
         {phase !== "choosing" && currentBeat && (
           <div className="dialogue-dock" onClick={handleAdvanceBeat}>
             <div className="dialogue-top-row">
-              <div className="speaker-tag">
-                {currentBeat.speaker ??
-                  (phase === "result"
-                    ? "岁月落笔"
-                    : session.currentSituation?.title ?? "时代开篇")}
-              </div>
-
-              {stamps.length > 0 && (
-                <div
-                  className="stamps-row"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {stamps.map((st, idx) => (
-                    <button
-                      key={`${st.category}-${idx}`}
-                      type="button"
-                      className={`attr-stamp attr-stamp--${st.direction}`}
-                      onClick={() => {
-                        playSfx("tap");
-                        setActiveStampIdx((prev) => (prev === idx ? null : idx));
-                      }}
-                    >
-                      {st.shortTag}
-                    </button>
-                  ))}
+              <div className="speaker-wrap">
+                <div className="speaker-tag">
+                  {currentBeat.speaker ??
+                    (phase === "result"
+                      ? "岁月落笔"
+                      : session.currentSituation?.title ?? "时代开篇")}
                 </div>
-              )}
+                {narrationOn && speaking && (
+                  <span className="voice-badge">
+                    <span className="voice-bars">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    解说中
+                  </span>
+                )}
+              </div>
+              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.55)" }}>
+                {phase === "opening"
+                  ? "入场开篇"
+                  : phase === "result"
+                    ? "岁月落章"
+                    : `${beatIdx + 1} / ${beats.length}`}
+              </span>
             </div>
+
+            {stamps.length > 0 && (
+              <div className="stamps-row" onClick={(e) => e.stopPropagation()}>
+                {stamps.map((st, idx) => (
+                  <button
+                    key={`${st.category}-${idx}`}
+                    type="button"
+                    className={`attr-stamp attr-stamp--${st.direction}`}
+                    onClick={() => {
+                      playSfx("tap");
+                      setActiveStampIdx((prev) => (prev === idx ? null : idx));
+                    }}
+                  >
+                    {st.shortTag}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {activeStampIdx !== null && stamps[activeStampIdx] && (
               <div
@@ -439,25 +525,23 @@ export default function PlayPage() {
 
             <div className="dialogue-footer">
               <span>
-                {phase === "opening"
-                  ? "入场开篇"
-                  : phase === "result"
-                    ? "点击任意处继续（点击右上印章可查看因果）"
-                    : `${beatIdx + 1} / ${beats.length}`}
+                {stamps.length > 0
+                  ? "点击印章查看命运因果"
+                  : narrationOn
+                    ? "旁白解说已开启 · 轻点任意处继续"
+                    : "轻点任意处继续"}
               </span>
-              <span className="dialogue-next-caret">{isTypingDone ? "▼ 点击继续" : "…"}</span>
+              <span className="dialogue-next-caret">{isTypingDone ? "▼ 继续" : "…"}</span>
             </div>
           </div>
         )}
 
-        {/* 原地平滑切换：横屏 2×2 双列抉择区 */}
+        {/* 原地平滑切换：竖屏单列大热区抉择区 */}
         {phase === "choosing" && session.currentSituation && (
           <div className="choice-dock">
             <div className="choice-anchor">
               <span>▍{session.currentSituation.title}</span>
-              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.68)" }}>
-                请做出你的选择
-              </span>
+              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.68)" }}>请做出抉择</span>
             </div>
             <div className="choice-grid">
               {choices.map((opt) => (
@@ -493,14 +577,10 @@ export default function PlayPage() {
         {/* 右上 ≡ 轻量设置菜单 */}
         {showMenu && (
           <div className="modal-backdrop" onClick={() => setShowMenu(false)}>
-            <div
-              className="journal-book"
-              style={{ maxWidth: 400, maxHeight: 270, gridTemplateColumns: "1fr" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="journal-page journal-page--right">
+            <div className="journal-book" onClick={(e) => e.stopPropagation()}>
+              <div className="journal-page">
                 <div className="journal-title">
-                  <span>舞台菜单</span>
+                  <span>舞台与声音菜单</span>
                   <button
                     type="button"
                     className="journal-close"
@@ -512,10 +592,44 @@ export default function PlayPage() {
 
                 <div className="person-row">
                   <div className="person-row__top">
+                    <span>年代氛围配乐（BGM）</span>
+                    <button
+                      type="button"
+                      className={`journal-tab ${bgmOn ? "journal-tab--active" : ""}`}
+                      onClick={() => {
+                        const next = !bgmOn;
+                        setBgmOn(next);
+                        setBgmEnabled(next);
+                      }}
+                    >
+                      {bgmOn ? "已开启" : "已关闭"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
+                    <span>旁白语音解说</span>
+                    <button
+                      type="button"
+                      className={`journal-tab ${narrationOn ? "journal-tab--active" : ""}`}
+                      onClick={() => {
+                        const next = !narrationOn;
+                        setNarrationOn(next);
+                        setNarrationEnabled(next);
+                      }}
+                    >
+                      {narrationOn ? "已开启" : "已关闭"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="person-row">
+                  <div className="person-row__top">
                     <span>微音效开关</span>
                     <button
                       type="button"
-                      className="journal-tab journal-tab--active"
+                      className={`journal-tab ${!muted ? "journal-tab--active" : ""}`}
                       onClick={() => {
                         const next = !muted;
                         setMuted(next);
@@ -529,7 +643,7 @@ export default function PlayPage() {
 
                 <div className="person-row">
                   <div className="person-row__top">
-                    <span>文字浮现语速</span>
+                    <span>文字与解说语速</span>
                     <button
                       type="button"
                       className="journal-tab journal-tab--active"
@@ -544,6 +658,7 @@ export default function PlayPage() {
                   type="button"
                   className="btn-dossier-primary"
                   onClick={() => {
+                    stopNarration();
                     saveSession(platformStorage, session);
                     Taro.reLaunch({ url: "/pages/index/index" });
                   }}
@@ -551,7 +666,7 @@ export default function PlayPage() {
                   保存进度并回到首页
                 </button>
 
-                <div style={{ fontSize: 10, color: "#7a6a5a", textAlign: "right", marginTop: "auto" }}>
+                <div style={{ fontSize: 10, color: "#7a6a5a", textAlign: "right" }}>
                   档案编号 #{session.seed}
                 </div>
               </div>
