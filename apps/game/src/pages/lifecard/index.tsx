@@ -32,34 +32,7 @@ export default function LifeCardPage() {
     speakNarration({
       text: `${s.lifeCard.portrait?.archetypeTitle ?? s.lifeCard.title}。${s.lifeCard.epitaph}`,
     });
-    const handleRewindTurningPoint = (monthStr: string) => {
-    if (!session) return;
-    stopNarration();
-    playSfx("chime");
-    const targetIdx = findChoiceIndexByMonth(session, monthStr);
-    const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
-    getSessionHolder().__lifegameSession = rewound;
-    Taro.redirectTo({ url: "/pages/play/index" });
-  };
-
-  const handleCopyFateCode = async () => {
-    if (!session) return;
-    playSfx("tap");
-    const code = encodeFateCode(session);
-    try {
-      await Taro.setClipboardData({ data: code });
-      setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
-    } catch {
-      try {
-        await navigator.clipboard.writeText(code);
-        setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
-      } catch {
-        setCopiedMsg(`命运代码：${code}`);
-      }
-    }
-  };
-
-  return () => {
+    return () => {
       stopNarration();
     };
   }, []);
@@ -67,7 +40,8 @@ export default function LifeCardPage() {
   if (!session || !card) return null;
 
   const portrait = card.portrait;
-  const ep = content.eraPacks[0];
+  const ep =
+    content.eraPacks.find((p) => p.id === session.initialInput.eraPackId) ?? content.eraPacks[0];
   const currentStart = ep?.featuredStarts.find((fs) => fs.id === card.featuredStartId);
   const contrastStart =
     ep?.featuredStarts.find((fs) => fs.id === currentStart?.contrastPartnerId) ??
@@ -82,13 +56,21 @@ export default function LifeCardPage() {
   ];
 
   const bannerImg =
-    session.initialInput.locationId === "suzhou"
-      ? "./stage/suzhou-1998-canal.jpg"
-      : session.initialInput.locationId === "shenyang"
-        ? "./stage/shenyang-1962-factory.jpg"
-        : session.initialInput.locationId === "chengdu"
-          ? "./stage/chengdu-1988-teahouse.jpg"
-          : "./stage/wuhan-1978-courtyard.jpg";
+    session.initialInput.eraPackId === "era-1900-1948"
+      ? session.initialInput.locationId === "beijing"
+        ? "./stage/beiping-1926-hutong.jpg"
+        : "./stage/shanghai-1912-bund.jpg"
+      : session.initialInput.eraPackId === "era-2027-2060"
+        ? session.initialInput.locationId === "chengdu"
+          ? "./stage/future-2027-chengdu.jpg"
+          : "./stage/future-2027-shanghai.jpg"
+        : session.initialInput.locationId === "suzhou"
+          ? "./stage/suzhou-1998-canal.jpg"
+          : session.initialInput.locationId === "shenyang"
+            ? "./stage/shenyang-1962-factory.jpg"
+            : session.initialInput.locationId === "chengdu"
+              ? "./stage/chengdu-1988-teahouse.jpg"
+              : "./stage/wuhan-1978-courtyard.jpg";
 
   const handleRewindTurningPoint = (monthStr: string) => {
     if (!session) return;

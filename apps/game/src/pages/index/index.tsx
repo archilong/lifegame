@@ -114,7 +114,7 @@ export default function HomePage() {
               }}
             />
             <div className="home-top__quote">
-              <div className="home-top__tag">时代对照实验 · 四城跨代双卷</div>
+              <div className="home-top__tag">三时代卷 · 八城跨代对照</div>
               <div className="home-top__text">
                 同样的读书、离乡与守家，放进不同的年代与城池，便会走出截然不同的价码与归宿。
               </div>

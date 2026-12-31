@@ -1663,3 +1663,114 @@ body,
 .btn-dossier-row--3 {
   grid-template-columns: repeat(3, 1fr);
 }
+
+/* ============================================================
+   Phase 4: 多时代卷切换条 & 时代印记勋章墙
+   ============================================================ */
+
+.era-tab-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.era-tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.era-strip-btn {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(213, 171, 99, 0.36);
+  background: rgba(255, 248, 235, 0.05);
+  color: var(--parchment);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.era-strip-btn--active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c140e;
+  font-weight: 700;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.era-badge-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 88, 66, 0.24);
+  background: rgba(255, 252, 245, 0.55);
+  opacity: 0.65;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.era-badge-card--unlocked {
+  opacity: 1;
+  border-color: rgba(184, 59, 42, 0.45);
+  background: linear-gradient(155deg, rgba(255, 250, 240, 0.96), rgba(246, 234, 210, 0.9));
+  box-shadow: 0 4px 12px rgba(130, 88, 38, 0.1);
+}
+
+.era-badge-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.era-badge-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(110, 88, 66, 0.35);
+  color: #7c6753;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.era-badge-card--unlocked .era-badge-seal {
+  background: #b83b2a;
+  border-color: #9e2d1e;
+  color: #fff6e8;
+}
+
+.era-badge-progress {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7a6a5a;
+}
+
+.era-badge-card--unlocked .era-badge-progress {
+  color: #9e2d1e;
+}
+
+.era-badge-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #241911;
+}
+
+.era-badge-desc {
+  font-size: 12px;
+  color: #5e4c3d;
+  line-height: 1.5;
+}

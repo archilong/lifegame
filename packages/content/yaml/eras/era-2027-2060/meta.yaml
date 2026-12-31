@@ -1,0 +1,93 @@
+- kind: eraPack
+  data:
+    id: era-2027-2060
+    name: 未来推演 · 2027 智纪对照
+    subtitle: 【未来推演】当智能协作与长寿时代同时降临，大都会与慢城将给出怎样的人生答卷
+    yearStart: 2027
+    yearEnd: 2135
+    themePalette:
+      primary: "#2a6f8f"
+      accent: "#6ec3b0"
+      surface: "#11181e"
+    forbiddenTerms:
+      - { term: "粮票", minYear: 2100, reason: "未来推演卷不出现计划经济票证词汇" }
+      - { term: "下岗分流", minYear: 2100, reason: "未来推演卷不使用 1990 年代国企改制用语" }
+    featuredStarts:
+      - id: start_2027_shanghai
+        birthYear: 2027
+        birthMonth: 9
+        locationId: shanghai
+        title: 2027 · 上海
+        subtitle: 算力都会 · 智纪推演
+        eraLabel: 2027 未来推演
+        atmosphere: 【推演情境】黄浦江两岸亮起全天候算力枢纽与无人通勤廊道，人机协作重塑了所有职业阶梯，效率与意义同样紧绷。
+        bgAsset: ./stage/future-2027-shanghai.jpg
+        contrastPartnerId: start_2027_chengdu
+        openingBeats:
+          - id: open_ft_sh_1
+            text: "2027 年秋（未来推演），黄浦江畔的无人电车滑过玻璃连廊。社区学堂里，孩子们第一次同时拥有人类导师与个体学习助手。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/future-2027-shanghai.jpg
+              emotion: calm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_ft_sh_2
+            speaker: 母亲
+            text: "“以后的世界，机器能替人算很多账，但替不了人做判断、替不了人去爱。你要学会驾驭工具，别被工具牵着走。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: mother
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_ft_sh_3
+            text: "你推开 2027 年上海滨江公寓的感应门。这是一段关于智能时代、百岁人生与人的不可替代性的未来推演。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/future-2027-shanghai.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
+      - id: start_2027_chengdu
+        birthYear: 2027
+        birthMonth: 9
+        locationId: chengdu
+        title: 2027 · 成都
+        subtitle: 慢城社区 · 远程一代
+        eraLabel: 2027 未来推演
+        atmosphere: 【推演情境】老茶馆旁接入了低延迟全球协作网络，远程创作与在地生活并存，慢下来反而成了一种稀缺竞争力。
+        bgAsset: ./stage/future-2027-chengdu.jpg
+        contrastPartnerId: start_2027_shanghai
+        openingBeats:
+          - id: open_ft_cd_1
+            text: "2027 年秋（未来推演），成都公园绿道边开着共享茶室与社区工坊。街坊们一边喝盖碗茶，一边连线大洋彼岸的协作团队。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/future-2027-chengdu.jpg
+              emotion: warm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_ft_cd_2
+            speaker: 父亲
+            text: "“人都说以后节奏更快，可越是算法满天飞的年代，把日子过踏实、把身边人照应好，反倒是最难得的本事。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: father
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_ft_cd_3
+            text: "你推开 2027 年成都社区庭院的木门。在远程浪潮与慢城烟火之间，你会如何定义自己这一生的价值？"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/future-2027-chengdu.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper

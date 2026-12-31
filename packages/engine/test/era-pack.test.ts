@@ -187,4 +187,60 @@ describe("v3 Era Pack (1978·武汉 vs 1998·苏州) simulation & replay", () =>
     expect(decodedCustom?.locationId).toBe("chengdu");
     expect(decodedCustom?.seed).toBe(198809);
   });
+
+  it("Phase 4：民国卷（era-1900-1948）与未来推演卷（era-2027-2060）严格时代隔离且均可走完完整人生", () => {
+    const runIsolated = (params: {
+      eraPackId: string;
+      featuredStartId: string;
+      birthYear: number;
+      locationId: string;
+      seed: number;
+    }) => {
+      const session = createLife(
+        content,
+        {
+          gender: "female",
+          birthYear: params.birthYear,
+          birthMonth: 9,
+          birthDay: 1,
+          locationId: params.locationId,
+          eraPackId: params.eraPackId,
+          featuredStartId: params.featuredStartId,
+        },
+        params.seed,
+      );
+      let steps = 0;
+      while (!session.state.ended && steps < 40) {
+        const out = advanceToNextChoice(session, content);
+        if (out.status === "ended") break;
+        expect(session.currentSituation?.eraPackId).toBe(params.eraPackId);
+        const choices = getCurrentChoices(session, content);
+        const avail = choices.find((c) => c.available) ?? choices[0]!;
+        choose(session, content, avail.action.id);
+        steps += 1;
+      }
+      expect(session.state.ended).toBe(true);
+      expect(steps).toBeGreaterThanOrEqual(5);
+      expect(session.lifeCard?.portrait?.archetypeTitle).toBeTruthy();
+      return session;
+    };
+
+    const repSession = runIsolated({
+      eraPackId: "era-1900-1948",
+      featuredStartId: "start_1912_shanghai",
+      birthYear: 1912,
+      locationId: "shanghai",
+      seed: 191209,
+    });
+    expect(repSession.initialInput.eraPackId).toBe("era-1900-1948");
+
+    const futureSession = runIsolated({
+      eraPackId: "era-2027-2060",
+      featuredStartId: "start_2027_shanghai",
+      birthYear: 2027,
+      locationId: "shanghai",
+      seed: 202709,
+    });
+    expect(futureSession.initialInput.eraPackId).toBe("era-2027-2060");
+  });
 });

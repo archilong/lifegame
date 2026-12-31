@@ -1,0 +1,590 @@
+# ============================================================
+# Era Pack: era-2027-2060 — 未来推演卷（2027·上海 × 2027·成都）10 幕
+# 面向 2027+ 智能协作、分布式工作与长寿社会的推演情境
+# ============================================================
+
+# 1. 童年推演：智能伴学助教与线下手作工坊（6-12岁）
+- kind: situation
+  data:
+    id: ft_child_ai_tutor
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_study
+    arcStep: setup
+    title: 【推演】算法伴学，还是线下手作工坊
+    sceneKey: future-shanghai
+    speakerId: mother
+    conditions:
+      - { op: ageGte, value: 6 }
+      - { op: ageLte, value: 12 }
+    weight: 86
+    maxPerLife: 1
+    minGapMonths: 8
+    beats:
+      - id: ft_cat_b1
+        speaker: 母亲
+        text: "“社区学堂配了最新的个体学习助手，能按你的脑波专注度定制题单；可楼下木工与自然观察营也在招人。周末你想把时间花在哪边？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "书桌上悬浮着柔性学习屏，阳台上放着一把沾着松香的小刨子。"
+    actionIds: [ft_act_cat_ai, ft_act_cat_craft]
+
+- kind: action
+  data:
+    id: ft_act_cat_ai
+    label: 深度使用个体智能助教，早早练就驾驭算法与跨域提问的能力
+    hintType: safe
+    valueTag: 驾驭
+    costs: {}
+    outcomeIds: [ft_out_cat_ai_ok]
+
+- kind: action
+  data:
+    id: ft_act_cat_craft
+    label: 去线下手作与自然观察营，在真实触感里培养机器替代不了的审美
+    hintType: chance
+    valueTag: 质感
+    costs: {}
+    outcomeIds: [ft_out_cat_craft_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_cat_ai_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 12, wealth: 4, spirit: 4 }
+      setFlags: [ft_ai_native]
+      updatePeople: [{ id: mother, bondDelta: 6 }]
+    textVariants:
+      - text: "你很快发现，比起让助手直接给答案，学会追问“为什么”才是最有意思的本事。"
+    attributionNote: "在算力廉价的未来，提出好问题的能力成了最先拉开差距的起点。"
+    delayed:
+      - delayMonths: 84
+        note: "童年时养成的跨域提问习惯，让你在后来人机协作项目里迅速脱颖而出。"
+        effects:
+          add: { knowledge: 8, wealth: 8 }
+
+- kind: outcome
+  data:
+    id: ft_out_cat_craft_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 12, health: 8, network: 6 }
+      setFlags: [ft_human_touch]
+      updatePeople: [{ id: friend, bondDelta: 8 }]
+    textVariants:
+      - text: "你和同龄伙伴一起搭起社区生态箱，指尖的木屑与泥土味，让你对真实世界有了笃定的感知。"
+    attributionNote: "当虚拟内容无限丰裕时，对真实世界的敏锐感受力反而愈发珍贵。"
+
+# 2. 上海未来专属：算力高校还是实战项目营（上海，15-21岁）
+- kind: situation
+  data:
+    id: ft_sh_compute_track
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_study
+    arcStep: build
+    title: 【推演】名校基础学科，还是人机实战营
+    sceneKey: future-shanghai
+    speakerId: father
+    conditions:
+      - { op: locationIn, values: [shanghai] }
+      - { op: ageGte, value: 15 }
+      - { op: ageLte, value: 21 }
+    weight: 88
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ft_shc_b1
+        speaker: 父亲
+        text: "“滨江科创园开了面向青年的开源实战营，入营就能带智能体做真实商业产品；可传统名校的基础数学与伦理学院也向你发了预录。你怎么选？”"
+        visual: { mode: card_stage, bgAsset: ./stage/future-2027-shanghai.jpg, actorAsset: father, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "玻璃幕墙外江水泛着冷银色微光，两份电子录取函静静亮在屏幕上。"
+    actionIds: [ft_act_shc_camp, ft_act_shc_uni]
+
+- kind: action
+  data:
+    id: ft_act_shc_camp
+    label: 进入科创实战营，抢先在真实算力市场里搏出第一桶金
+    hintType: risky
+    valueTag: 抢跑
+    costs: { health: -4 }
+    outcomeIds: [ft_out_shc_camp_win, ft_out_shc_camp_burn]
+
+- kind: action
+  data:
+    id: ft_act_shc_uni
+    label: 沉下心读基础学科与社会伦理，为更长的职业周期打牢地基
+    hintType: safe
+    valueTag: 蓄力
+    costs: {}
+    outcomeIds: [ft_out_shc_uni_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_shc_camp_win
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 16, network: 10, knowledge: 8, health: -4 }
+      setFlags: [ft_builder_rep]
+    textVariants:
+      - text: "你带队做出一款协助小微商户排产的智能协作工具，不到二十岁便靠分成攒下了人生第一笔可观积蓄。"
+    attributionNote: "技术迭代加速的时代，敢于把想法放进真实市场检验的人往往最早拿到门票。"
+
+- kind: outcome
+  data:
+    id: ft_out_shc_camp_burn
+    tier: costly
+    weight: 5
+    effects:
+      add: { knowledge: 8, spirit: -6, health: -6 }
+    textVariants:
+      - text: "底层模型半年一换代，你的第一代产品很快被免费工具吞没，高强度熬夜还换来一次彻底的倦怠。"
+    attributionNote: "追着风口狂奔的风险在于：工具更新比人的喘息更快。"
+
+- kind: outcome
+  data:
+    id: ft_out_shc_uni_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 14, spirit: 10, network: 6 }
+      setFlags: [ft_deep_thinker]
+    textVariants:
+      - text: "你在图书馆和研讨室里扎扎实实练出了一套判断框架，不追一时热点，却赢得了师长的长期赏识。"
+    attributionNote: "越是喧嚣的科技周期，扎实的基础判断力越是稀缺护城河。"
+
+# 3. 成都未来专属：远程全球协作，还是在地慢城工坊（成都，15-22岁）
+- kind: situation
+  data:
+    id: ft_cd_remote_or_local
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_career
+    arcStep: build
+    title: 【推演】云端跨国协作，还是绿道社区主理人
+    sceneKey: future-chengdu
+    speakerId: friend
+    conditions:
+      - { op: locationIn, values: [chengdu] }
+      - { op: ageGte, value: 15 }
+      - { op: ageLte, value: 22 }
+    weight: 88
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: ft_cdr_b1
+        speaker: 发小
+        text: "“咱们现在坐在成都茶馆就能接全球的远程设计单，收入按国际结算，但得倒时差；或者一起盘下绿道边的社区文化空间，做面对面的线下陪伴经济。”"
+        visual: { mode: card_stage, bgAsset: ./stage/future-2027-chengdu.jpg, actorAsset: friend, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "竹影摇曳的院落里，一边是实时翻译耳机，一边是街坊们预约的周末手作名单。"
+    actionIds: [ft_act_cdr_remote, ft_act_cdr_local]
+
+- kind: action
+  data:
+    id: ft_act_cdr_remote
+    label: 接入全球分布式协作网络，赚跨时区高薪并保留成都生活成本
+    hintType: risky
+    valueTag: 跨界
+    costs: { health: -4 }
+    outcomeIds: [ft_out_cdr_remote_ok]
+
+- kind: action
+  data:
+    id: ft_act_cdr_local
+    label: 扎根绿道社区做线下体验空间，经营邻里真实的温度与信任
+    hintType: safe
+    valueTag: 在地
+    costs: {}
+    outcomeIds: [ft_out_cdr_local_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_cdr_remote_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, knowledge: 10, network: 8, health: -4 }
+      setFlags: [ft_global_remote]
+      updatePeople: [{ id: friend, bondDelta: 8 }]
+    textVariants:
+      - text: "你在成都的慢节奏里赚到了国际一线报酬，只是偶尔在凌晨三点结束跨洋会议时，会感到一种悬浮的孤独。"
+    attributionNote: "地理套利给了这一代人前所未有的自由，却也带来了与本地作息错位的隐性代价。"
+
+- kind: outcome
+  data:
+    id: ft_out_cdr_local_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 14, network: 12, family: 6, wealth: 4 }
+      setFlags: [ft_local_host]
+      updatePeople: [{ id: friend, bondDelta: 10 }]
+    textVariants:
+      - text: "社区空间成了周边年轻人和独居老人都爱来的客厅，口碑一传十，竟做出了稳稳当当的小生意。"
+    attributionNote: "算法越发达，人与人面对面喝一杯茶的真实连接就越值钱。"
+
+# 4. 岗位重构潮：被自动化替代时的转身（24-35岁）
+- kind: situation
+  data:
+    id: ft_career_automation_wave
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_career
+    arcStep: twist
+    title: 【推演】部门被智能体接管的那一天
+    sceneKey: street-evening
+    speakerId: mentor
+    conditions:
+      - { op: ageGte, value: 24 }
+      - { op: ageLte, value: 36 }
+    weight: 85
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: ft_caw_b1
+        speaker: 老周师傅
+        text: "“公司宣布把八成常规执行岗位换成全自动代理，只留少数负责决策与客情的主管。你是竞聘留下做人机编排师，还是拿补偿金单飞做独立工作室？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: mentor, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "工位上的状态灯由绿转黄，补偿方案与内部转岗表同时发进了你的终端。"
+    actionIds: [ft_act_caw_orchestrate, ft_act_caw_solo]
+
+- kind: action
+  data:
+    id: ft_act_caw_orchestrate
+    label: 留下来竞聘人机编排与质量审核岗，把过去经验变成判断标准
+    hintType: safe
+    valueTag: 转型
+    costs: {}
+    outcomeIds: [ft_out_caw_orch_ok]
+
+- kind: action
+  data:
+    id: ft_act_caw_solo
+    label: 拿上补偿金轻装离场，组建一人+多智能体的独立创意工作室
+    hintType: risky
+    valueTag: 单飞
+    costs: { wealth: -4 }
+    outcomeIds: [ft_out_caw_solo_win, ft_out_caw_solo_hard]
+
+- kind: outcome
+  data:
+    id: ft_out_caw_orch_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 12, knowledge: 8, network: 6 }
+      setFlags: [ft_ai_orchestrator]
+      updatePeople: [{ id: mentor, bondDelta: 8 }]
+    textVariants:
+      - text: "你不再亲自画表格写初稿，而是负责替机器兜底、拍板与安抚客户，薪水反而比从前更高了一截。"
+    attributionNote: "岗位会消失，但对结果负责的人类判断永远有位置。"
+
+- kind: outcome
+  data:
+    id: ft_out_caw_solo_win
+    tier: triumph
+    weight: 9
+    effects:
+      add: { wealth: 18, spirit: 12, network: 8 }
+      setFlags: [ft_solo_studio]
+    textVariants:
+      - text: "一个人加上几个定制协作代理，顶得上过去十人小团队。你的工作室凭独特审美接单不断。"
+    attributionNote: "智能工具把“一人公司”变成了现实，也让个人风格第一次能直接兑现为生计。"
+
+- kind: outcome
+  data:
+    id: ft_out_caw_solo_hard
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: -6, spirit: -4, knowledge: 8 }
+    textVariants:
+      - text: "独立获客比想象中艰难得多，前八个月几乎颗粒无收，但你咬牙熬出了自己的稳定客户群。"
+    attributionNote: "离开大平台后，自由和焦虑总是同一枚硬币的两面。"
+
+# 5. 伴侣与择城：高密度算力城，还是宜居慢城（26-38岁）
+- kind: situation
+  data:
+    id: ft_partner_city_choice
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_family
+    arcStep: twist
+    title: 【推演】大都会快车道，还是慢城烟火屋
+    sceneKey: home-sunset
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 26 }
+      - { op: ageLte, value: 39 }
+    weight: 82
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: ft_pcc_b1
+        speaker: 林敏
+        text: "“既然咱俩的工作都能远程完成大半，真有必要把一半收入交进核心区的高密度公寓吗？还是干脆搬去绿道旁带院子的新社区？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "全息地图上标着两处居所：一处紧邻枢纽霓虹，一处窗外满眼青绿。"
+    actionIds: [ft_act_pcc_slow, ft_act_pcc_metro]
+
+- kind: action
+  data:
+    id: ft_act_pcc_slow
+    label: 与伴侣迁往慢城生态社区，把省下的钱和时间都还给生活与彼此
+    hintType: safe
+    valueTag: 舒展
+    costs: {}
+    outcomeIds: [ft_out_pcc_slow_ok]
+
+- kind: action
+  data:
+    id: ft_act_pcc_metro
+    label: 留在核心算力都会，守住最前沿的人脉密度与顶级医疗教育资源
+    hintType: risky
+    valueTag: 进取
+    costs: { wealth: -6 }
+    outcomeIds: [ft_out_pcc_metro_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_pcc_slow_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 14, health: 10, spirit: 12, wealth: 4 }
+      updatePeople: [{ id: partner, bondDelta: 14 }]
+    textVariants:
+      - text: "傍晚推窗便是鸟鸣与晚霞，你们一起种菜、做饭、散步，亲密关系在松弛的日常里越酿越醇。"
+    attributionNote: "当远距协作抹平了部分地理差距，敢于主动慢下来反而成了一种清醒的奢侈。"
+
+- kind: outcome
+  data:
+    id: ft_out_pcc_metro_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { network: 14, knowledge: 8, wealth: 8, health: -4 }
+      updatePeople: [{ id: partner, bondDelta: 6 }]
+    textVariants:
+      - text: "虽然日常开销不菲，但随时能与最顶尖的同行线下碰面，让你们始终站在时代浪潮的前排。"
+    attributionNote: "大都会卖的从来不只是房子，而是人与人高频碰撞的偶然性。"
+
+# 6. 百岁医学与中年再出发：50 岁要不要读第二个学位（42-56岁）
+- kind: situation
+  data:
+    id: ft_midlife_second_career
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_study
+    arcStep: twist
+    title: 【推演】百岁人生的中场重启
+    sceneKey: future-shanghai
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 42 }
+      - { op: ageLte, value: 58 }
+    weight: 80
+    maxPerLife: 1
+    minGapMonths: 16
+    beats:
+      - id: ft_msc_b1
+        speaker: 林敏
+        text: "“体检报告说咱俩的生理机能还能稳稳干到七十五岁。你原来那行已经卷成红海了，要不要趁五十岁还来得及，回校园跨界学一门全新的康养心理？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: hopeful, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "百岁时代的“中年”，其实才刚刚走过人生的一半。"
+    actionIds: [ft_act_msc_restart, ft_act_msc_deepen]
+
+- kind: action
+  data:
+    id: ft_act_msc_restart
+    label: 勇敢清零重启，重返课堂开启人生第二曲线
+    hintType: risky
+    valueTag: 重启
+    costs: { wealth: -6 }
+    outcomeIds: [ft_out_msc_restart_ok]
+
+- kind: action
+  data:
+    id: ft_act_msc_deepen
+    label: 不折腾转行，把自己前半生积累变成顾问与导师服务
+    hintType: safe
+    valueTag: 沉淀
+    costs: {}
+    outcomeIds: [ft_out_msc_deepen_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_msc_restart_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 14, spirit: 14, network: 8, wealth: -4 }
+      setFlags: [ft_second_curve]
+      updatePeople: [{ id: partner, bondDelta: 10 }]
+    textVariants:
+      - text: "坐在二十岁年轻人中间听课并不尴尬，你的阅历反而让老师频频请教。五十岁开启的新事业，比前半生更让你眼睛发亮。"
+    attributionNote: "在百岁人生里，人生不再只有一条单行道，敢在中场换轨的人能活出两辈子。"
+
+- kind: outcome
+  data:
+    id: ft_out_msc_deepen_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 12, network: 10, health: 6 }
+    textVariants:
+      - text: "你把半生踩过的坑整理成行业方法论，每周只工作三天，既稳住了现金流，也留出了陪伴家人的时间。"
+    attributionNote: "把经验提炼成智慧，时间就会从对手变成复利的盟友。"
+
+# 7. 银发照护抉择：智能康养机器人，还是亲自陪伴（52-68岁）
+- kind: situation
+  data:
+    id: ft_elder_care_dilemma
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_family
+    arcStep: resolve
+    title: 【推演】全自动照护舱与握在手里的温度
+    sceneKey: home-sunset
+    speakerId: mother
+    conditions:
+      - { op: ageGte, value: 52 }
+      - { op: ageLte, value: 70 }
+    weight: 80
+    maxPerLife: 1
+    minGapMonths: 18
+    beats:
+      - id: ft_ecd_b1
+        speaker: 母亲
+        text: "“家里的康养机器人量血压、递水比真人还准时，可它不会像你小时候那样，边削苹果边跟我拌嘴。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: mother, emotion: warm, cameraMotion: slow_out }
+        sfx: paper
+    textVariants:
+      - text: "静音照护机器人在墙角待命，母亲正望着窗外的晚霞出神。"
+    actionIds: [ft_act_ecd_accompany, ft_act_ecd_upgrade]
+
+- kind: action
+  data:
+    id: ft_act_ecd_accompany
+    label: 缩减一半工作量，每周固定三天陪父母喝茶散步，机器只做辅助
+    hintType: safe
+    valueTag: 陪伴
+    costs: { wealth: -4 }
+    outcomeIds: [ft_out_ecd_acc_ok]
+
+- kind: action
+  data:
+    id: ft_act_ecd_upgrade
+    label: 升级顶级智能医疗与社区康养套餐，用充裕财力换来最高医疗保障
+    hintType: safe
+    valueTag: 托底
+    costs: { wealth: -8 }
+    outcomeIds: [ft_out_ecd_upg_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_ecd_acc_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 16, spirit: 12, wealth: -4 }
+      updatePeople: [{ id: mother, bondDelta: 16 }]
+    textVariants:
+      - text: "机器替你分担了繁重的体力活，而你把最珍贵的耐心与笑声留给了父母，那是任何算法都无法仿造的慰藉。"
+    attributionNote: "科技替人类接管了劳累，好让我们把省下来的心气，留给真正爱的人。"
+
+- kind: outcome
+  data:
+    id: ft_out_ecd_upg_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 8, family: 8, wealth: -8 }
+      updatePeople: [{ id: mother, bondDelta: 8 }]
+    textVariants:
+      - text: "顶级预警系统两次在微小异样时便及时介入，让老人高寿且少受病痛折磨。"
+    attributionNote: "把专业的事交给精密医疗，也是另一种沉静的深情。"
+
+# 8. 晚年数字遗产：留下一份“数字分身”，还是干净告别（68-90岁）
+- kind: situation
+  data:
+    id: ft_digital_legacy
+    kind: choice
+    eraPackId: era-2027-2060
+    arcId: arc_study
+    arcStep: resolve
+    title: 【推演】是否留下自己的“记忆数字分身”
+    sceneKey: future-chengdu
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 68 }
+      - { op: ageLte, value: 92 }
+    weight: 84
+    maxPerLife: 1
+    minGapMonths: 20
+    beats:
+      - id: ft_dl_b1
+        speaker: 林敏
+        text: "“档案馆来问，要不要用咱们一辈子的影像和书信训练一个永久对话分身，让以后想念咱们的孩子随时还能聊两句。你怎么看？”"
+        visual: { mode: card_stage, bgAsset: ./stage/future-2027-chengdu.jpg, actorAsset: partner, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "桌上的光影相册缓缓翻过半个多世纪的笑脸，科技让告别第一次有了另一种可能。"
+    actionIds: [ft_act_dl_archive, ft_act_dl_letter]
+
+- kind: action
+  data:
+    id: ft_act_dl_archive
+    label: 授权制作温和克制的记忆档案馆，把声音与故事留给思念的人
+    hintType: safe
+    valueTag: 留声
+    costs: {}
+    outcomeIds: [ft_out_dl_archive_ok]
+
+- kind: action
+  data:
+    id: ft_act_dl_letter
+    label: 婉拒数字分身，只手写三封真挚长信，让生命保留真实的句点
+    hintType: safe
+    valueTag: 留白
+    costs: {}
+    outcomeIds: [ft_out_dl_letter_ok]
+
+- kind: outcome
+  data:
+    id: ft_out_dl_archive_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 10, family: 12, spirit: 10 }
+      setFlags: [ft_memory_beacon]
+    textVariants:
+      - text: "你在录音里笑着提醒后辈：“别总找分身聊天，去楼下晒晒太阳、爱真实的人。”这份叮嘱被珍藏了许多年。"
+    attributionNote: "技术延续了声音，而真正动人的，仍是声音里那份属于活人的温度。"
+
+- kind: outcome
+  data:
+    id: ft_out_dl_letter_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 16, family: 10, health: 4 }
+      setFlags: [ft_handwritten_farewell]
+    textVariants:
+      - text: "你用钢笔在纸上写完最后一行字，觉得人生正是因为有限、无法被完美复制，才格外值得珍惜。"
+    attributionNote: "在一切皆可复制的时代，亲手写下并坦然落幕的一生，才最不可替代。"

@@ -1,0 +1,42 @@
+# 未来推演世界事件（严格遵守 isProjection: true）
+- kind: worldEvent
+  data:
+    id: we_proj_2028_ai_classroom
+    name: 智能协作学堂普及（推演）
+    start: "2028"
+    end: "2036"
+    precision: year
+    scope: national
+    eraTags: [ai_collab, new_education]
+    environment: { mods: { knowledge: 2, spirit: 1 }, riskBias: 1 }
+    isProjection: true
+    sources: []
+    text: "【未来推演】个性化智能助教进入中小学与职业培训，死记硬背的门槛下降，提问与审美判断成为新的分水岭。"
+
+- kind: worldEvent
+  data:
+    id: we_proj_2035_remote_work_wave
+    name: 分布式协作与岗位重构潮（推演）
+    start: "2035"
+    end: "2045"
+    precision: year
+    scope: national
+    eraTags: [distributed_work, career_shift]
+    environment: { mods: { wealth: 1, network: 1, spirit: -1 }, riskBias: 2 }
+    isProjection: true
+    sources: []
+    text: "【未来推演】标准化白领岗位大幅缩减，跨城远程协作与独立工作室成为青年就业的新常态。"
+
+- kind: worldEvent
+  data:
+    id: we_proj_2048_longevity_care
+    name: 百岁医学与银发互助社区兴起（推演）
+    start: "2048"
+    end: "2075"
+    precision: year
+    scope: national
+    eraTags: [longevity, silver_community]
+    environment: { mods: { health: 2, family: 1 }, riskBias: 1 }
+    isProjection: true
+    sources: []
+    text: "【未来推演】预防医学与智能康养显著延长健康预期寿命，但代际照护与情感陪伴仍是核心议题。"

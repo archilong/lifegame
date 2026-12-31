@@ -28,9 +28,25 @@ const FAMILY_PREVIEW: Record<string, Record<Gender, string>> = {
     male: "档案开篇：1988 年秋生于成都老城梧桐街巷。巷口老茶馆竹椅常满，父母操持着街坊小本生意，家里既盼你过得安逸，也望你能闯出一番天地。",
     female: "档案开篇：1988 年秋生于成都老城梧桐街巷。青瓦茶香与城南新修的大道交织，你在不紧不慢的巴蜀烟火与西部新浪潮间长大。",
   },
+  start_1912_shanghai: {
+    male: "档案开篇：1912 年秋生于上海石库门弄堂。外滩钟声与报童吆喝交织，家里在老城厢做小本洋货行当，盼你学一门商贸或实在手艺。",
+    female: "档案开篇：1912 年秋生于上海石库门弄堂。新式女学与旧家规并存，你在十里洋场的风云变幻里练出一双辨识世道的眼睛。",
+  },
+  start_1926_beiping: {
+    male: "档案开篇：1926 年秋生于北平西城青砖胡同。槐花树下书声琅琅，父母守着老书铺与旧规矩，可城外烽烟与南迁的书桌已在酝酿。",
+    female: "档案开篇：1926 年秋生于北平西城青砖胡同。白话报刊与京韵茶馆交错，你在旧都文脉与乱世风云的夹缝中学会独当一面。",
+  },
+  start_2027_shanghai: {
+    male: "档案开篇（未来推演）：2027 年秋生于上海滨江高密度社区。无人电车与个体智能助教已是日常，效率与人的不可替代性成了新考题。",
+    female: "档案开篇（未来推演）：2027 年秋生于上海滨江高密度社区。算力枢纽与百岁医学重塑了职业阶梯，你在人机协作的时代寻找自己的答案。",
+  },
+  start_2027_chengdu: {
+    male: "档案开篇（未来推演）：2027 年秋生于成都公园绿道社区。盖碗茶旁连着全球远程协作网，慢城烟火与跨界创造在此奇妙共存。",
+    female: "档案开篇（未来推演）：2027 年秋生于成都公园绿道社区。算法越发达，面对面的真实温度越稀缺，你在松弛与进取之间丈量一生。",
+  },
 };
 
-const CUSTOM_YEARS = [1962, 1972, 1978, 1988, 1998, 2004];
+const CUSTOM_YEARS = [1912, 1926, 1962, 1978, 1988, 1998, 2027];
 const CUSTOM_CITIES = [
   { id: "wuhan", label: "武汉" },
   { id: "suzhou", label: "苏州" },
@@ -61,29 +77,45 @@ const TALENT_PRESETS: Array<{
   { key: "home", label: "恋家重情", personality: "恋家", flags: ["reliable_youth_rep"] },
 ];
 
-type SetupTabKey = "pair1" | "pair2" | "custom";
+type SetupTabKey = "pair1" | "pair2" | "republic" | "future" | "custom";
+
+function resolveEraPackIdForYear(year: number): string {
+  if (year <= 1948) return "era-1900-1948";
+  if (year >= 2027) return "era-2027-2060";
+  return "era-1978-2026";
+}
 
 export default function SetupPage() {
-  const eraPack = content.eraPacks[0];
-  const featuredStarts = useMemo(() => eraPack?.featuredStarts ?? [], [eraPack]);
+  const allStarts = useMemo(
+    () =>
+      content.eraPacks.flatMap((ep) =>
+        ep.featuredStarts.map((fs) => ({ ...fs, eraPackId: ep.id })),
+      ),
+    [],
+  );
 
   const initialStartId = (() => {
     try {
       const params = Taro.getCurrentInstance().router?.params;
-      if (params?.startId && featuredStarts.some((s) => s.id === params.startId)) {
+      if (params?.startId && allStarts.some((s) => s.id === params.startId)) {
         return params.startId;
       }
     } catch {
       // ignore
     }
-    return featuredStarts[0]?.id ?? "start_1978_wuhan";
+    return allStarts[0]?.id ?? "start_1978_wuhan";
   })();
 
-  const [tabKey, setTabKey] = useState<SetupTabKey>(
+  const initialTab: SetupTabKey =
     initialStartId === "start_1962_shenyang" || initialStartId === "start_1988_chengdu"
       ? "pair2"
-      : "pair1",
-  );
+      : initialStartId === "start_1912_shanghai" || initialStartId === "start_1926_beiping"
+        ? "republic"
+        : initialStartId === "start_2027_shanghai" || initialStartId === "start_2027_chengdu"
+          ? "future"
+          : "pair1";
+
+  const [tabKey, setTabKey] = useState<SetupTabKey>(initialTab);
   const [selectedId, setSelectedId] = useState<string>(initialStartId);
   const [gender, setGender] = useState<Gender>("male");
 
@@ -100,48 +132,67 @@ export default function SetupPage() {
 
   const visibleStarts = useMemo(() => {
     if (tabKey === "pair2") {
-      const p2 = featuredStarts.filter(
+      return allStarts.filter(
         (s) => s.id === "start_1962_shenyang" || s.id === "start_1988_chengdu",
       );
-      if (p2.length > 0) return p2;
     }
-    return featuredStarts.filter(
+    if (tabKey === "republic") {
+      return allStarts.filter((s) => s.eraPackId === "era-1900-1948");
+    }
+    if (tabKey === "future") {
+      return allStarts.filter((s) => s.eraPackId === "era-2027-2060");
+    }
+    return allStarts.filter(
       (s) => s.id === "start_1978_wuhan" || s.id === "start_1998_suzhou",
     );
-  }, [featuredStarts, tabKey]);
+  }, [allStarts, tabKey]);
 
   const selectedStart =
-    featuredStarts.find((s) => s.id === selectedId) ?? visibleStarts[0] ?? featuredStarts[0];
+    allStarts.find((s) => s.id === selectedId) ?? visibleStarts[0] ?? allStarts[0];
 
   const handleSwitchTab = (nextTab: SetupTabKey) => {
     playSfx("tap");
     setTabKey(nextTab);
-    if (nextTab === "pair1" || nextTab === "pair2") {
-      const firstId = nextTab === "pair2" ? "start_1962_shenyang" : "start_1978_wuhan";
-      const found = featuredStarts.find((s) => s.id === firstId);
+    if (nextTab !== "custom") {
+      const firstId =
+        nextTab === "pair2"
+          ? "start_1962_shenyang"
+          : nextTab === "republic"
+            ? "start_1912_shanghai"
+            : nextTab === "future"
+              ? "start_2027_shanghai"
+              : "start_1978_wuhan";
+      const found = allStarts.find((s) => s.id === firstId);
       if (found) {
         setSelectedId(found.id);
         if (isBgmEnabled()) {
-          setBgmTheme(resolveBgmTheme({ locationId: found.locationId }));
+          setBgmTheme(
+            resolveBgmTheme({ locationId: found.locationId, eraPackId: found.eraPackId }),
+          );
         }
       }
     }
   };
 
-  const handleSelectStart = (id: string, locationId: string) => {
+  const handleSelectStart = (id: string, locationId: string, eraPackId: string) => {
     playSfx("paper");
     setSelectedId(id);
     if (isBgmEnabled()) {
-      setBgmTheme(resolveBgmTheme({ locationId }));
+      setBgmTheme(resolveBgmTheme({ locationId, eraPackId }));
     }
   };
 
   const handleBeginStandard = () => {
-    if (!selectedStart || !eraPack) return;
+    if (!selectedStart) return;
     unlockAudio();
     playSfx("chime");
     if (isBgmEnabled()) {
-      setBgmTheme(resolveBgmTheme({ locationId: selectedStart.locationId }));
+      setBgmTheme(
+        resolveBgmTheme({
+          locationId: selectedStart.locationId,
+          eraPackId: selectedStart.eraPackId,
+        }),
+      );
     }
     const seed = Math.floor(Date.now() % 2147483647);
     const session = startNewLife(
@@ -152,7 +203,7 @@ export default function SetupPage() {
         birthMonth: selectedStart.birthMonth,
         birthDay: 1,
         locationId: selectedStart.locationId,
-        eraPackId: eraPack.id,
+        eraPackId: selectedStart.eraPackId,
         featuredStartId: selectedStart.id,
       },
       seed,
@@ -162,11 +213,11 @@ export default function SetupPage() {
   };
 
   const handleBeginCustom = () => {
-    if (!eraPack) return;
+    const targetEraPackId = resolveEraPackIdForYear(customYear);
     unlockAudio();
     playSfx("chime");
     if (isBgmEnabled()) {
-      setBgmTheme(resolveBgmTheme({ locationId: customCity }));
+      setBgmTheme(resolveBgmTheme({ locationId: customCity, eraPackId: targetEraPackId }));
     }
     const talent = TALENT_PRESETS.find((t) => t.key === talentKey) ?? TALENT_PRESETS[0]!;
     const seed = Math.floor(Date.now() % 2147483647);
@@ -208,7 +259,7 @@ export default function SetupPage() {
           livingTogether: true,
         },
       ],
-      tags: [`era:${eraPack.id}`],
+      tags: [`era:${targetEraPackId}`],
       flags: [...talent.flags],
       personality: [talent.personality],
       worldRules: {
@@ -225,7 +276,7 @@ export default function SetupPage() {
     };
     const session = startCustomLife(platformStorage, config, {
       lifeMode: "custom",
-      eraPackId: eraPack.id,
+      eraPackId: targetEraPackId,
     });
     getSessionHolder().__lifegameSession = session;
     Taro.redirectTo({ url: "/pages/play/index" });
@@ -237,15 +288,18 @@ export default function SetupPage() {
       setFateCodeMsg("命运代码格式有误，请粘贴完整的 LG3 或 LS2 代码。");
       return;
     }
+    const targetEraPackId = decoded.eraPackId ?? resolveEraPackIdForYear(decoded.birthYear);
     unlockAudio();
     playSfx("chime");
     if (isBgmEnabled()) {
-      setBgmTheme(resolveBgmTheme({ locationId: decoded.locationId }));
+      setBgmTheme(
+        resolveBgmTheme({ locationId: decoded.locationId, eraPackId: targetEraPackId }),
+      );
     }
     if (decoded.kind === "custom" && decoded.customConfig) {
       const session = startCustomLife(platformStorage, decoded.customConfig, {
         lifeMode: "custom",
-        eraPackId: decoded.eraPackId ?? eraPack?.id,
+        eraPackId: targetEraPackId,
       });
       getSessionHolder().__lifegameSession = session;
       Taro.redirectTo({ url: "/pages/play/index" });
@@ -259,7 +313,7 @@ export default function SetupPage() {
         birthMonth: 9,
         birthDay: 1,
         locationId: decoded.locationId,
-        eraPackId: decoded.eraPackId ?? eraPack?.id,
+        eraPackId: targetEraPackId,
         featuredStartId: decoded.featuredStartId,
       },
       decoded.seed,
@@ -291,24 +345,38 @@ export default function SetupPage() {
             </div>
           </div>
 
-          <div className="pair-switcher pair-switcher--3">
+          <div className="era-tab-strip">
             <button
               type="button"
-              className={`pair-tab ${tabKey === "pair1" ? "pair-tab--active" : ""}`}
+              className={`era-strip-btn ${tabKey === "pair1" ? "era-strip-btn--active" : ""}`}
               onClick={() => handleSwitchTab("pair1")}
             >
-              武汉×苏州
+              武苏·改开
             </button>
             <button
               type="button"
-              className={`pair-tab ${tabKey === "pair2" ? "pair-tab--active" : ""}`}
+              className={`era-strip-btn ${tabKey === "pair2" ? "era-strip-btn--active" : ""}`}
               onClick={() => handleSwitchTab("pair2")}
             >
-              沈阳×成都
+              沈蓉·双卷
             </button>
             <button
               type="button"
-              className={`pair-tab ${tabKey === "custom" ? "pair-tab--active" : ""}`}
+              className={`era-strip-btn ${tabKey === "republic" ? "era-strip-btn--active" : ""}`}
+              onClick={() => handleSwitchTab("republic")}
+            >
+              民国·1912
+            </button>
+            <button
+              type="button"
+              className={`era-strip-btn ${tabKey === "future" ? "era-strip-btn--active" : ""}`}
+              onClick={() => handleSwitchTab("future")}
+            >
+              未来·推演
+            </button>
+            <button
+              type="button"
+              className={`era-strip-btn ${tabKey === "custom" ? "era-strip-btn--active" : ""}`}
               onClick={() => handleSwitchTab("custom")}
             >
               ✦ 自定义
@@ -324,7 +392,7 @@ export default function SetupPage() {
                     <div
                       key={item.id}
                       className={`era-card ${active ? "era-card--selected" : ""}`}
-                      onClick={() => handleSelectStart(item.id, item.locationId)}
+                      onClick={() => handleSelectStart(item.id, item.locationId, item.eraPackId)}
                     >
                       <img className="era-card__bg" src={item.bgAsset} alt={item.title} />
                       <div className="era-card__shade" />

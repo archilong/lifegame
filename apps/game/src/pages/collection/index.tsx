@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Taro from "@tarojs/taro";
 import type { CollectionData } from "@lifegame/schema";
-
-type SavedRunItem = CollectionData["records"][number];
 import { loadCollection } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { playSfx } from "../../services/sfx-service";
 
-type CityFilter = "all" | "wuhan" | "suzhou" | "shenyang" | "chengdu";
-type ViewMode = "archive" | "compare";
+type SavedRunItem = CollectionData["records"][number];
+type CityFilter = "all" | "wuhan" | "suzhou" | "shenyang" | "chengdu" | "shanghai" | "beijing";
+type ViewMode = "archive" | "compare" | "badges";
 
 const CITY_TABS: Array<{ key: CityFilter; label: string; startId?: string }> = [
   { key: "all", label: "全部" },
@@ -16,6 +15,8 @@ const CITY_TABS: Array<{ key: CityFilter; label: string; startId?: string }> = [
   { key: "suzhou", label: "苏州", startId: "start_1998_suzhou" },
   { key: "shenyang", label: "沈阳", startId: "start_1962_shenyang" },
   { key: "chengdu", label: "成都", startId: "start_1988_chengdu" },
+  { key: "shanghai", label: "上海", startId: "start_1912_shanghai" },
+  { key: "beijing", label: "北平", startId: "start_1926_beiping" },
 ];
 
 const ATTR_ORDER: Array<{ key: string; label: string }> = [
@@ -26,9 +27,104 @@ const ATTR_ORDER: Array<{ key: string; label: string }> = [
   { key: "luck", label: "时运" },
 ];
 
+interface EraBadgeItem {
+  id: string;
+  seal: string;
+  title: string;
+  desc: string;
+  unlocked: boolean;
+  progressText: string;
+}
+
 function getAttrPercent(run: SavedRunItem, category: string): number {
   const found = run.card.portrait?.topAttributions?.find((a) => a.category === category);
   return found ? found.percent : 20;
+}
+
+function computeEraBadges(runs: SavedRunItem[]): EraBadgeItem[] {
+  const uniqueCities = new Set(runs.map((r) => r.record.initialInput.locationId));
+  const eraKinds = new Set(
+    runs.map((r) => {
+      const y = r.record.initialInput.birthYear;
+      if (y <= 1948) return "republic";
+      if (y >= 2027) return "future";
+      return "reform";
+    }),
+  );
+  const hasRepublic = eraKinds.has("republic");
+  const hasReform = eraKinds.has("reform");
+  const hasFuture = eraKinds.has("future");
+  const hasSelfLead = runs.some((r) => {
+    const top = r.card.portrait?.topAttributions?.[0];
+    return top?.category === "accumulation" || top?.category === "family";
+  });
+
+  return [
+    {
+      id: "first_door",
+      seal: "启",
+      title: "初推时代门",
+      desc: "完整走完第一段时代人生并收入档案",
+      unlocked: runs.length >= 1,
+      progressText: `${Math.min(runs.length, 1)}/1`,
+    },
+    {
+      id: "dual_cities",
+      seal: "照",
+      title: "双城对照者",
+      desc: "在至少两座不同城市留下人生印记",
+      unlocked: uniqueCities.size >= 2,
+      progressText: `${Math.min(uniqueCities.size, 2)}/2 城`,
+    },
+    {
+      id: "cross_era",
+      seal: "纪",
+      title: "跨代见证人",
+      desc: "亲历两个及以上不同时代卷的命运脉络",
+      unlocked: eraKinds.size >= 2,
+      progressText: `${Math.min(eraKinds.size, 2)}/2 卷`,
+    },
+    {
+      id: "era_republic",
+      seal: "民",
+      title: "民国风骨",
+      desc: "走完一段 1900–1948 民国卷人生",
+      unlocked: hasRepublic,
+      progressText: hasRepublic ? "已点亮" : "未点亮",
+    },
+    {
+      id: "era_reform",
+      seal: "潮",
+      title: "改开潮声",
+      desc: "走完一段 1962–1998 岁月长卷人生",
+      unlocked: hasReform,
+      progressText: hasReform ? "已点亮" : "未点亮",
+    },
+    {
+      id: "era_future",
+      seal: "智",
+      title: "智纪行者",
+      desc: "走完一段 2027+ 未来推演卷人生",
+      unlocked: hasFuture,
+      progressText: hasFuture ? "已点亮" : "未点亮",
+    },
+    {
+      id: "five_lives",
+      seal: "卷",
+      title: "岁月长卷",
+      desc: "累计收录五段不同轨迹的人生档案",
+      unlocked: runs.length >= 5,
+      progressText: `${Math.min(runs.length, 5)}/5 段`,
+    },
+    {
+      id: "steady_anchor",
+      seal: "守",
+      title: "守望归宿",
+      desc: "在任意人生中以个人积累或亲情家底为主导归因",
+      unlocked: hasSelfLead,
+      progressText: hasSelfLead ? "已点亮" : "未点亮",
+    },
+  ];
 }
 
 export default function CollectionPage() {
@@ -43,9 +139,10 @@ export default function CollectionPage() {
     setData(col);
     if (col.records.length >= 2) {
       const first = col.records[0]!;
-      // 优先配对不同城市的人生形成强反差对照
       const diffCity = col.records.find(
-        (r) => r.id !== first.id && r.record.initialInput.locationId !== first.record.initialInput.locationId,
+        (r) =>
+          r.id !== first.id &&
+          r.record.initialInput.locationId !== first.record.initialInput.locationId,
       );
       setLeftId(first.id);
       setRightId((diffCity ?? col.records[1]!).id);
@@ -57,6 +154,9 @@ export default function CollectionPage() {
     if (cityFilter === "all") return allRuns;
     return allRuns.filter((r) => r.record.initialInput.locationId === cityFilter);
   }, [allRuns, cityFilter]);
+
+  const badges = useMemo(() => computeEraBadges(allRuns), [allRuns]);
+  const unlockedBadgeCount = badges.filter((b) => b.unlocked).length;
 
   const leftRun = allRuns.find((r) => r.id === leftId) ?? allRuns[0] ?? null;
   const rightRun = allRuns.find((r) => r.id === rightId) ?? allRuns[1] ?? null;
@@ -79,10 +179,14 @@ export default function CollectionPage() {
               ← 返回
             </button>
             <div className="setup-header__title">岁月图鉴</div>
-            <div style={{ fontSize: 13, color: "#d5ab63" }}>共 {allRuns.length} 段人生</div>
+            <div style={{ fontSize: 13, color: "#d5ab63" }}>
+              {viewMode === "badges"
+                ? `印记 ${unlockedBadgeCount}/${badges.length}`
+                : `共 ${allRuns.length} 段人生`}
+            </div>
           </div>
 
-          <div className="pair-switcher">
+          <div className="pair-switcher pair-switcher--3">
             <button
               type="button"
               className={`pair-tab ${viewMode === "archive" ? "pair-tab--active" : ""}`}
@@ -101,7 +205,17 @@ export default function CollectionPage() {
                 setViewMode("compare");
               }}
             >
-              命运双卷对照
+              双卷对照
+            </button>
+            <button
+              type="button"
+              className={`pair-tab ${viewMode === "badges" ? "pair-tab--active" : ""}`}
+              onClick={() => {
+                playSfx("tap");
+                setViewMode("badges");
+              }}
+            >
+              时代印记
             </button>
           </div>
 
@@ -146,7 +260,7 @@ export default function CollectionPage() {
                       </button>
                     </div>
                   ) : (
-                    filteredRuns.slice(0, 16).map((r) => (
+                    filteredRuns.slice(0, 20).map((r) => (
                       <div className="person-row" key={r.id}>
                         <div className="person-row__top">
                           <span>{r.card.portrait?.archetypeTitle ?? r.card.title}</span>
@@ -159,6 +273,27 @@ export default function CollectionPage() {
                       </div>
                     ))
                   )}
+                </>
+              ) : viewMode === "badges" ? (
+                <>
+                  <div className="person-row__note" style={{ marginBottom: 4 }}>
+                    克制记录你在不同时代卷与城池间走过的脚印，不打断局内沉浸体验。
+                  </div>
+                  <div className="badge-grid">
+                    {badges.map((b) => (
+                      <div
+                        key={b.id}
+                        className={`era-badge-card ${b.unlocked ? "era-badge-card--unlocked" : ""}`}
+                      >
+                        <div className="era-badge-card__top">
+                          <div className="era-badge-seal">{b.seal}</div>
+                          <span className="era-badge-progress">{b.progressText}</span>
+                        </div>
+                        <div className="era-badge-title">{b.title}</div>
+                        <div className="era-badge-desc">{b.desc}</div>
+                      </div>
+                    ))}
+                  </div>
                 </>
               ) : allRuns.length < 2 || !leftRun || !rightRun ? (
                 <div className="person-row">
@@ -217,7 +352,8 @@ export default function CollectionPage() {
                           {run.card.portrait?.archetypeTitle ?? run.card.title}
                         </div>
                         <div className="compare-col-sub">
-                          {run.card.portrait?.relationToneLabel ?? "岁月留痕"} · {run.card.choiceCount} 幕
+                          {run.card.portrait?.relationToneLabel ?? "岁月留痕"} ·{" "}
+                          {run.card.choiceCount} 幕
                         </div>
                       </div>
                     ))}

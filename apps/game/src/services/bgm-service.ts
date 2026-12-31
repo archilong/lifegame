@@ -4,6 +4,8 @@ export type BgmTheme =
   | "suzhou_canal"
   | "shenyang_winter"
   | "chengdu_teahouse"
+  | "republic_strings"
+  | "future_ambient"
   | "street_evening"
   | "solemn"
   | "ending";
@@ -74,6 +76,28 @@ const SCORES: Record<BgmTheme, ThemeScore> = {
       [110.0, 164.81],
     ],
     cutoff: 1520,
+  },
+  republic_strings: {
+    bpm: 48,
+    melody: [293.66, 0, 329.63, 349.23, 0, 440.0, 392.0, 0, 349.23, 329.63, 0, 293.66, 261.63, 0, 293.66, 0],
+    chords: [
+      [146.83, 220.0],
+      [110.0, 164.81],
+      [116.54, 174.61],
+      [130.81, 196.0],
+    ],
+    cutoff: 1020,
+  },
+  future_ambient: {
+    bpm: 64,
+    melody: [392.0, 0, 493.88, 587.33, 0, 659.25, 587.33, 0, 493.88, 440.0, 0, 392.0, 493.88, 0, 587.33, 0],
+    chords: [
+      [196.0, 293.66],
+      [164.81, 246.94],
+      [146.83, 220.0],
+      [130.81, 196.0],
+    ],
+    cutoff: 1850,
   },
   street_evening: {
     bpm: 52,
@@ -363,8 +387,15 @@ export function resolveBgmTheme(params: {
   locationId?: string;
   sceneKey?: string;
   emotion?: string;
+  eraPackId?: string;
 }): BgmTheme {
   if (params.emotion === "sad" || params.emotion === "solemn") return "solemn";
+  if (params.eraPackId === "era-1900-1948" || params.sceneKey === "shanghai-bund" || params.sceneKey === "beiping-hutong") {
+    return "republic_strings";
+  }
+  if (params.eraPackId === "era-2027-2060" || params.sceneKey === "future-shanghai" || params.sceneKey === "future-chengdu") {
+    return "future_ambient";
+  }
   if (params.sceneKey === "street-evening") return "street_evening";
   if (params.sceneKey === "shenyang-factory" || params.locationId === "shenyang") {
     return "shenyang_winter";

@@ -8,12 +8,12 @@
     "fateCardCount": 4,
     "endingId": "end_religious_cultural_keeper",
     "finalAttrs": {
-      "health": 16,
+      "health": 17,
       "knowledge": 31,
-      "network": 71,
+      "network": 72,
       "spirit": 77,
       "wealth": 17,
-      "family": 77
+      "family": 78
     }
   },
   "1978-lanzhou-female": {
@@ -25,12 +25,12 @@
     "fateCardCount": 5,
     "endingId": "end_lanzhou_noodle_master",
     "finalAttrs": {
-      "health": 51,
+      "health": 55,
       "knowledge": 18,
-      "network": 72,
+      "network": 73,
       "spirit": 73,
-      "wealth": 9,
-      "family": 72
+      "wealth": 10,
+      "family": 73
     }
   },
   "2008-shanghai-male": {
@@ -42,12 +42,12 @@
     "fateCardCount": 3,
     "endingId": "end_ai_era_builder",
     "finalAttrs": {
-      "health": 31,
+      "health": 32,
       "knowledge": 77,
       "network": 71,
       "spirit": 77,
       "wealth": 0,
-      "family": 77
+      "family": 78
     }
   },
   "2008-lanzhou-female": {
@@ -59,7 +59,7 @@
     "fateCardCount": 5,
     "endingId": "end_lanzhou_noodle_master",
     "finalAttrs": {
-      "health": 33,
+      "health": 32,
       "knowledge": 30,
       "network": 77,
       "spirit": 77,

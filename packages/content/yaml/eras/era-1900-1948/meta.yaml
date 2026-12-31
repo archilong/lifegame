@@ -1,0 +1,98 @@
+- kind: eraPack
+  data:
+    id: era-1900-1948
+    name: 民国风云 · 沪上与北平
+    subtitle: 在商埠霓虹与胡同书声之间，亲历动荡年代里的家国、手艺与守望
+    yearStart: 1900
+    yearEnd: 2025
+    themePalette:
+      primary: "#8f2d24"
+      accent: "#bfa16a"
+      surface: "#171412"
+    forbiddenTerms:
+      - { term: "下岗", minYear: 1992, reason: "国企大规模下岗始于 1990 年代" }
+      - { term: "工业园区", minYear: 1994, reason: "现代工业园区建于 1994 年后" }
+      - { term: "智能手机", minYear: 2007, reason: "智能手机普及于 2007 年后" }
+      - { term: "微信", minYear: 2011, reason: "微信发布于 2011 年" }
+      - { term: "外卖骑手", minYear: 2013, reason: "外卖骑手兴起于 2013 年后" }
+      - { term: "直播带货", minYear: 2016, reason: "直播带货兴起于 2016 年后" }
+      - { term: "大模型", minYear: 2022, reason: "现代人工智能大模型出现于 2022 年后" }
+    featuredStarts:
+      - id: start_1912_shanghai
+        birthYear: 1912
+        birthMonth: 9
+        locationId: shanghai
+        title: 1912 · 上海
+        subtitle: 石库门弄堂 · 商埠新潮
+        eraLabel: 1912 民国元年
+        atmosphere: 黄浦江上汽笛与钟楼报时交错，石库门里算盘声紧，洋行、报馆与实业救国的风声一同涌进弄堂。
+        bgAsset: ./stage/shanghai-1912-bund.jpg
+        contrastPartnerId: start_1926_beiping
+        openingBeats:
+          - id: open_sh1912_1
+            text: "1912 年秋，黄浦江面薄雾未散，外滩海关钟声敲过石库门天井。弄堂口报童喊着新学堂与商行开张的消息，街面一半长衫一半洋装。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/shanghai-1912-bund.jpg
+              emotion: calm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_sh1912_2
+            speaker: 父亲
+            text: "“老皇历翻过去了，如今十里洋场最认两样东西：一双算得清洋账的眼，一门饿不死人的实在手艺。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: father
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_sh1912_3
+            text: "你推开 1912 年上海石库门的乌漆木门。商埠风云、战火迁徙与时代更迭都在前方，每一步都得自己拿捏分寸。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/shanghai-1912-bund.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper
+      - id: start_1926_beiping
+        birthYear: 1926
+        birthMonth: 9
+        locationId: beijing
+        title: 1926 · 北平
+        subtitle: 胡同四合院 · 书院风骨
+        eraLabel: 1926 燕京秋色
+        atmosphere: 槐花落满青砖胡同，书铺油墨与京韵茶馆仍在，可城外的风云与南迁的书桌已悄然逼近。
+        bgAsset: ./stage/beiping-1926-hutong.jpg
+        contrastPartnerId: start_1912_shanghai
+        openingBeats:
+          - id: open_bp1926_1
+            text: "1926 年秋，北平西城胡同里鸽哨掠过灰瓦屋檐。茶馆里说书人拍响醒木，书院墙外贴着白话文报刊与新式学堂的招贴。"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/beiping-1926-hutong.jpg
+              emotion: calm
+              cameraMotion: slow_in
+            sfx: chime
+            autoAdvance: true
+            durationMs: 3600
+          - id: open_bp1926_2
+            speaker: 母亲
+            text: "“世道虽乱，书卷气和家里的规矩不能散。往后不论走多远，记得把字写正、把人站直。”"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/era-home-sunset.jpg
+              actorAsset: mother
+              emotion: warm
+              cameraMotion: slow_out
+            sfx: paper
+          - id: open_bp1926_3
+            text: "你推开 1926 年北平四合院的红漆门扉。在旧都文脉与烽火流离之间，你会守住哪一盏灯？"
+            visual:
+              mode: card_stage
+              bgAsset: ./stage/beiping-1926-hutong.jpg
+              emotion: hopeful
+              cameraMotion: slow_in
+            sfx: paper

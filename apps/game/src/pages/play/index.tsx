@@ -46,10 +46,24 @@ function seasonOfMonth(monthStr: string): string {
 function defaultBgForSession(session: LifeSession, sceneKey?: string): string {
   if (sceneKey === "home-sunset") return "./stage/era-home-sunset.jpg";
   if (sceneKey === "street-evening") return "./stage/era-street-evening.jpg";
+  if (sceneKey === "shanghai-bund") return "./stage/shanghai-1912-bund.jpg";
+  if (sceneKey === "beiping-hutong") return "./stage/beiping-1926-hutong.jpg";
+  if (sceneKey === "future-shanghai") return "./stage/future-2027-shanghai.jpg";
+  if (sceneKey === "future-chengdu") return "./stage/future-2027-chengdu.jpg";
   if (sceneKey === "suzhou-canal") return "./stage/suzhou-1998-canal.jpg";
   if (sceneKey === "wuhan-courtyard") return "./stage/wuhan-1978-courtyard.jpg";
   if (sceneKey === "shenyang-factory") return "./stage/shenyang-1962-factory.jpg";
   if (sceneKey === "chengdu-teahouse") return "./stage/chengdu-1988-teahouse.jpg";
+  if (session.state.eraPackId === "era-1900-1948") {
+    return session.state.locationId === "beijing"
+      ? "./stage/beiping-1926-hutong.jpg"
+      : "./stage/shanghai-1912-bund.jpg";
+  }
+  if (session.state.eraPackId === "era-2027-2060") {
+    return session.state.locationId === "chengdu"
+      ? "./stage/future-2027-chengdu.jpg"
+      : "./stage/future-2027-shanghai.jpg";
+  }
   if (session.state.locationId === "suzhou") return "./stage/suzhou-1998-canal.jpg";
   if (session.state.locationId === "shenyang") return "./stage/shenyang-1962-factory.jpg";
   if (session.state.locationId === "chengdu") return "./stage/chengdu-1988-teahouse.jpg";
@@ -230,6 +244,7 @@ export default function PlayPage() {
       locationId: session.state.locationId,
       sceneKey: session.currentSituation?.sceneKey,
       emotion: currentBeat?.visual?.emotion,
+      eraPackId: session.state.eraPackId,
     });
     setBgmTheme(theme);
   }, [session, bgmOn, currentBeat?.visual?.emotion, session?.currentSituation?.sceneKey]);

@@ -1,0 +1,742 @@
+# ============================================================
+# Era Pack: era-1900-1948 — 民国风云（1912·上海 × 1926·北平）12 幕
+# 严禁任何 1949 年后现代词汇，零穿帮、高两难、含延迟岁月回响
+# ============================================================
+
+# 1. 童年启蒙：旧私塾算盘，还是新式学堂（6-12岁）
+- kind: situation
+  data:
+    id: rep_child_school_choice
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_study
+    arcStep: setup
+    title: 私塾算盘与新式学堂
+    sceneKey: shanghai-bund
+    speakerId: father
+    conditions:
+      - { op: ageGte, value: 6 }
+      - { op: ageLte, value: 12 }
+    weight: 85
+    maxPerLife: 1
+    minGapMonths: 8
+    beats:
+      - id: rep_cs_b1
+        speaker: 父亲
+        text: "“街东头新式学堂教算术和洋文，学费顶家里半季米钱；街西头老账房先生愿收你学珠算记账，还能省下一笔束脩。你心里怎么想？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: father, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "油灯照着桌上的算盘和一本白话文国语课本，屋外传来晚市叫卖声。"
+    actionIds: [rep_act_cs_new, rep_act_cs_abacus]
+
+- kind: action
+  data:
+    id: rep_act_cs_new
+    label: 央求家里咬牙送进新式学堂，认新字、看新报、开眼界
+    hintType: risky
+    valueTag: 开眼
+    costs: { wealth: -4 }
+    outcomeIds: [rep_out_cs_new_ok]
+
+- kind: action
+  data:
+    id: rep_act_cs_abacus
+    label: 跟着老账房练珠算与行商规矩，早早替家里省心
+    hintType: safe
+    valueTag: 务实
+    costs: {}
+    outcomeIds: [rep_out_cs_abacus_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_cs_new_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 12, spirit: 8, wealth: -4 }
+      setFlags: [rep_new_school]
+      updatePeople: [{ id: father, bondDelta: 6 }]
+    textVariants:
+      - text: "你在黑板前学会了几何与英文拼读，放学路上总爱站在报馆橱窗外读时事社评。"
+    attributionNote: "民国初年的新式学堂学费沉重，却在少年心里推开了一扇望向世界的窗。"
+    delayed:
+      - delayMonths: 84
+        note: "当年在新式学堂打下的英文与文稿底子，在你成年谋生时成了最稀缺的敲门砖。"
+        effects:
+          add: { knowledge: 6, wealth: 6 }
+
+- kind: outcome
+  data:
+    id: rep_out_cs_abacus_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { wealth: 8, network: 6, family: 6 }
+      setFlags: [rep_abacus_skill]
+      updatePeople: [{ id: father, bondDelta: 8 }]
+    textVariants:
+      - text: "一挂红木算盘被你拨得噼啪作响，年底替街坊商号对账，竟挣回了自己第一笔压岁银元。"
+    attributionNote: "动荡年月里，一门算清柴米银钱的实在手艺，往往比虚名更早护住一家人。"
+
+# 2. 沪上专属：石库门弄堂里的洋行学徒与报馆校对（上海，14-20岁）
+- kind: situation
+  data:
+    id: rep_sh_apprentice
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_career
+    arcStep: build
+    title: 外滩洋行学徒，还是报馆夜班校对
+    sceneKey: shanghai-bund
+    speakerId: mentor
+    conditions:
+      - { op: locationIn, values: [shanghai] }
+      - { op: ageGte, value: 14 }
+      - { op: ageLte, value: 21 }
+    weight: 88
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: rep_sha_b1
+        speaker: 老周师傅
+        text: "“外滩那家进出口行招练习生，三年出师月薪丰厚，但得看洋东家脸色；四马路有家华文报馆缺校对，清苦却能结识满城笔杆子。”"
+        visual: { mode: card_stage, bgAsset: ./stage/shanghai-1912-bund.jpg, actorAsset: mentor, emotion: calm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "黄浦江风吹过石库门天井，你手心里攥着两封介绍信。"
+    actionIds: [rep_act_sha_firm, rep_act_sha_press]
+
+- kind: action
+  data:
+    id: rep_act_sha_firm
+    label: 进外滩洋行做学徒，熬过三年把商贸门道摸透
+    hintType: safe
+    valueTag: 商道
+    costs: {}
+    outcomeIds: [rep_out_sha_firm_win, rep_out_sha_firm_hard]
+
+- kind: action
+  data:
+    id: rep_act_sha_press
+    label: 去四马路报馆熬夜校对，以笔墨与同道结交
+    hintType: risky
+    valueTag: 风骨
+    costs: { health: -3 }
+    outcomeIds: [rep_out_sha_press_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_sha_firm_win
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 14, network: 10, spirit: -2 }
+      setFlags: [rep_trade_route]
+      updatePeople: [{ id: mentor, bondDelta: 8 }]
+    textVariants:
+      - text: "你从抄单、验货做到能独立对接码头仓单，三年期满，掌柜破格给你涨了月薪，家里石库门里终于添了新棉被。"
+    attributionNote: "十里洋场最认信用与条理，能扛住最初的冷眼，便能在商埠站稳脚跟。"
+
+- kind: outcome
+  data:
+    id: rep_out_sha_firm_hard
+    tier: costly
+    weight: 5
+    effects:
+      add: { wealth: 6, spirit: -6, health: -4 }
+      setFlags: [rep_trade_route]
+    textVariants:
+      - text: "行里规矩森严，你替人背过一次船期延误的责骂，咬牙忍下，却也把整个码头的暗礁记进了心里。"
+    attributionNote: "寄人篱下的第一课，往往既磨掉了少年意气，也教会了看人看事的分寸。"
+
+- kind: outcome
+  data:
+    id: rep_out_sha_press_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { knowledge: 12, network: 10, spirit: 10, wealth: -2 }
+      setFlags: [rep_press_circle]
+      updatePeople: [{ id: friend, bondDelta: 8 }]
+    textVariants:
+      - text: "铅字味沾满袖口，你在凌晨的排字房里结识了一群热血书生与老报人，文章虽小，却字字有回声。"
+    attributionNote: "报馆油墨挣不来大富贵，却在乱世里替你攒下了一批肝胆相照的同路人。"
+
+# 3. 北平专属：胡同书铺与南迁校车（北平，14-21岁）
+- kind: situation
+  data:
+    id: rep_bp_academy_or_south
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_study
+    arcStep: build
+    title: 守着胡同老书铺，还是随师长南下求学
+    sceneKey: beiping-hutong
+    speakerId: mother
+    conditions:
+      - { op: locationIn, values: [beijing] }
+      - { op: ageGte, value: 14 }
+      - { op: ageLte, value: 21 }
+    weight: 88
+    maxPerLife: 1
+    minGapMonths: 10
+    beats:
+      - id: rep_bpa_b1
+        speaker: 母亲
+        text: "“城外局势一天紧似一天，学堂几位先生商量着往西南迁校。你是背着书箱跟他们走，还是留下来守着胡同和家中老小？”"
+        visual: { mode: card_stage, bgAsset: ./stage/beiping-1926-hutong.jpg, actorAsset: mother, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "槐树叶落满青砖院落，行李箱已经扣上铜扣，门外却传来老母亲轻声的咳嗽。"
+    actionIds: [rep_act_bpa_south, rep_act_bpa_stay]
+
+- kind: action
+  data:
+    id: rep_act_bpa_south
+    label: 辞别胡同，背着书箱随师长南下求学，把文脉接续下去
+    hintType: risky
+    valueTag: 远行
+    costs: { family: -4 }
+    outcomeIds: [rep_out_bpa_south_ok]
+
+- kind: action
+  data:
+    id: rep_act_bpa_stay
+    label: 留在北平照应家门，在琉璃厂老书铺谋一份营生
+    hintType: safe
+    valueTag: 守家
+    costs: {}
+    outcomeIds: [rep_out_bpa_stay_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_bpa_south_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 14, spirit: 10, network: 8, family: -6 }
+      setFlags: [rep_south_scholar]
+      updatePeople: [{ id: mother, bondDelta: -4 }, { id: friend, bondDelta: 10 }]
+    textVariants:
+      - text: "一路步行搭船辗转数千里，茅草屋里听先生讲课，你虽常在深夜想起北平的柿子树，却也练出了不屈的筋骨。"
+    attributionNote: "烽火南迁的一代书生，把青春押在了千里长路上，也换来了一生的眼界与风骨。"
+    delayed:
+      - delayMonths: 72
+        note: "当年同在西南茅草教室里听课的同窗，战后散落各方，却始终与你书信不断、危难相扶。"
+        effects:
+          add: { network: 10, spirit: 6 }
+
+- kind: outcome
+  data:
+    id: rep_out_bpa_stay_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 12, wealth: 6, knowledge: 6 }
+      setFlags: [rep_hutong_keeper]
+      updatePeople: [{ id: mother, bondDelta: 12 }]
+    textVariants:
+      - text: "你在琉璃厂学会了修补古籍与辨认版刻，虽未远行，却把胡同小院守得平平安安，让老人免于流离之苦。"
+    attributionNote: "在动荡年景里，护住一院灯火、让双亲安稳度日，同样是沉甸甸的担当。"
+
+# 4. 烽火粮荒：囤米自保，还是分济邻里（19-34岁）
+- kind: situation
+  data:
+    id: rep_wartime_grain
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_family
+    arcStep: twist
+    title: 战时米价飞涨的那一夜
+    sceneKey: street-evening
+    speakerId: friend
+    conditions:
+      - { op: ageGte, value: 19 }
+      - { op: ageLte, value: 35 }
+    weight: 82
+    maxPerLife: 1
+    minGapMonths: 12
+    beats:
+      - id: rep_wg_b1
+        speaker: 发小
+        text: "“米店老板明早就要封仓涨价，我打听到一条暗渠能平价买两袋糙米。家里只够吃半月了，可隔壁寡母带着两个娃已经断炊两天。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: friend, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "宵禁哨声刚过，黑漆漆的巷口只剩一盏防空罩昏灯。"
+    actionIds: [rep_act_wg_share, rep_act_wg_keep]
+
+- kind: action
+  data:
+    id: rep_act_wg_share
+    label: 买回米后悄悄分出半袋给隔壁孤儿寡母，咬牙共渡难关
+    hintType: risky
+    valueTag: 仁义
+    costs: { wealth: -6 }
+    outcomeIds: [rep_out_wg_share_ok]
+
+- kind: action
+  data:
+    id: rep_act_wg_keep
+    label: 先紧着自家老小锁进米缸，乱世里容不得半分疏忽
+    hintType: safe
+    valueTag: 自保
+    costs: {}
+    outcomeIds: [rep_out_wg_keep_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_wg_share_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 12, network: 12, wealth: -6, health: -2 }
+      setFlags: [rep_grain_mercy]
+      updatePeople: [{ id: friend, bondDelta: 10 }]
+    textVariants:
+      - text: "那半袋糙米虽让自家多喝了半月稀粥，却救了隔壁母子三条命。街坊们此后凡有风声，头一个便来给你递信。"
+    attributionNote: "乱世里的一瓢救命米，胜过太平年景的千金客套。"
+    delayed:
+      - delayMonths: 60
+        note: "当年受过你半袋米恩情的邻家孩子长大成了码头工头，在紧要关头替你全家保住了一条退路。"
+        effects:
+          add: { network: 8, wealth: 8, family: 6 }
+
+- kind: outcome
+  data:
+    id: rep_out_wg_keep_ok
+    tier: scraping
+    weight: 10
+    effects:
+      add: { health: 6, family: 6, spirit: -6 }
+    textVariants:
+      - text: "家里人总算没挨饿，可每晚听见墙那头的哭声，你总要很久才能合眼。"
+    attributionNote: "先护住自家门户没有错，只是人心里的那道坎，会在许多年后偶尔隐隐作痛。"
+
+# 5. 乱世姻缘：门当户对，还是患难相知（22-33岁）
+- kind: situation
+  data:
+    id: rep_marriage_choice
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_family
+    arcStep: twist
+    title: 媒人红帖与灯下知音
+    sceneKey: home-sunset
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 22 }
+      - { op: ageLte, value: 34 }
+    weight: 84
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: rep_mc_b1
+        speaker: 林敏
+        text: "“媒人替你说了绸缎庄东家的亲事，嫁妆丰厚能替家里解燃眉之急。我知道你难做——你若选稳妥，我不怪你。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "案头放着大红庚帖，窗外下着连绵秋雨，茶杯里的热气渐渐散了。"
+    actionIds: [rep_act_mc_love, rep_act_mc_match]
+
+- kind: action
+  data:
+    id: rep_act_mc_love
+    label: 谢绝媒人红帖，牵起患难相知的同路人，粗茶淡饭共此生
+    hintType: risky
+    valueTag: 挚爱
+    costs: {}
+    outcomeIds: [rep_out_mc_love_ok]
+
+- kind: action
+  data:
+    id: rep_act_mc_match
+    label: 顾全两家生计应下门当户对的亲事，先稳住风雨飘摇的家业
+    hintType: safe
+    valueTag: 顾家
+    costs: {}
+    outcomeIds: [rep_out_mc_match_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_mc_love_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 14, family: 12, wealth: -4 }
+      setFlags: [rep_soulmate_married]
+      updatePeople: [{ id: partner, bondDelta: 18 }]
+    textVariants:
+      - text: "婚礼没有八抬大轿，只请了三五至交吃了一顿热腾腾的长寿面。往后数十年风霜，你们始终背靠背扛了过来。"
+    attributionNote: "在飘摇的年代里，找一个能把后背交托出去的人，比一箱嫁妆更扛风浪。"
+
+- kind: outcome
+  data:
+    id: rep_out_mc_match_ok
+    tier: scraping
+    weight: 10
+    effects:
+      add: { wealth: 14, network: 8, spirit: -6, family: 4 }
+      updatePeople: [{ id: partner, bondDelta: -10 }]
+    textVariants:
+      - text: "绸缎庄的照应确实让家门安稳渡过了最难的两年，只是往后相敬如宾的日子里，你偶尔仍会想起那个秋雨夜。"
+    attributionNote: "旧时代的婚姻常与家业绑在一起，稳住了柴米，也留下了说不出口的余叹。"
+
+# 6. 实业与手艺：战后开小作坊，还是进公私合营大厂（28-44岁）
+- kind: situation
+  data:
+    id: rep_postwar_workshop
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_career
+    arcStep: twist
+    title: 乱后重整：守小字号，还是入新厂
+    sceneKey: shanghai-bund
+    speakerId: mentor
+    conditions:
+      - { op: ageGte, value: 28 }
+      - { op: ageLte, value: 45 }
+    weight: 80
+    maxPerLife: 1
+    minGapMonths: 14
+    beats:
+      - id: rep_pw_b1
+        speaker: 老周师傅
+        text: "“仗总算打完了，市面百废待兴。你可以把祖传老手艺重开一块小招牌，也可以带着家伙什并进新成立的联营大厂拿稳当薪水。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-street-evening.jpg, actorAsset: mentor, emotion: hopeful, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "街面重新挂起灯笼，木工刨花与机器轰鸣同时响起。"
+    actionIds: [rep_act_pw_join, rep_act_pw_solo]
+
+- kind: action
+  data:
+    id: rep_act_pw_join
+    label: 顺应大势带艺进新厂，做技术骨干拿一份安稳月薪
+    hintType: safe
+    valueTag: 顺势
+    costs: {}
+    outcomeIds: [rep_out_pw_join_ok]
+
+- kind: action
+  data:
+    id: rep_act_pw_solo
+    label: 咬牙重开街坊老字号作坊，把招牌和手艺攥在自己手里
+    hintType: risky
+    valueTag: 匠心
+    costs: { wealth: -8 }
+    outcomeIds: [rep_out_pw_solo_win, rep_out_pw_solo_hard]
+
+- kind: outcome
+  data:
+    id: rep_out_pw_join_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { wealth: 10, network: 10, family: 8 }
+      setFlags: [rep_factory_master]
+      updatePeople: [{ id: mentor, bondDelta: 8 }]
+    textVariants:
+      - text: "你凭着几十年磨出来的老底子成了车间里人人敬重的老师傅，徒弟带了一茬又一茬，一家人的日子终于彻底安顿下来。"
+    attributionNote: "时代换了天，真正让人立得住的，始终是别人拿不走的真手艺。"
+
+- kind: outcome
+  data:
+    id: rep_out_pw_solo_win
+    tier: triumph
+    weight: 8
+    effects:
+      add: { wealth: 16, spirit: 10, network: 8 }
+      setFlags: [rep_old_brand]
+    textVariants:
+      - text: "老字号一开张便凭货真价实赢回满街回头客，后来并入合作社时，你也被推举为掌管质量的老师傅。"
+    attributionNote: "守得住信誉的老招牌，走到哪个年头都能换来街坊的体面。"
+
+- kind: outcome
+  data:
+    id: rep_out_pw_solo_hard
+    tier: costly
+    weight: 6
+    effects:
+      add: { wealth: -6, health: -6, spirit: 4 }
+    textVariants:
+      - text: "原料紧缺、税费繁重，小作坊硬撑了两年还是收了摊，幸亏手艺没丢，很快在邻街找到了新活计。"
+    attributionNote: "单打独斗最怕撞上大潮转向，折了本钱，却保住了重新起身的骨气。"
+
+# 7. 中年扛家：子女求学与老亲赡养（36-52岁）
+- kind: situation
+  data:
+    id: rep_midlife_family_burden
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_family
+    arcStep: build
+    title: 一盏煤油灯下的两头难
+    sceneKey: home-sunset
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 36 }
+      - { op: ageLte, value: 54 }
+    weight: 80
+    maxPerLife: 1
+    minGapMonths: 16
+    beats:
+      - id: rep_mf_b1
+        speaker: 林敏
+        text: "“老人生病要抓药，孩子又考上了外省学校要凑盘缠。家里这点存折掰成两半都不够，咱们是先紧着药罐子，还是四处借钱两头都保？”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "桌上的算盘珠拨了三遍，窗外已是后半夜。"
+    actionIds: [rep_act_mf_both, rep_act_mf_steady]
+
+- kind: action
+  data:
+    id: rep_act_mf_both
+    label: 拉下脸面向旧友周转，白天做工晚上加活，两头都不放弃
+    hintType: risky
+    valueTag: 担当
+    costs: { health: -8 }
+    outcomeIds: [rep_out_mf_both_ok]
+
+- kind: action
+  data:
+    id: rep_act_mf_steady
+    label: 先倾力治好老人，让孩子暂留本地半工半读，不欠重债
+    hintType: safe
+    valueTag: 稳妥
+    costs: {}
+    outcomeIds: [rep_out_mf_steady_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_mf_both_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { family: 14, spirit: 10, health: -8, wealth: -6 }
+      updatePeople: [{ id: partner, bondDelta: 10 }, { id: mother, bondDelta: 8 }]
+    textVariants:
+      - text: "你熬瘦了整整一圈，却既护住了老人的病榻，也没耽误孩子踏上求学的火车。那几年欠下的人情债，后来一笔笔还清了。"
+    attributionNote: "中年人的脊梁，就是在无人替你兜底时，咬着牙把两头都托举起来。"
+
+- kind: outcome
+  data:
+    id: rep_out_mf_steady_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 8, health: 4, wealth: 4, spirit: -2 }
+      updatePeople: [{ id: mother, bondDelta: 10 }]
+    textVariants:
+      - text: "老人顺利熬过了险关，孩子虽晚了两年出门，却也懂事得早，一家人没被债务压垮。"
+    attributionNote: "量力而行不是退缩，是给漫长的后半生留一口不至于崩断的气。"
+
+# 8. 中年转折：旧友重逢与手稿托付（44-60岁）
+- kind: situation
+  data:
+    id: rep_old_friend_manuscript
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_study
+    arcStep: twist
+    title: 旧友深夜托付的一箱书稿
+    sceneKey: beiping-hutong
+    speakerId: friend
+    conditions:
+      - { op: ageGte, value: 44 }
+      - { op: ageLte, value: 62 }
+    weight: 76
+    maxPerLife: 1
+    minGapMonths: 16
+    beats:
+      - id: rep_ofm_b1
+        speaker: 发小
+        text: "“这箱地方志和老账本是我半辈子心血，眼下风声紧，我怕留在自己屋里保不住。你若肯替我藏进夹墙，将来总有重见天日的一天。”"
+        visual: { mode: card_stage, bgAsset: ./stage/beiping-1926-hutong.jpg, actorAsset: friend, emotion: solemn, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "沉甸甸的樟木箱摆在堂屋中央，锁扣泛着旧铜光。"
+    actionIds: [rep_act_ofm_keep, rep_act_ofm_decline]
+
+- kind: action
+  data:
+    id: rep_act_ofm_keep
+    label: 接下樟木箱封进阁楼暗格，替旧友守住这段岁月记忆
+    hintType: risky
+    valueTag: 守信
+    costs: {}
+    outcomeIds: [rep_out_ofm_keep_ok]
+
+- kind: action
+  data:
+    id: rep_act_ofm_decline
+    label: 顾及一家老小安危婉拒藏箱，但替他凑足路费另寻妥处
+    hintType: safe
+    valueTag: 谨慎
+    costs: { wealth: -4 }
+    outcomeIds: [rep_out_ofm_decline_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_ofm_keep_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { spirit: 14, network: 10, knowledge: 6 }
+      setFlags: [rep_manuscript_keeper]
+      updatePeople: [{ id: friend, bondDelta: 15 }]
+    textVariants:
+      - text: "阁楼尘封十余载，待风平浪静再启封时，箱中手稿完好无损。旧友抱着书稿老泪纵横，连声说没看错你。"
+    attributionNote: "有些托付无关利害，只关乎一个人愿不愿意在黑夜里替历史留一盏微灯。"
+
+- kind: outcome
+  data:
+    id: rep_out_ofm_decline_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { family: 8, wealth: -4, network: 4 }
+      updatePeople: [{ id: friend, bondDelta: 4 }]
+    textVariants:
+      - text: "旧友理解你的顾虑，收下路费将书稿转移去了乡下亲戚家。你护住了家门平安，也尽了力所能及的情分。"
+    attributionNote: "审时度势而不失厚道，同样是一种难得的清醒。"
+
+# 9. 岁月变迁：拆迁改造与老物件去留（55-72岁）
+- kind: situation
+  data:
+    id: rep_old_courtyard_change
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_family
+    arcStep: resolve
+    title: 老院落翻新前的一夜
+    sceneKey: home-sunset
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 55 }
+      - { op: ageLte, value: 74 }
+    weight: 78
+    maxPerLife: 1
+    minGapMonths: 18
+    beats:
+      - id: rep_occ_b1
+        speaker: 林敏
+        text: "“老街坊大多搬进新楼房了，卫生间和暖气都方便。可院里这棵老树和阁楼里的旧物件，真搬走了就再也找不回从前的模样了。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_out }
+        sfx: paper
+    textVariants:
+      - text: "夕阳斜照在磨得发亮的石门槛上，满院都是半个世纪的脚印。"
+    actionIds: [rep_act_occ_move, rep_act_occ_stay]
+
+- kind: action
+  data:
+    id: rep_act_occ_move
+    label: 带上最珍贵的老照片和账本搬进新楼，让晚年住得舒坦些
+    hintType: safe
+    valueTag: 豁达
+    costs: {}
+    outcomeIds: [rep_out_occ_move_ok]
+
+- kind: action
+  data:
+    id: rep_act_occ_stay
+    label: 把老屋仔细修缮一番，守着满院树影和街坊烟火慢慢变老
+    hintType: safe
+    valueTag: 念旧
+    costs: { wealth: -4 }
+    outcomeIds: [rep_out_occ_stay_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_occ_move_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 8, family: 8, spirit: 6 }
+      updatePeople: [{ id: partner, bondDelta: 8 }]
+    textVariants:
+      - text: "新屋冬暖夏凉，你在阳台摆上旧茶壶，照样能泡出几十年前的味道。"
+    attributionNote: "真正的家不在砖瓦里，而在肯一起把旧日子搬进新光阴的人心里。"
+
+- kind: outcome
+  data:
+    id: rep_out_occ_stay_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { spirit: 12, network: 6, wealth: -4 }
+      updatePeople: [{ id: partner, bondDelta: 8 }]
+    textVariants:
+      - text: "每逢周末，小辈们总爱跑回老院子摘果子听你讲民国旧事，青砖小院成了全家人的根。"
+    attributionNote: "守住一方老院，便给奔忙的后辈留了一处随时能歇脚的来处。"
+
+# 10. 晚年修史：把亲历的一生讲给后辈听（65-85岁）
+- kind: situation
+  data:
+    id: rep_late_memoir
+    kind: choice
+    eraPackId: era-1900-1948
+    arcId: arc_study
+    arcStep: resolve
+    title: 灯下口述百年旧事
+    sceneKey: home-sunset
+    speakerId: partner
+    conditions:
+      - { op: ageGte, value: 65 }
+      - { op: ageLte, value: 88 }
+    weight: 82
+    maxPerLife: 1
+    minGapMonths: 20
+    beats:
+      - id: rep_lm_b1
+        speaker: 林敏
+        text: "“孙辈买了录音机和厚厚的稿纸，想让你把从民国到现在走过的路全记下来。写还是不写，全凭你的精神头。”"
+        visual: { mode: card_stage, bgAsset: ./stage/era-home-sunset.jpg, actorAsset: partner, emotion: warm, cameraMotion: slow_in }
+        sfx: paper
+    textVariants:
+      - text: "窗外车水马龙，屋内老钟滴答作响，桌上摊开一叠空白稿纸。"
+    actionIds: [rep_act_lm_write, rep_act_lm_tea]
+
+- kind: action
+  data:
+    id: rep_act_lm_write
+    label: 一笔一画写下家族回忆录，把亲历的沧桑与教训留给后人
+    hintType: safe
+    valueTag: 传薪
+    costs: { health: -2 }
+    outcomeIds: [rep_out_lm_write_ok]
+
+- kind: action
+  data:
+    id: rep_act_lm_tea
+    label: 不拘纸笔，只在饭桌茶余笑着聊给小辈听，把往事化作烟云
+    hintType: safe
+    valueTag: 从容
+    costs: {}
+    outcomeIds: [rep_out_lm_tea_ok]
+
+- kind: outcome
+  data:
+    id: rep_out_lm_write_ok
+    tier: triumph
+    weight: 10
+    effects:
+      add: { knowledge: 10, spirit: 14, family: 10 }
+      setFlags: [rep_memoir_done]
+    textVariants:
+      - text: "三本手抄回忆录成了家里最珍贵的传家宝。后辈翻开纸页，才真正明白今日安稳来得多不容易。"
+    attributionNote: "普通人的一生写下来，就是一部最真切的时代史。"
+
+- kind: outcome
+  data:
+    id: rep_out_lm_tea_ok
+    tier: smooth
+    weight: 10
+    effects:
+      add: { health: 8, spirit: 10, family: 8 }
+    textVariants:
+      - text: "你在晒满太阳的藤椅上端着热茶，笑谈当年风波，满屋子都是轻松安稳的笑声。"
+    attributionNote: "走过千山万水还能笑着谈起从前，本身就是岁月最好的馈赠。"
