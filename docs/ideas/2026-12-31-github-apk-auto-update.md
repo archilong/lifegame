@@ -1,7 +1,7 @@
 ---
 title: GitHub APK 自动更新构想
 date: 2026-12-31
-status: 讨论中（仓库已公开，待确认签名与发布策略）
+status: 讨论中（仓库公开、签名方案已确认，待执行）
 version: v1
 tags:
   - 功能构想
@@ -115,6 +115,16 @@ https://github.com/archilong/lifegame/releases/latest/download/lifegame.apk
 - 每次发布必须先更新 `versionCode`，再构建、签名、计算 SHA-256，最后生成 `update.json` 和 GitHub Release。
 - 测试更新必须使用同一套签名：先安装旧版本，再安装新版本，确认可以覆盖安装且本地存档保留。
 
+### 已确认的密钥方案
+
+- 用户目前没有 release 签名密钥，由执行会话生成一套固定的 Android release 密钥。
+- 建议生成 RSA 4096 位、PKCS12 格式密钥，别名 `lifegame-release`，有效期不少于 25 年。
+- 密钥文件保存在仓库外，例如 `C:\Users\Administrator\.android\lifegame-release.keystore`；密码单独保存到同目录下的受限文件，不写入项目源码、不提交 Git、不上传公开仓库。
+- 生成后记录证书 SHA-256 指纹，并备份密钥文件和密码；密钥丢失后，新 APK 无法覆盖安装旧版本，只能卸载重装并丢失本地数据。
+- 本地 Gradle 从环境变量或未提交的本地配置读取签名信息；GitHub Actions 从 Secrets 读取。
+- GitHub Actions 需要配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD` 等 Secrets。
+- 执行会话只上传 APK 和 `update.json` 到 GitHub Releases，绝不上传 keystore、密码或签名配置。
+
 ## 发布流程
 
 推荐用 GitHub Actions 自动完成：
@@ -159,11 +169,11 @@ https://github.com/archilong/lifegame/releases/latest/download/lifegame.apk
 
 ## 待确认
 
-- 是否已有固定 release 签名密钥；如果没有，需要生成并妥善保存一套。
 - 首版是否只做可选更新，还是同时支持强制更新。
 - 是否只直连 GitHub，还是增加国内可访问的镜像下载源。
 - 更新入口放在首页、设置/关于页，还是两处都放。
 - 本地仓库尚未配置 `origin`，需要后续把代码推到公开仓库的 `main` 分支。
+- 当前 `gh` 未登录 GitHub，Git 也没有配置远程地址；上传前需要用户在本机完成 GitHub 登录，不能在聊天中粘贴 Token。
 
 ## 讨论记录
 
@@ -177,4 +187,6 @@ https://github.com/archilong/lifegame/releases/latest/download/lifegame.apk
 - 用户确认仓库已切换为公开仓库；检查确认 `private: false`、默认分支 `main`。
 - 当前仓库为空，尚未推送代码、没有远程分支和 Releases；更新功能需要先推送代码并创建首个 Release。
 - 确定使用 `archilong/lifegame` 作为唯一公开更新源，不再需要单独的 release 仓库。
+- 用户确认没有 release 签名密钥，由执行会话生成固定密钥；密钥和密码只保存在本机安全位置和 GitHub Actions Secrets，不上传到公开仓库。
+- 检查确认本机 `keytool` 可用，`gh` 当前未登录 GitHub，本地 Git 尚未配置远程。
 
