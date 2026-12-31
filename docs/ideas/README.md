@@ -22,7 +22,7 @@
 | 2026-12-30 | [移动端返回与点击交互优化构想](./2026-12-30-mobile-navigation-interaction.md) | 已确认 → [规格](../specs/mobile-navigation-ux-spec.md) | 固定顶部返回、系统返回键/手势、点击热区和单手操作 |
 | 2026-12-31 | [GitHub APK 自动更新构想](./2026-12-31-github-apk-auto-update.md) | 已确认 → [规格](../specs/github-apk-update-spec.md) | GitHub Releases 发布 APK，应用内检查、下载、校验并调起系统安装器 |
 | 2026-12-31 | [初期高标准游戏审视与设计纠偏意见](./2026-12-31-early-design-review-and-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 以高标准游戏审视当前项目偏离，确认命运对照实验、舞台式逐句演出、因果人物与分阶段路线 |
-| 2026-12-31 | [时代配乐（BGM）与旁白解说系统构想](./2026-12-31-bgm-and-narration-voice.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 随年代与情绪切换的背景配乐、逐句同步旁白解说、音频避让与独立音量控制 |
+| 2026-12-31 | [回归竖版体验、年代氛围配乐与旁白语音解说构想](./2026-12-31-portrait-bgm-narration-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 回归 9:16 单手竖版舞台，加入年代氛围配乐与旁白语音解说并同步写入 v3.1 PRD |
 
 ## 模板
 
