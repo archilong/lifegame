@@ -1,7 +1,7 @@
 ---
 title: 初期高标准游戏审视与设计纠偏意见
 date: 2026-12-31
-status: 讨论中
+status: 已确认 → docs/specs/product-prd.md
 version: v0.1-review
 tags:
   - 游戏构想
@@ -259,7 +259,7 @@ tags:
 
 ## 状态
 
-**讨论中（初期设计审查意见）**。待制作人审阅并确认下方关键取舍后，再将已确认的纠偏方案转化为正式规格写入 `docs/specs/`，并启动 Phase 0 标杆切片重构。
+已转化为新版产品设计文档（PRD）：[`docs/specs/product-prd.md`](../specs/product-prd.md)。后续开发严格按新 PRD 中的 Phase 0–Phase 4 阶段闸门推进。
 
 ---
 
