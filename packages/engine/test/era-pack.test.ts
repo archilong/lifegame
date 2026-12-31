@@ -3,9 +3,13 @@ import type { ContentBundle } from "@lifegame/schema";
 import {
   advanceToNextChoice,
   choose,
+  createCustomLife,
   createLife,
+  decodeFateCode,
+  encodeFateCode,
   getCurrentChoices,
   replay,
+  rewindToChoice,
   serializeSession,
 } from "../src/index.js";
 import contentJson from "../../content/dist/compiled-content.json";
@@ -78,5 +82,109 @@ describe("v3 Era Pack (1978·武汉 vs 1998·苏州) simulation & replay", () =>
       expect(replayed.choices).toEqual(s.choices);
       expect(JSON.parse(serializeSession(replayed))).toEqual(JSON.parse(serializeSession(s)));
     }
+  });
+
+  it("supports Phase 2 Shenyang 1962 & Chengdu 1988 starts and Phase 3 custom people sync, branch rewind, and fate codes", () => {
+    const sy = createLife(
+      content,
+      {
+        gender: "male",
+        birthYear: 1962,
+        birthMonth: 10,
+        birthDay: 1,
+        locationId: "shenyang",
+        eraPackId: "era-1978-2026",
+        featuredStartId: "start_1962_shenyang",
+      },
+      196210,
+    );
+    for (let i = 0; i < 4 && !sy.state.ended; i++) {
+      const out = advanceToNextChoice(sy, content);
+      if (out.status === "ended") break;
+      const views = getCurrentChoices(sy, content).filter((v) => v.available);
+      choose(sy, content, views[0]!.action.id);
+    }
+    const nonFate = sy.choices.filter((c) => !c.isFateCard);
+    expect(nonFate.length).toBeGreaterThanOrEqual(3);
+
+    // Phase 3 分岔口重来：回到第 1 步，处境 ID 与历史长度必须精确一致
+    const rewound = rewindToChoice(content, sy, 1);
+    expect(rewound.choices.filter((c) => !c.isFateCard).length).toBe(1);
+    expect(rewound.currentSituation?.id).toBe(nonFate[1]!.situationId);
+
+    // Phase 3 命运代码编解码往返
+    const stdCode = encodeFateCode(sy);
+    const decodedStd = decodeFateCode(stdCode);
+    expect(decodedStd?.kind).toBe("standard");
+    expect(decodedStd?.birthYear).toBe(1962);
+    expect(decodedStd?.locationId).toBe("shenyang");
+    expect(decodedStd?.seed).toBe(196210);
+
+    // Phase 3 真·自定义沙盒：父母职业同步写入关键人物系统并接入 Era Pack
+    const customSession = createCustomLife(
+      content,
+      {
+        gender: "female",
+        birthYear: 1988,
+        birthMonth: 9,
+        birthDay: 1,
+        startingAge: 0,
+        locationId: "chengdu",
+        familyClass: "middle",
+        members: [
+          {
+            relation: "父亲",
+            alive: true,
+            health: 78,
+            job: "中学教师",
+            education: "大专/本科",
+            familyClass: "middle",
+            closeness: 72,
+            support: 75,
+            educationAttitude: "support",
+            migrationAttitude: "neutral",
+            careBurden: "none",
+            livingTogether: true,
+          },
+          {
+            relation: "母亲",
+            alive: true,
+            health: 80,
+            job: "医院护士",
+            education: "大专/本科",
+            familyClass: "middle",
+            closeness: 78,
+            support: 74,
+            educationAttitude: "support",
+            migrationAttitude: "neutral",
+            careBurden: "none",
+            livingTogether: true,
+          },
+        ],
+        tags: ["era:era-1978-2026"],
+        flags: ["early_reader"],
+        personality: ["好学沉静"],
+        worldRules: {
+          historyMode: "on",
+          projectionsEnabled: true,
+          eventDensity: "standard",
+          luckBias: "standard",
+          resultTransparency: "qualitative",
+          videoQuality: "standard",
+          audio: "on",
+        },
+        seed: 198809,
+        note: "",
+      },
+      { lifeMode: "custom", eraPackId: "era-1978-2026" },
+    );
+    expect(customSession.state.eraPackId).toBe("era-1978-2026");
+    expect(customSession.state.people.find((p) => p.id === "father")?.statusTag).toBe("中学教师");
+    expect(customSession.state.people.find((p) => p.id === "mother")?.statusTag).toBe("医院护士");
+    const customCode = encodeFateCode(customSession);
+    const decodedCustom = decodeFateCode(customCode);
+    expect(decodedCustom?.kind).toBe("custom");
+    expect(decodedCustom?.locationId).toBe("chengdu");
+    expect(decodedCustom?.seed).toBe(198809);
   });
 });

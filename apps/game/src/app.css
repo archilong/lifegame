@@ -1542,3 +1542,124 @@ body,
 .compare-bar-fill--right {
   background: #3d6b82;
 }
+
+/* ============================================================
+   Phase 3：真·自定义沙盒、命运分享码与分岔口重选
+   ============================================================ */
+
+.pair-switcher--3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.custom-sandbox-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.custom-sandbox-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+
+.custom-section {
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255, 248, 235, 0.06);
+  border: 1px solid rgba(213, 171, 99, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-section__label {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.custom-sub-label {
+  font-size: 13px;
+  color: rgba(246, 239, 227, 0.72);
+  margin-top: 2px;
+}
+
+.custom-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sandbox-chip {
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(213, 171, 99, 0.34);
+  background: rgba(255, 248, 235, 0.05);
+  color: var(--parchment);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sandbox-chip--active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c140e;
+  font-weight: 700;
+}
+
+.fate-code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.fate-code-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(213, 171, 99, 0.38);
+  background: rgba(16, 12, 10, 0.78);
+  color: var(--parchment);
+  font-size: 14px;
+}
+
+.fate-code-btn {
+  min-width: 68px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--gold);
+  background: rgba(213, 171, 99, 0.22);
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rewind-pill {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 59, 42, 0.55);
+  background: rgba(184, 59, 42, 0.12);
+  color: var(--cinnabar);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-dossier-row--3 {
+  grid-template-columns: repeat(3, 1fr);
+}

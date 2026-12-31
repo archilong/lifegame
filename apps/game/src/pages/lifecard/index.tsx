@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import Taro from "@tarojs/taro";
 import type { LifeCard, LifeSession } from "@lifegame/schema";
-import { content } from "../../services/game-service";
+import {
+  content,
+  encodeFateCode,
+  findChoiceIndexByMonth,
+  rewindLifeToChoice,
+} from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession } from "../../services/storage";
 import { playSfx } from "../../services/sfx-service";
@@ -11,6 +16,7 @@ import { speakNarration, stopNarration } from "../../services/narration-service"
 export default function LifeCardPage() {
   const [session, setSession] = useState<LifeSession | null>(null);
   const [card, setCard] = useState<LifeCard | null>(null);
+  const [copiedMsg, setCopiedMsg] = useState("");
 
   useEffect(() => {
     const s = getSessionHolder().__lifegameSession ?? loadSession(platformStorage);
@@ -26,7 +32,34 @@ export default function LifeCardPage() {
     speakNarration({
       text: `${s.lifeCard.portrait?.archetypeTitle ?? s.lifeCard.title}。${s.lifeCard.epitaph}`,
     });
-    return () => {
+    const handleRewindTurningPoint = (monthStr: string) => {
+    if (!session) return;
+    stopNarration();
+    playSfx("chime");
+    const targetIdx = findChoiceIndexByMonth(session, monthStr);
+    const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
+    getSessionHolder().__lifegameSession = rewound;
+    Taro.redirectTo({ url: "/pages/play/index" });
+  };
+
+  const handleCopyFateCode = async () => {
+    if (!session) return;
+    playSfx("tap");
+    const code = encodeFateCode(session);
+    try {
+      await Taro.setClipboardData({ data: code });
+      setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
+    } catch {
+      try {
+        await navigator.clipboard.writeText(code);
+        setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
+      } catch {
+        setCopiedMsg(`命运代码：${code}`);
+      }
+    }
+  };
+
+  return () => {
       stopNarration();
     };
   }, []);
@@ -56,6 +89,33 @@ export default function LifeCardPage() {
         : session.initialInput.locationId === "chengdu"
           ? "./stage/chengdu-1988-teahouse.jpg"
           : "./stage/wuhan-1978-courtyard.jpg";
+
+  const handleRewindTurningPoint = (monthStr: string) => {
+    if (!session) return;
+    stopNarration();
+    playSfx("chime");
+    const targetIdx = findChoiceIndexByMonth(session, monthStr);
+    const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
+    getSessionHolder().__lifegameSession = rewound;
+    Taro.redirectTo({ url: "/pages/play/index" });
+  };
+
+  const handleCopyFateCode = async () => {
+    if (!session) return;
+    playSfx("tap");
+    const code = encodeFateCode(session);
+    try {
+      await Taro.setClipboardData({ data: code });
+      setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
+    } catch {
+      try {
+        await navigator.clipboard.writeText(code);
+        setCopiedMsg("已复制命运代码，可发给朋友同手牌挑战！");
+      } catch {
+        setCopiedMsg(`命运代码：${code}`);
+      }
+    }
+  };
 
   return (
     <div className="stage-shell">
@@ -112,12 +172,29 @@ export default function LifeCardPage() {
               </div>
 
               <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43", marginTop: 6 }}>
-                三枚命运转折
+                三枚命运转折（点击可回到分岔口改写人生）
               </div>
               {card.turningPoints.slice(0, 3).map((tp, idx) => (
                 <div className="turning-item" key={`${tp.month}-${idx}`}>
-                  <div style={{ fontWeight: 700, color: "#241c17", marginBottom: 2 }}>
-                    {tp.month}（{tp.age}岁）· {tp.title}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      marginBottom: 4,
+                    }}
+                  >
+                    <span style={{ fontWeight: 700, color: "#241c17" }}>
+                      {tp.month}（{tp.age}岁）· {tp.title}
+                    </span>
+                    <button
+                      type="button"
+                      className="rewind-pill"
+                      onClick={() => handleRewindTurningPoint(tp.month)}
+                    >
+                      ↺ 从此重选
+                    </button>
                   </div>
                   <div style={{ color: "#5c4e43" }}>{tp.text}</div>
                 </div>
@@ -148,7 +225,20 @@ export default function LifeCardPage() {
                 </button>
               )}
 
-              <div className="btn-dossier-row">
+              {copiedMsg && (
+                <div style={{ fontSize: 12.5, color: "#b83b2a", textAlign: "center" }}>
+                  {copiedMsg}
+                </div>
+              )}
+
+              <div className="btn-dossier-row btn-dossier-row--3">
+                <button
+                  type="button"
+                  className="btn-dossier-sec"
+                  onClick={() => void handleCopyFateCode()}
+                >
+                  复制命运码
+                </button>
                 <button
                   type="button"
                   className="btn-dossier-sec"
@@ -160,7 +250,7 @@ export default function LifeCardPage() {
                     });
                   }}
                 >
-                  同一起点重走
+                  重走此生
                 </button>
                 <button
                   type="button"

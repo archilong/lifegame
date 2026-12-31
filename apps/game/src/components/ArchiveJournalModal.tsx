@@ -6,9 +6,14 @@ import { resolvePortraitAsset } from "./portraits";
 interface ArchiveJournalModalProps {
   session: LifeSession;
   onClose: () => void;
+  onRewindToMonth?: (monthStr: string) => void;
 }
 
-export function ArchiveJournalModal({ session, onClose }: ArchiveJournalModalProps) {
+export function ArchiveJournalModal({
+  session,
+  onClose,
+  onRewindToMonth,
+}: ArchiveJournalModalProps) {
   const [tab, setTab] = useState<"people" | "status" | "log">("people");
   const state = session.state;
   const people = state.people ?? [];
@@ -152,9 +157,20 @@ export function ArchiveJournalModal({ session, onClose }: ArchiveJournalModalPro
                   <div className="person-row" key={`${item.monthIndex}-${idx}`}>
                     <div className="person-row__top">
                       <span>{item.title}</span>
-                      <span style={{ fontSize: 12, color: "#5c4e43" }}>
-                        {item.month} · {item.age}岁
-                      </span>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 12, color: "#5c4e43" }}>
+                          {item.month} · {item.age}岁
+                        </span>
+                        {onRewindToMonth && item.kind === "choice" && (
+                          <button
+                            type="button"
+                            className="rewind-pill"
+                            onClick={() => onRewindToMonth(item.month)}
+                          >
+                            ↺ 重选
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className="person-row__note">{item.text}</div>
                   </div>

@@ -6,9 +6,14 @@ import {
   computeLevelResult,
   createLife,
   createCustomLife,
+  decodeFateCode,
+  encodeFateCode,
+  findChoiceIndexByMonth,
   getCurrentChoices,
   replay as engineReplay,
+  rewindToChoice,
 } from "@lifegame/engine";
+export { decodeFateCode, encodeFateCode, findChoiceIndexByMonth };
 import type { LevelResultSummary } from "@lifegame/engine";
 import type { ChoiceOptionView } from "@lifegame/engine";
 import {
@@ -77,11 +82,21 @@ export function startNewLife(
 export function startCustomLife(
   storage: StorageAdapter,
   config: CustomStartConfig,
-  opts: { lifeMode?: "custom" | "career"; careerLevelId?: string } = {},
+  opts: { lifeMode?: "custom" | "career"; careerLevelId?: string; eraPackId?: string } = {},
 ): LifeSession {
   const session = createCustomLife(content, config, opts);
   saveSession(storage, session);
   return session;
+}
+
+export function rewindLifeToChoice(
+  storage: StorageAdapter,
+  source: LifeSession,
+  targetNonFateIndex: number,
+): LifeSession {
+  const rewound = rewindToChoice(content, source, targetNonFateIndex);
+  saveSession(storage, rewound);
+  return rewound;
 }
 
 export function startCareerLevel(

@@ -9,12 +9,14 @@ import type {
 import { ATTR_KEYS } from "@lifegame/schema";
 import { createLife, syncWorldAndLocation } from "./engine.js";
 import { clampAttr } from "./effects.js";
+import { bondScoreToTier } from "./people.js";
 import { applyTagChanges } from "./tags.js";
 import { fromMonthIndex } from "./time.js";
 
 export interface CreateCustomOptions {
   lifeMode?: "custom" | "career";
   careerLevelId?: string;
+  eraPackId?: string;
 }
 
 const CUSTOM_SETTLEMENT_MODS = {
@@ -126,6 +128,9 @@ export function createCustomLife(
 ): LifeSession {
   const config = structuredClone(rawConfig);
   const baseLocationId = config.customLocation?.baseLocationId ?? config.locationId;
+  const resolvedEraPackId =
+    opts.eraPackId ??
+    (config.tags.includes("era:era-1978-2026") ? "era-1978-2026" : undefined);
   const session = createLife(
     content,
     {
@@ -134,6 +139,7 @@ export function createCustomLife(
       birthMonth: config.birthMonth,
       birthDay: config.birthDay,
       locationId: baseLocationId,
+      eraPackId: resolvedEraPackId,
     },
     config.seed,
   );
@@ -158,6 +164,33 @@ export function createCustomLife(
 
   const family = deriveFamilyFromMembers(config);
   st.family = family;
+
+  // Phase 3：将玩家自定义的家庭成员真正同步到关键人物（KeyPerson）系统，驱动舞台立牌、手账与故事弧
+  if (st.people && st.people.length > 0 && config.members.length > 0) {
+    const customFather = config.members.find((m) => /父/.test(m.relation));
+    const customMother = config.members.find((m) => /母/.test(m.relation));
+    for (const person of st.people) {
+      const matched = person.id === "father" ? customFather : person.id === "mother" ? customMother : undefined;
+      if (!matched) continue;
+      person.alive = matched.alive;
+      person.statusTag = matched.alive ? matched.job || person.statusTag : "已故";
+      const bondScore = Math.max(
+        -60,
+        Math.min(90, Math.round((matched.closeness - 45) * 1.15 + 32)),
+      );
+      person.bondScore = bondScore;
+      person.bond = bondScoreToTier(bondScore);
+      person.note = matched.alive
+        ? `${matched.job || matched.relation}（${matched.education || "普通学历"}），对你的前程${
+            matched.educationAttitude === "support"
+              ? "寄予厚望"
+              : matched.educationAttitude === "oppose"
+                ? "更看重早日谋生"
+                : "顺其自然"
+          }。`
+        : "早年离世，只留下旧物件与长久思念。";
+    }
+  }
 
   const customMods: Record<string, number> = {};
   if (config.customLocation) {
@@ -302,4 +335,83 @@ export function decodeShareCode(code: string): CustomStartConfig | null {
   } catch {
     return null;
   }
+}
+
+export interface DecodedFateCode {
+  kind: "standard" | "custom";
+  birthYear: number;
+  locationId: string;
+  gender: "male" | "female";
+  seed: number;
+  eraPackId?: string;
+  featuredStartId?: string;
+  customConfig?: CustomStartConfig;
+}
+
+/** 统一命运代码编码：自定义局使用 LS2 完整基因码，标准时代对照局使用轻量 LG3 命运码 */
+export function encodeFateCode(source: {
+  initialInput: {
+    birthYear: number;
+    locationId: string;
+    gender: "male" | "female";
+    eraPackId?: string;
+    featuredStartId?: string;
+  };
+  seed: number;
+  customConfig?: CustomStartConfig;
+}): string {
+  if (source.customConfig) {
+    return encodeShareCode(source.customConfig);
+  }
+  const g = source.initialInput.gender === "female" ? "F" : "M";
+  const ep = source.initialInput.eraPackId ?? "era-1978-2026";
+  const fs = source.initialInput.featuredStartId ?? "";
+  return `LG3.${source.initialInput.birthYear}.${source.initialInput.locationId}.${g}.${source.seed}.${ep}${fs ? `.${fs}` : ""}`;
+}
+
+export function decodeFateCode(raw: string): DecodedFateCode | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("LS2.")) {
+    const cfg = decodeShareCode(trimmed);
+    if (!cfg) return null;
+    return {
+      kind: "custom",
+      birthYear: cfg.birthYear,
+      locationId: cfg.customLocation?.baseLocationId ?? cfg.locationId,
+      gender: cfg.gender,
+      seed: cfg.seed,
+      eraPackId: cfg.tags.includes("era:era-1978-2026") ? "era-1978-2026" : undefined,
+      customConfig: cfg,
+    };
+  }
+  if (trimmed.startsWith("LG3.")) {
+    const parts = trimmed.split(".");
+    const birthYear = Number(parts[1]);
+    const locationId = parts[2];
+    const g = parts[3];
+    const seed = Number(parts[4]);
+    const eraPackId = parts[5] || "era-1978-2026";
+    const featuredStartId = parts[6] || undefined;
+    if (
+      !Number.isInteger(birthYear) ||
+      birthYear < 1900 ||
+      birthYear > 2100 ||
+      !locationId ||
+      (g !== "M" && g !== "F") ||
+      !Number.isFinite(seed)
+    ) {
+      return null;
+    }
+    return {
+      kind: "standard",
+      birthYear,
+      locationId,
+      gender: g === "F" ? "female" : "male",
+      seed: Math.trunc(seed),
+      eraPackId,
+      featuredStartId,
+    };
+  }
+  return null;
 }

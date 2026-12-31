@@ -12,8 +12,10 @@ import { ArchiveJournalModal } from "../../components/ArchiveJournalModal";
 import {
   chooseAndAdvance,
   content,
+  findChoiceIndexByMonth,
   getChoices,
   proceedNextChoice,
+  rewindLifeToChoice,
 } from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession, saveSession } from "../../services/storage";
@@ -575,7 +577,26 @@ export default function PlayPage() {
 
         {/* 档案手账浮层 */}
         {showJournal && (
-          <ArchiveJournalModal session={session} onClose={() => setShowJournal(false)} />
+          <ArchiveJournalModal
+            session={session}
+            onClose={() => setShowJournal(false)}
+            onRewindToMonth={(monthStr) => {
+              stopNarration();
+              playSfx("chime");
+              const targetIdx = findChoiceIndexByMonth(session, monthStr);
+              const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
+              getSessionHolder().__lifegameSession = rewound;
+              pendingEndedRef.current = false;
+              setShowJournal(false);
+              setSession({ ...rewound });
+              setLastResult(null);
+              setActiveStampIdx(null);
+              setPhase("situation");
+              setBeats(buildSituationBeats(rewound));
+              setBeatIdx(0);
+              setTypedLen(0);
+            }}
+          />
         )}
 
         {/* 右上 ≡ 轻量设置菜单 */}

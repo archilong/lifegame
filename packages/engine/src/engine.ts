@@ -950,6 +950,50 @@ export function replay(
   return replaySession;
 }
 
+/** Phase 3：确定性关键分岔口重来——精准倒流回第 targetNonFateIndex 个抉择处，保留相同起点、家世与种子 */
+export function rewindToChoice(
+  content: ContentBundle,
+  source: Pick<
+    LifeSession,
+    "initialInput" | "seed" | "choices" | "customConfig" | "lifeMode" | "careerLevelId"
+  >,
+  targetNonFateIndex: number,
+): LifeSession {
+  const nonFateChoices = source.choices.filter((c) => !c.isFateCard);
+  const clampedTarget = Math.max(0, Math.min(targetNonFateIndex, nonFateChoices.length));
+
+  const rewound = source.customConfig
+    ? createCustomLife(content, source.customConfig, {
+        lifeMode: source.lifeMode ?? "custom",
+        careerLevelId: source.careerLevelId,
+        eraPackId: source.initialInput.eraPackId,
+      })
+    : createLife(content, source.initialInput, source.seed);
+
+  for (let i = 0; i < clampedTarget; i++) {
+    const record = nonFateChoices[i]!;
+    const out = advanceToNextChoice(rewound, content);
+    if (out.status === "ended" || !rewound.currentSituation) break;
+    choose(rewound, content, record.actionId);
+  }
+
+  // 推进到目标分岔口本身，等待玩家做出新选择
+  advanceToNextChoice(rewound, content);
+  return rewound;
+}
+
+export function findChoiceIndexByMonth(
+  session: Pick<LifeSession, "choices">,
+  monthStr: string,
+): number {
+  const nonFate = session.choices.filter((c) => !c.isFateCard);
+  const exact = nonFate.findIndex((c) => fromMonthIndex(c.monthIndex).str === monthStr);
+  if (exact >= 0) return exact;
+  const yearPrefix = monthStr.slice(0, 4);
+  const byYear = nonFate.findIndex((c) => fromMonthIndex(c.monthIndex).str.startsWith(yearPrefix));
+  return byYear >= 0 ? byYear : Math.max(0, nonFate.length - 1);
+}
+
 export function serializeSession(session: LifeSession): string {
   return stableStringify(session);
 }
