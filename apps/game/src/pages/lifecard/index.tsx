@@ -58,7 +58,7 @@ export default function LifeCardPage() {
                 <span className="seal-stamp">
                   {portrait ? portrait.relationToneLabel : "人生终卷"}
                 </span>
-                <span style={{ fontSize: 11, color: "#5c4e43" }}>
+                <span style={{ fontSize: 13, color: "#5c4e43" }}>
                   {card.birthDate} — {card.deathDate}（{card.locationName}）
                 </span>
               </div>
@@ -67,31 +67,31 @@ export default function LifeCardPage() {
                 {portrait ? portrait.archetypeTitle : card.title}
               </div>
 
-              <div style={{ fontSize: 13, color: "#5c4e43", lineHeight: 1.55 }}>{card.summary}</div>
+              <div style={{ fontSize: 15, color: "#5c4e43", lineHeight: 1.62 }}>{card.summary}</div>
 
               <div className="dossier-epitaph">{card.epitaph}</div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#5c4e43" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43" }}>
                   一生五类命运归因权重（共历 {card.choiceCount} 次抉择）
                 </div>
                 {attrRows.map((row) => (
                   <div className="attr-meter" key={row.category}>
-                    <span style={{ width: 58, fontSize: 12, color: "#5c4e43" }}>{row.label}</span>
+                    <span style={{ width: 68, fontSize: 14, color: "#5c4e43" }}>{row.label}</span>
                     <div className="attr-meter__bar">
                       <div
                         className="attr-meter__fill"
                         style={{ width: `${Math.max(6, Math.min(100, row.percent))}%` }}
                       />
                     </div>
-                    <span style={{ width: 34, textAlign: "right", fontSize: 11 }}>
+                    <span style={{ width: 38, textAlign: "right", fontSize: 13 }}>
                       {row.percent}%
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#5c4e43", marginTop: 4 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43", marginTop: 6 }}>
                 三枚命运转折
               </div>
               {card.turningPoints.slice(0, 3).map((tp, idx) => (

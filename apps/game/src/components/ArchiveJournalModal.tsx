@@ -95,19 +95,19 @@ export function ArchiveJournalModal({ session, onClose }: ArchiveJournalModalPro
                 </div>
               </div>
 
-              <div className="person-row" style={{ gap: 6 }}>
+              <div className="person-row" style={{ gap: 8 }}>
                 {ATTR_KEYS.map((key) => {
                   const val = Math.round(state.attrs[key] ?? 50);
                   return (
                     <div className="attr-meter" key={key}>
-                      <span style={{ width: 34, color: "#5c4e43" }}>{ATTR_LABELS[key]}</span>
+                      <span style={{ width: 42, color: "#5c4e43" }}>{ATTR_LABELS[key]}</span>
                       <div className="attr-meter__bar">
                         <div
                           className="attr-meter__fill"
                           style={{ width: `${Math.min(100, Math.max(4, val))}%` }}
                         />
                       </div>
-                      <span style={{ width: 26, textAlign: "right", fontSize: 11 }}>{val}</span>
+                      <span style={{ width: 32, textAlign: "right", fontSize: 13 }}>{val}</span>
                     </div>
                   );
                 })}
@@ -135,7 +135,7 @@ export function ArchiveJournalModal({ session, onClose }: ArchiveJournalModalPro
                   <div className="person-row" key={`${item.monthIndex}-${idx}`}>
                     <div className="person-row__top">
                       <span>{item.title}</span>
-                      <span style={{ fontSize: 10, color: "#5c4e43" }}>
+                      <span style={{ fontSize: 12, color: "#5c4e43" }}>
                         {item.month} · {item.age}岁
                       </span>
                     </div>

@@ -479,7 +479,7 @@ export default function PlayPage() {
                   </span>
                 )}
               </div>
-              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.55)" }}>
+              <span style={{ fontSize: 13, color: "rgba(246,239,227,0.65)" }}>
                 {phase === "opening"
                   ? "入场开篇"
                   : phase === "result"
@@ -541,7 +541,7 @@ export default function PlayPage() {
           <div className="choice-dock">
             <div className="choice-anchor">
               <span>▍{session.currentSituation.title}</span>
-              <span style={{ fontSize: 11, color: "rgba(246,239,227,0.68)" }}>请做出抉择</span>
+              <span style={{ fontSize: 13, color: "rgba(246,239,227,0.72)" }}>请做出抉择</span>
             </div>
             <div className="choice-grid">
               {choices.map((opt) => (
@@ -666,7 +666,7 @@ export default function PlayPage() {
                   保存进度并回到首页
                 </button>
 
-                <div style={{ fontSize: 10, color: "#7a6a5a", textAlign: "right" }}>
+                <div style={{ fontSize: 12, color: "#7a6a5a", textAlign: "right" }}>
                   档案编号 #{session.seed}
                 </div>
               </div>

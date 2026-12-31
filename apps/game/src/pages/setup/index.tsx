@@ -87,7 +87,7 @@ export default function SetupPage() {
               ← 返回
             </button>
             <div className="setup-header__title">选择时代对照起点</div>
-            <div style={{ fontSize: 11, color: "#d5ab63" }}>标杆对照</div>
+            <div style={{ fontSize: 13, color: "#d5ab63" }}>标杆对照</div>
           </div>
 
           <div className="setup-cards-col">
@@ -119,7 +119,7 @@ export default function SetupPage() {
 
           <div className="setup-bottom">
             <div className="setup-gender-row">
-              <span style={{ fontSize: 12, color: "#d5ab63" }}>档案性别</span>
+              <span style={{ fontSize: 15, fontWeight: 600, color: "#d5ab63" }}>档案性别</span>
               <div className="gender-pills">
                 <button
                   type="button"

@@ -55,6 +55,7 @@ export default defineConfig(async (merge) => {
         host: "127.0.0.1",
       },
       postcss: {
+        pxtransform: { enable: false, config: {} },
         autoprefixer: { enable: true, config: {} },
         cssModules: { enable: false },
       },

@@ -139,7 +139,7 @@ export default function HomePage() {
               {hasActiveRun && (
                 <button type="button" className="btn-ghost" onClick={handleContinue}>
                   继续未完的人生
-                  <div style={{ fontSize: 11, color: "#d5ab63", marginTop: 2 }}>{activeSummary}</div>
+                  <div style={{ fontSize: 13, color: "#d5ab63", marginTop: 4 }}>{activeSummary}</div>
                 </button>
               )}
 

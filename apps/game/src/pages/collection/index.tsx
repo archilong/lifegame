@@ -38,7 +38,7 @@ export default function CollectionPage() {
               ← 返回
             </button>
             <div className="setup-header__title">岁月图鉴</div>
-            <div style={{ fontSize: 11, color: "#d5ab63" }}>
+            <div style={{ fontSize: 13, color: "#d5ab63" }}>
               共 {data?.records.length ?? 0} 段人生
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function CollectionPage() {
                   <div className="person-row" key={r.id}>
                     <div className="person-row__top">
                       <span>{r.card.title}</span>
-                      <span style={{ fontSize: 10, color: "#5c4e43" }}>
+                      <span style={{ fontSize: 12, color: "#5c4e43" }}>
                         {r.card.birthDate} – {r.card.deathDate}
                       </span>
                     </div>
