@@ -2,7 +2,7 @@
 title: 人生模拟器 v4 · 创意玩法全面革新与时代试炼技术规格
 version: v4.0
 date: 2027-01-02
-status: 实施中
+status: 已实现（v0.1.0）
 source_idea: docs/ideas/2027-01-02-creative-gameplay-overhaul.md
 ---
 

@@ -97,7 +97,7 @@ tags:
 
 ## 状态
 
-已确认 → 已进入正式规格 [docs/specs/v4-creative-gameplay-spec.md](../specs/v4-creative-gameplay-spec.md) 并开始实施。
+已实现（`v0.1.0`）→ 规格文档 [docs/specs/v4-creative-gameplay-spec.md](../specs/v4-creative-gameplay-spec.md)。
 
 ## 待验证问题
 
