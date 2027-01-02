@@ -16,10 +16,11 @@ import type {
   LifeState,
   Outcome,
   ResolutionResult,
+  ResolveStance,
   Situation,
   WorldEvent,
 } from "@lifegame/schema";
-import { ATTR_KEYS, HINT_LABELS, LifeSessionSchema } from "@lifegame/schema";
+import { ATTR_KEYS, ATTR_LABELS, HINT_LABELS, LifeSessionSchema } from "@lifegame/schema";
 import { normalizeSeed, nextFloat, nextInt, pickWeighted } from "./rng.js";
 import { computeAge, fromMonthIndex, parsePartialDate, toMonthIndex } from "./time.js";
 import { evaluateAll, explainRequirementsFailure } from "./conditions.js";
@@ -29,6 +30,7 @@ import {
   buildFiveAttribution,
   buildTopAttributionStamps,
   computeModifiers,
+  computeMomentumScore,
   computeOutcomeWeightMultiplier,
 } from "./attribution.js";
 import { tagLabel } from "./tags.js";
@@ -36,6 +38,13 @@ import { stableStringify } from "./serialize.js";
 import { createCustomLife } from "./custom-life.js";
 import { ageKeyPeopleOneYear, createInitialKeyPeople } from "./people.js";
 import { buildPortraitEnding } from "./portrait.js";
+import {
+  applyRelicPostModifiers,
+  computeRelicMomentumBonus,
+  evaluateNewRelics,
+} from "./relics.js";
+import { applyLifeFocus } from "./focus.js";
+import { evaluateTrialProgress } from "./challenge.js";
 
 export const MAX_SIM_AGE = 105;
 export const DEFAULT_MIN_CHOICE_GAP_MONTHS = 22;
@@ -52,6 +61,16 @@ export function getDynamicMinChoiceGap(age: number): number {
   return 28;
 }
 
+export interface ChoiceOddsPreview {
+  momentum: number;
+  label: string;
+  tone: "great" | "good" | "even" | "risky" | "dire";
+  hasRiskBranch: boolean;
+  focusAttrLabels: string[];
+  activeRelicNames: string[];
+  stanceNote: string;
+}
+
 export interface ChoiceOptionView {
   action: Action;
   hintLabel: string;
@@ -60,6 +79,7 @@ export interface ChoiceOptionView {
   costLabels: string[];
   unlockBadge?: string;
   valueTag?: string;
+  odds?: ChoiceOddsPreview;
 }
 
 export interface AdvanceOutput {
@@ -154,6 +174,7 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
     lifeCard: null,
     seenWorldEventIds: [],
     monthsAdvanced: 0,
+    focusRecords: [],
   };
   const family = generateFamilyBackground(session, profile, input.birthYear);
   const initialAttrs = familyInitialAttrs(family, session);
@@ -203,6 +224,13 @@ export function createLife(content: ContentBundle, input: LifeInput, seed: numbe
     people,
     pendingSituationQueue: [],
     arcProgress: {},
+    resolveChips: 2,
+    maxResolveChips: 3,
+    relicIds: [],
+    relicOneShotUsed: [],
+    delayedTriggeredCount: 0,
+    trialRewindsUsed: 0,
+    trialUnlockedStarIds: [],
   };
   syncWorldAndLocation(session, content);
   return session;
@@ -240,8 +268,10 @@ export function isActionAvailable(action: Action, state: LifeState): string | nu
 export function getCurrentChoices(
   session: LifeSession,
   content: ContentBundle,
+  stance: ResolveStance = "steady",
 ): ChoiceOptionView[] {
   if (!session.currentSituation) return [];
+  const activeEvents = getActiveWorldEvents(session, content);
   return session.currentSituation.actionIds
     .map((id) => content.actions.find((a) => a.id === id))
     .filter((a): a is Action => Boolean(a))
@@ -251,25 +281,102 @@ export function getCurrentChoices(
       for (const key of ATTR_KEYS) {
         const v = action.costs[key] ?? 0;
         if (v < 0) {
-          const label =
-            key === "knowledge" || key === "network" || key === "spirit"
-              ? {
-                  health: "",
-                  knowledge: "",
-                  network: "",
-                  spirit: "",
-                  wealth: "家底",
-                  family: "亲情",
-                }[key]
-              : "";
           if (key === "wealth") costLabels.push(`耗家底 ${Math.abs(v)}`);
           else
             costLabels.push(
               `耗${key === "health" ? "健康" : key === "family" ? "亲情" : "心力"} ${Math.abs(v)}`,
             );
-          void label;
         }
       }
+
+      // 计算 v4 动态天平胜算预览
+      const candidates = action.outcomeIds
+        .map((oid) => content.outcomes.find((o) => o.id === oid))
+        .filter((o): o is Outcome => Boolean(o && evaluateAll(o.conditions, session.state)));
+      const touchedSet = new Set<AttrKey>();
+      for (const k of ATTR_KEYS) {
+        if ((action.costs[k] ?? 0) !== 0) touchedSet.add(k);
+      }
+      for (const o of candidates) {
+        for (const k of ATTR_KEYS) {
+          if ((o.effects.add[k] ?? 0) !== 0) touchedSet.add(k);
+        }
+      }
+      const focusAttrs = touchedSet.size > 0 ? Array.from(touchedSet) : (["spirit"] as AttrKey[]);
+      const mods = computeModifiers(session.state, activeEvents, focusAttrs);
+      const relicInfo = computeRelicMomentumBonus(session.state, focusAttrs, stance);
+      const stanceBonus = stance === "all_in" ? 4.5 : stance === "hedge" ? 0.8 : 0;
+      const momentum = Number(
+        computeMomentumScore(mods, focusAttrs, relicInfo.momentumBonus + stanceBonus).toFixed(1),
+      );
+      const hasRiskBranch =
+        candidates.length > 1 &&
+        candidates.some((o) => o.tier === "costly" || o.tier === "scraping");
+      const odds: ChoiceOddsPreview = (() => {
+        if (!hasRiskBranch) {
+          if (stance === "all_in") {
+            return {
+              momentum,
+              label: "押注放大",
+              tone: "great",
+              hasRiskBranch: false,
+              focusAttrLabels: focusAttrs.slice(0, 3).map((k) => ATTR_LABELS[k]),
+              activeRelicNames: relicInfo.activeRelics.map((r) => r.name),
+              stanceNote: "必成节点 · 押注可将本次正向收益放大约 35%",
+            };
+          }
+          if (stance === "hedge") {
+            return {
+              momentum,
+              label: "稳中留余",
+              tone: "good",
+              hasRiskBranch: false,
+              focusAttrLabels: focusAttrs.slice(0, 3).map((k) => ATTR_LABELS[k]),
+              activeRelicNames: relicInfo.activeRelics.map((r) => r.name),
+              stanceNote: "藏锋姿态 · 代价减免 40% 且护住亲友羁绊",
+            };
+          }
+          return {
+            momentum,
+            label: momentum >= 2.2 ? "顺势笃定" : "稳步落子",
+            tone: momentum >= 2.2 ? "good" : "even",
+            hasRiskBranch: false,
+            focusAttrLabels: focusAttrs.slice(0, 3).map((k) => ATTR_LABELS[k]),
+            activeRelicNames: relicInfo.activeRelics.map((r) => r.name),
+            stanceNote:
+              relicInfo.activeRelics.length > 0
+                ? `信物共鸣：${relicInfo.activeRelics.map((r) => r.name).join("、")}`
+                : "顺应当前时势与积累稳步推进",
+          };
+        }
+        const tier: Pick<ChoiceOddsPreview, "label" | "tone"> =
+          momentum >= 4.5
+            ? { label: "胜算极高", tone: "great" }
+            : momentum >= 1.8
+              ? { label: "略占上风", tone: "good" }
+              : momentum >= -1.5
+                ? { label: "势均力敌", tone: "even" }
+                : momentum >= -4.0
+                  ? { label: "险中求胜", tone: "risky" }
+                  : { label: "孤注一掷", tone: "dire" };
+        const stanceNote =
+          stance === "all_in"
+            ? "破釜沉舟 · 大成胜算大增且收益 +35%，若败则心气受创"
+            : stance === "hedge"
+              ? "藏锋守拙 · 风险代价减轻 40%，上限略收"
+              : relicInfo.activeRelics.length > 0
+                ? `信物助力：${relicInfo.activeRelics.map((r) => r.name).join("、")}`
+                : "可切换上方姿态押注破局或留有余地";
+        return {
+          momentum,
+          ...tier,
+          hasRiskBranch: true,
+          focusAttrLabels: focusAttrs.slice(0, 3).map((k) => ATTR_LABELS[k]),
+          activeRelicNames: relicInfo.activeRelics.map((r) => r.name),
+          stanceNote,
+        };
+      })();
+
       return {
         action,
         hintLabel: HINT_LABELS[action.hintType],
@@ -278,6 +385,7 @@ export function getCurrentChoices(
         costLabels,
         unlockBadge: action.unlockBadge,
         valueTag: action.valueTag,
+        odds,
       };
     });
 }
@@ -323,6 +431,7 @@ function settleDelayed(session: LifeSession, content: ContentBundle): void {
     if (item.dueMonthIndex <= state.currentMonthIndex) {
       if (evaluateAll(item.conditions, state)) {
         const res = applyDirectEffects(state, item.effects);
+        state.delayedTriggeredCount = (state.delayedTriggeredCount ?? 0) + 1;
         session.pendingDelayedNotes.push({
           note: item.note,
           sourceSituationTitle: item.sourceSituationTitle,
@@ -361,8 +470,11 @@ function naturalAttrDrift(session: LifeSession): void {
   if (state.age >= 66 && state.currentMonthIndex % 12 === 0) {
     const decay = state.age >= 88 ? 5 : state.age >= 80 ? 4 : state.age >= 73 ? 3 : 1.5;
     // 晚年机能自然衰退：健康基数越低，基础代谢衰退越慢，避免人人都在 80 岁前后耗尽健康
-    const effectiveDecay =
+    let effectiveDecay =
       state.attrs.health < 22 ? decay * 0.25 : state.attrs.health < 40 ? decay * 0.5 : decay;
+    if (state.eraPackId && (state.relicIds ?? []).includes("relic_thermos")) {
+      effectiveDecay *= 0.65;
+    }
     state.attrs.health = clampAttr(state.attrs.health - effectiveDecay);
   }
   // 年少与中年平稳期的家底自然恢复/压力微调（温和，避免永久负循环）
@@ -422,8 +534,9 @@ function stepOneMonth(session: LifeSession, content: ContentBundle): void {
     session.state.alive = false;
     session.state.ended = true;
   }
-  // 内容时间线覆盖 1900–2100 年，跨过 2100 年末后不再凭空编造时代背景，进入寿终结算
-  if (session.state.currentMonthIndex > toMonthIndex(2100, 12)) {
+  // 历史时间线覆盖 1900–2100 年；2027 未来推演卷覆盖至 2135 年（百岁人生完整落幕）
+  const maxTimelineYear = session.state.eraPackId === "era-2027-2060" ? 2135 : 2100;
+  if (session.state.currentMonthIndex > toMonthIndex(maxTimelineYear, 12)) {
     session.state.causeOfDeath = session.state.causeOfDeath ?? "跨越新世纪后安详寿终";
     session.state.alive = false;
     session.state.ended = true;
@@ -436,10 +549,19 @@ export function settleChoiceInternal(
   situation: Situation,
   action: Action,
   isFateCard: boolean,
+  stance: ResolveStance = "steady",
 ): ResolutionResult {
   const state = session.state;
   if (isActionAvailable(action, state)) {
     throw new Error(`选项当前不可选: ${action.id}（${isActionAvailable(action, state)}）`);
+  }
+  const effectiveStance: ResolveStance = isFateCard ? "steady" : stance;
+  if (effectiveStance === "all_in") {
+    const chips = state.resolveChips ?? 0;
+    if (chips < 1) {
+      throw new Error("破局筹码不足，无法开启「咬牙押注」姿态");
+    }
+    state.resolveChips = chips - 1;
   }
   const candidates = action.outcomeIds
     .map((id) => content.outcomes.find((o) => o.id === id))
@@ -448,19 +570,28 @@ export function settleChoiceInternal(
     throw new Error(`Action ${action.id} 没有可命中的 Outcome`);
   }
   const activeEventsForMods = getActiveWorldEvents(session, content);
-  const outcome = state.eraPackId
-    ? pickWeighted(session, candidates, (o) => {
-        const previewAttrs = Object.keys(o.effects.add).filter(
-          (k) => (o.effects.add[k as AttrKey] ?? 0) !== 0,
-        ) as AttrKey[];
-        const previewMods = computeModifiers(
-          state,
-          activeEventsForMods,
-          previewAttrs.length > 0 ? previewAttrs : ["spirit"],
-        );
-        return o.weight * computeOutcomeWeightMultiplier(o, previewMods, previewAttrs.length > 0 ? previewAttrs : ["spirit"]);
-      })
-    : pickWeighted(session, candidates, (o) => o.weight);
+  const stanceMomentum =
+    effectiveStance === "all_in" ? 4.5 : effectiveStance === "hedge" ? 0.8 : 0;
+  const outcome =
+    state.eraPackId || effectiveStance !== "steady"
+      ? pickWeighted(session, candidates, (o) => {
+          const previewAttrs = Object.keys(o.effects.add).filter(
+            (k) => (o.effects.add[k as AttrKey] ?? 0) !== 0,
+          ) as AttrKey[];
+          const attrsUse = previewAttrs.length > 0 ? previewAttrs : (["spirit"] as AttrKey[]);
+          const previewMods = computeModifiers(state, activeEventsForMods, attrsUse);
+          const relicBonus = computeRelicMomentumBonus(state, attrsUse, effectiveStance).momentumBonus;
+          return (
+            o.weight *
+            computeOutcomeWeightMultiplier(
+              o,
+              previewMods,
+              attrsUse,
+              relicBonus + stanceMomentum,
+            )
+          );
+        })
+      : pickWeighted(session, candidates, (o) => o.weight);
   const direct = action.costs as Partial<Record<AttrKey, number>>;
   const combinedBase: Partial<Record<AttrKey, number>> = {};
   for (const key of ATTR_KEYS) {
@@ -472,7 +603,7 @@ export function settleChoiceInternal(
   );
   const mods = computeModifiers(
     state,
-    getActiveWorldEvents(session, content),
+    activeEventsForMods,
     effectAttrs.length > 0 ? effectAttrs : ["spirit"],
   );
   const luckByAttr: Record<string, number> = {};
@@ -506,15 +637,50 @@ export function settleChoiceInternal(
       const overflow85 = Math.max(0, before + delta - 85);
       delta -= overflow70 * 0.45 + overflow85 * 0.35;
       delta = Math.round(delta);
+      if (effectiveStance === "all_in") {
+        delta = Math.max(1, Math.round(delta * 1.35));
+      } else if (effectiveStance === "hedge") {
+        delta = Math.max(1, Math.round(delta * 0.78));
+      }
       finalDelta[key] = Math.min(delta, 100 - before);
     } else {
+      if (effectiveStance === "hedge" && delta < 0) {
+        delta = Math.round(delta * 0.6);
+      }
       finalDelta[key] = delta;
     }
   }
-  const attrsResult = applyDirectEffects(state, { ...outcome.effects, add: finalDelta });
+  // 咬牙押注的体力付出与逆风反噬
+  if (effectiveStance === "all_in") {
+    if ((state.attrs.health ?? 50) > 15) {
+      finalDelta.health = (finalDelta.health ?? 0) - 3;
+    }
+    if (outcome.tier === "costly") {
+      finalDelta.spirit = (finalDelta.spirit ?? 0) - 4;
+    }
+  }
+  const attrsResult = applyDirectEffects(
+    state,
+    { ...outcome.effects, add: finalDelta },
+    { protectPeopleNegative: effectiveStance === "hedge" },
+  );
+  // 用真实钳制后的增量回填 finalDelta，并运行 v4 人生信物协同修正
+  for (const key of Object.keys(attrsResult.delta) as AttrKey[]) {
+    finalDelta[key] = attrsResult.delta[key];
+  }
   for (const key of Object.keys(combinedBase) as AttrKey[]) {
     if (finalDelta[key] === undefined) finalDelta[key] = 0;
   }
+  const triggeredRelics = applyRelicPostModifiers(
+    state,
+    finalDelta,
+    outcome.tier,
+    effectiveStance,
+  );
+  const newlyEarnedRelicIds = evaluateNewRelics(state, {
+    stance: effectiveStance,
+    outcomeTier: outcome.tier,
+  });
   for (const item of outcome.delayed) {
     state.delayedEffects.push({
       id: `${item.id ?? outcome.id}:${state.currentMonthIndex}:${state.delayedEffects.length}`,
@@ -558,6 +724,7 @@ export function settleChoiceInternal(
     actionId: action.id,
     outcomeId: outcome.id,
     isFateCard,
+    ...(effectiveStance !== "steady" ? { stance: effectiveStance } : {}),
   };
   session.choices.push(choiceRec);
   session.currentSituationTriggeredCount = state.triggeredCounts[situation.id] ?? 1;
@@ -580,6 +747,8 @@ export function settleChoiceInternal(
   if (session.lifeMode === "career" && session.careerLevelId) {
     trackCareerMilestones(session, content, session.careerLevelId);
   }
+  const trialSnap = evaluateTrialProgress(session, content);
+  const newlyUnlockedStarIds = trialSnap ? trialSnap.newlyUnlockedStarIds : [];
   const result: ResolutionResult = {
     situationId: situation.id,
     situationTitle: situation.title,
@@ -603,6 +772,11 @@ export function settleChoiceInternal(
     outcomeTier: outcome.tier,
     outcomeBeats: outcome.beats,
     topStamps: buildTopAttributionStamps(attribution, 3),
+    ...(effectiveStance !== "steady" ? { stance: effectiveStance } : {}),
+    ...(triggeredRelics.length > 0 ? { triggeredRelics } : {}),
+    ...(newlyEarnedRelicIds.length > 0 ? { newlyEarnedRelicIds } : {}),
+    ...(newlyUnlockedStarIds.length > 0 ? { newlyUnlockedStarIds } : {}),
+    ...(attrsResult.peopleDelta.length > 0 ? { peopleDelta: attrsResult.peopleDelta } : {}),
   };
   session.lastResults.push(result);
   if (session.lastResults.length > 12) session.lastResults.shift();
@@ -771,6 +945,7 @@ export function choose(
   session: LifeSession,
   content: ContentBundle,
   actionId: string,
+  stance: ResolveStance = "steady",
 ): ResolutionResult {
   if (session.state.ended) throw new Error("人生已结束，无法继续选择");
   const sit = session.currentSituation;
@@ -782,7 +957,7 @@ export function choose(
   if (!action) throw new Error(`未知 Action: ${actionId}`);
   const reason = isActionAvailable(action, session.state);
   if (reason) throw new Error(`选项不可选：${reason}`);
-  const result = settleChoiceInternal(session, content, sit, action, false);
+  const result = settleChoiceInternal(session, content, sit, action, false, stance);
   session.state.nextChoiceAfterMonthIndex =
     session.state.currentMonthIndex +
     (session.state.eraPackId
@@ -803,6 +978,8 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
   if (session.lifeCard) return session.lifeCard;
   const state = session.state;
   state.ended = true;
+  evaluateNewRelics(state, {});
+  evaluateTrialProgress(session, content);
   if (!state.causeOfDeath) state.causeOfDeath = "走完了这一生";
   const candidates = content.endings
     .filter((e) => evaluateAll(e.conditions, state))
@@ -883,6 +1060,8 @@ export function finishLife(session: LifeSession, content: ContentBundle): LifeCa
     eraPackId: state.eraPackId,
     featuredStartId: state.featuredStartId,
     peopleSnapshot: state.people && state.people.length > 0 ? state.people.map((p) => ({ ...p })) : undefined,
+    relicIds: state.relicIds && state.relicIds.length > 0 ? [...state.relicIds] : undefined,
+    trialId: state.trialId,
   };
   session.lifeCard = card;
   return card;
@@ -912,14 +1091,21 @@ export function replay(
   source: Pick<
     LifeSession,
     "initialInput" | "seed" | "choices" | "state" | "customConfig" | "lifeMode" | "careerLevelId"
-  >,
+  > & { focusRecords?: LifeSession["focusRecords"] },
 ): LifeSession {
   const replaySession = source.customConfig
     ? createCustomLife(content, source.customConfig, {
         lifeMode: source.lifeMode ?? "custom",
         careerLevelId: source.careerLevelId,
+        eraPackId: source.initialInput.eraPackId,
+        featuredStartId: source.initialInput.featuredStartId,
+        trialId: source.state.trialId,
       })
     : createLife(content, source.initialInput, source.seed);
+  if (source.state.trialRewindsUsed) {
+    replaySession.state.trialRewindsUsed = source.state.trialRewindsUsed;
+  }
+  const focusRecords = source.focusRecords ?? [];
   for (const record of source.choices) {
     if (record.isFateCard) continue;
     const out = advanceToNextChoice(replaySession, content);
@@ -931,9 +1117,19 @@ export function replay(
         `回放处境不一致：期待 ${record.situationId}，实际 ${replaySession.currentSituation.id}`,
       );
     }
-    const outcomeResult = choose(replaySession, content, record.actionId);
+    const outcomeResult = choose(
+      replaySession,
+      content,
+      record.actionId,
+      record.stance ?? "steady",
+    );
     if (outcomeResult.outcomeId !== record.outcomeId) {
       throw new Error(`回放结果不一致：期待 ${record.outcomeId}，实际 ${outcomeResult.outcomeId}`);
+    }
+    for (const f of focusRecords) {
+      if (f.afterChoiceCount === replaySession.state.choiceCount) {
+        applyLifeFocus(replaySession, content, f.focusId);
+      }
     }
   }
   if (
@@ -950,13 +1146,13 @@ export function replay(
   return replaySession;
 }
 
-/** Phase 3：确定性关键分岔口重来——精准倒流回第 targetNonFateIndex 个抉择处，保留相同起点、家世与种子 */
+/** Phase 3/4：确定性关键分岔口重来——精准倒流回第 targetNonFateIndex 个抉择处，完整保留姿态、流年筹谋与时代试炼上下文 */
 export function rewindToChoice(
   content: ContentBundle,
   source: Pick<
     LifeSession,
     "initialInput" | "seed" | "choices" | "customConfig" | "lifeMode" | "careerLevelId"
-  >,
+  > & { state?: Partial<LifeState>; focusRecords?: LifeSession["focusRecords"] },
   targetNonFateIndex: number,
 ): LifeSession {
   const nonFateChoices = source.choices.filter((c) => !c.isFateCard);
@@ -967,14 +1163,27 @@ export function rewindToChoice(
         lifeMode: source.lifeMode ?? "custom",
         careerLevelId: source.careerLevelId,
         eraPackId: source.initialInput.eraPackId,
+        featuredStartId: source.initialInput.featuredStartId,
+        trialId: source.state?.trialId,
       })
     : createLife(content, source.initialInput, source.seed);
 
+  if (source.state?.trialId) {
+    rewound.state.trialId = source.state.trialId;
+    rewound.state.trialRewindsUsed = (source.state.trialRewindsUsed ?? 0) + 1;
+  }
+
+  const focusRecords = source.focusRecords ?? [];
   for (let i = 0; i < clampedTarget; i++) {
     const record = nonFateChoices[i]!;
     const out = advanceToNextChoice(rewound, content);
     if (out.status === "ended" || !rewound.currentSituation) break;
-    choose(rewound, content, record.actionId);
+    choose(rewound, content, record.actionId, record.stance ?? "steady");
+    for (const f of focusRecords) {
+      if (f.afterChoiceCount === rewound.state.choiceCount) {
+        applyLifeFocus(rewound, content, f.focusId);
+      }
+    }
   }
 
   // 推进到目标分岔口本身，等待玩家做出新选择

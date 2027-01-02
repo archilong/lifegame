@@ -12,6 +12,60 @@ interface ArchetypeRule {
 }
 
 const ARCHETYPES: ArchetypeRule[] = [
+  // 民国卷专属主轴
+  {
+    id: "arch_republic_merchant",
+    title: "十里洋场商脉客",
+    summary: "从石库门算盘与外滩洋行起步，在烽火与商潮的夹缝里凭信用与眼力守住一方基业。",
+    match: (s) =>
+      s.state.eraPackId === "era-1900-1948" &&
+      (s.state.flags.includes("rep_trade_route") || s.state.flags.includes("rep_old_brand")) &&
+      s.state.attrs.wealth >= 48,
+  },
+  {
+    id: "arch_republic_literati",
+    title: "烽火书院守墨人",
+    summary: "笔墨与书箱伴你穿越动荡半生，即便山河颠簸，你终究没有让心里的那一盏文脉熄灭。",
+    match: (s) =>
+      s.state.eraPackId === "era-1900-1948" &&
+      (s.state.flags.includes("rep_press_circle") ||
+        s.state.flags.includes("rep_south_scholar") ||
+        s.state.flags.includes("rep_memoir_done") ||
+        s.state.flags.includes("rep_manuscript_keeper")),
+  },
+  {
+    id: "arch_republic_keeper",
+    title: "乱世守信义士",
+    summary: "粮荒分米、暗格护稿，你未必位高权重，却在最难的年景里把“厚道”二字刻进了街坊口碑。",
+    match: (s) =>
+      s.state.eraPackId === "era-1900-1948" &&
+      (s.state.flags.includes("rep_grain_mercy") || s.state.flags.includes("rep_hutong_keeper")),
+  },
+  // 2027 未来推演卷专属主轴
+  {
+    id: "arch_future_orchestrator",
+    title: "算力潮头编排师",
+    summary: "在智能体接管常规岗位的浪潮中，你用人类判断与跨域创造力完成了从执行者到掌舵人的跃迁。",
+    match: (s) =>
+      s.state.eraPackId === "era-2027-2060" &&
+      (s.state.flags.includes("ft_ai_orchestrator") || s.state.flags.includes("ft_solo_studio")),
+  },
+  {
+    id: "arch_future_slow_guardian",
+    title: "百岁慢城守望者",
+    summary: "当算法让一切加速，你却选择在绿道茶香与陪伴里守住活人最不可替代的真实温度。",
+    match: (s) =>
+      s.state.eraPackId === "era-2027-2060" &&
+      (s.state.flags.includes("ft_local_host") || s.state.flags.includes("ft_handwritten_farewell")),
+  },
+  {
+    id: "arch_future_second_curve",
+    title: "中场重启行路人",
+    summary: "在百岁时代的半山腰，你勇敢推翻旧履历重返课堂，硬生生把一辈子活出了两段滚烫人生。",
+    match: (s) =>
+      s.state.eraPackId === "era-2027-2060" && s.state.flags.includes("ft_second_curve"),
+  },
+  // 改开岁月卷主轴
   {
     id: "arch_industrial_pioneer",
     title: "弄潮实业家",
@@ -160,11 +214,17 @@ export function buildPortraitEnding(session: LifeSession): PortraitEnding {
 
   // 动态时代注脚
   const eraPhrase =
-    state.birthYear <= 1985
-      ? "生于改开浪起之年"
-      : state.birthYear >= 1995
-        ? "长于千禧换代之交"
-        : "行于岁月更迭之间";
+    state.birthYear <= 1948
+      ? "生于民国风云之世"
+      : state.birthYear >= 2027
+        ? "行于智纪推演之年"
+        : state.birthYear <= 1969
+          ? "长于工业建国之秋"
+          : state.birthYear <= 1985
+            ? "生于改开浪起之年"
+            : state.birthYear >= 1995
+              ? "长于千禧换代之交"
+              : "行于岁月更迭之间";
   const top1Clause: Record<AttributionCategory, string> = {
     era: "你一次次被时代大潮推着转身",
     region: "脚下这座城的风土与机会深深刻进了命运",

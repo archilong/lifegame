@@ -11,3 +11,6 @@ export * from "./custom-life.js";
 export * from "./director.js";
 export * from "./people.js";
 export * from "./portrait.js";
+export * from "./relics.js";
+export * from "./focus.js";
+export * from "./challenge.js";

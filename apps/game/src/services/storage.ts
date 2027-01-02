@@ -31,7 +31,7 @@ export function clearSession(storage: StorageAdapter): void {
   storage.removeItem(SAVE_KEY);
 }
 export function emptyCollection(): Collection {
-  return { records: [], startCards: [], unlockedEndingIds: [] };
+  return { records: [], startCards: [], unlockedEndingIds: [], unlockedRelicIds: [] };
 }
 export function loadCollection(storage: StorageAdapter): Collection {
   try {

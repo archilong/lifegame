@@ -184,32 +184,43 @@ function fmt(n: number): string {
 
 /**
  * 强权重五类归因：计算当前时代/地域/家庭/积累综合势能，用于真实偏移结果档位权重
+ * v4 支持额外传入信物势能与抉择姿态加成（extraMomentum）
  */
+export function computeMomentumScore(
+  mods: ModifierResult,
+  attrsToMod: AttrKey[],
+  extraMomentum = 0,
+): number {
+  const totalBias =
+    attrsToMod.reduce(
+      (s, k) =>
+        s +
+        (mods.era[k] ?? 0) * 1.4 +
+        (mods.region[k] ?? 0) * 1.2 +
+        (mods.family[k] ?? 0) * 1.2 +
+        (mods.accumulation[k] ?? 0) * 1.5,
+      0,
+    ) + extraMomentum;
+  return Math.max(-10, Math.min(12, totalBias));
+}
+
 export function computeOutcomeWeightMultiplier(
   outcome: Outcome,
   mods: ModifierResult,
   attrsToMod: AttrKey[],
+  extraMomentum = 0,
 ): number {
   if (!outcome.tier) return 1;
-  const totalBias = attrsToMod.reduce(
-    (s, k) =>
-      s +
-      (mods.era[k] ?? 0) * 1.4 +
-      (mods.region[k] ?? 0) * 1.2 +
-      (mods.family[k] ?? 0) * 1.2 +
-      (mods.accumulation[k] ?? 0) * 1.5,
-    0,
-  );
-  const clamped = Math.max(-8, Math.min(8, totalBias));
+  const clamped = computeMomentumScore(mods, attrsToMod, extraMomentum);
   switch (outcome.tier) {
     case "triumph":
-      return Math.max(0.25, 1 + clamped * 0.18);
+      return Math.max(0.2, 1 + clamped * 0.2);
     case "smooth":
-      return Math.max(0.4, 1 + clamped * 0.1);
+      return Math.max(0.35, 1 + clamped * 0.11);
     case "scraping":
-      return Math.max(0.45, 1 - Math.abs(clamped) * 0.04);
+      return Math.max(0.4, 1 - Math.abs(clamped) * 0.04);
     case "costly":
-      return Math.max(0.25, 1 - clamped * 0.16);
+      return Math.max(0.15, 1 - clamped * 0.17);
     case "twist":
       return 1;
   }

@@ -55,7 +55,12 @@ export type Condition =
   | { op: "personAlive"; personId: string; alive?: boolean }
   | { op: "personBondGte"; personId: string; value: number }
   | { op: "personHasStatus"; personId: string; status: string }
-  | { op: "eraPackIs"; value: string };
+  | { op: "eraPackIs"; value: string }
+  | { op: "hasRelic"; relicId: string }
+  | { op: "relicCountGte"; value: number }
+  | { op: "allAttrsGte"; value: number }
+  | { op: "delayedTriggeredGte"; value: number }
+  | { op: "topAttributionIn"; categories: ("era" | "region" | "family" | "accumulation" | "luck")[] };
 
 const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("attrGte"), attr: AttrKeySchema, value: z.number() }),
@@ -78,6 +83,14 @@ const LeafConditionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("personBondGte"), personId: z.string().min(1), value: z.number() }),
   z.object({ op: z.literal("personHasStatus"), personId: z.string().min(1), status: z.string().min(1) }),
   z.object({ op: z.literal("eraPackIs"), value: z.string().min(1) }),
+  z.object({ op: z.literal("hasRelic"), relicId: z.string().min(1) }),
+  z.object({ op: z.literal("relicCountGte"), value: z.number().int().min(0) }),
+  z.object({ op: z.literal("allAttrsGte"), value: z.number() }),
+  z.object({ op: z.literal("delayedTriggeredGte"), value: z.number().int().min(0) }),
+  z.object({
+    op: z.literal("topAttributionIn"),
+    categories: z.array(z.enum(["era", "region", "family", "accumulation", "luck"])).min(1),
+  }),
 ]);
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
@@ -617,6 +630,84 @@ export const DelayedEffectInstanceSchema = z.object({
 });
 export type DelayedEffectInstance = z.infer<typeof DelayedEffectInstanceSchema>;
 
+export const ResolveStanceSchema = z.enum(["steady", "all_in", "hedge"]);
+export type ResolveStance = z.infer<typeof ResolveStanceSchema>;
+
+export const LifeFocusIdSchema = z.enum(["study", "hustle", "bonds", "rest"]);
+export type LifeFocusId = z.infer<typeof LifeFocusIdSchema>;
+
+export const FocusRecordSchema = z.object({
+  monthIndex: z.number().int(),
+  age: z.number(),
+  focusId: LifeFocusIdSchema,
+  afterChoiceCount: z.number().int().min(0),
+});
+export type FocusRecord = z.infer<typeof FocusRecordSchema>;
+
+export const StarTargetSchema = z.object({
+  id: z.string().min(1),
+  tier: z.enum(["core", "balance", "hidden"]),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  hint: z.string().min(1),
+  failureTip: z.string().min(1),
+  conditions: z.array(ConditionSchema).min(1),
+});
+export type StarTarget = z.infer<typeof StarTargetSchema>;
+
+export const EraTrialSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(1),
+  chapterId: z.string().min(1),
+  eraPackId: z.string().min(1),
+  featuredStartId: z.string().min(1),
+  code: z.string().min(1),
+  yearLabel: z.string().min(1),
+  locationLabel: z.string().min(1),
+  title: z.string().min(1),
+  proposition: z.string().min(1),
+  introText: z.string().min(1),
+  bgAsset: z.string().min(1),
+  difficulty: z.enum(["standard", "hardship"]).default("standard"),
+  rewindLimit: z.number().int().min(0).max(10).default(2),
+  isProjection: z.boolean().default(false),
+  start: CustomStartConfigSchema,
+  clearConditions: z.array(ConditionSchema).default([]),
+  clearLabel: z.string().min(1),
+  starTargets: z.array(StarTargetSchema).length(3),
+});
+export type EraTrial = z.infer<typeof EraTrialSchema>;
+
+export const TrialChapterSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(1),
+  eraPackId: z.string().min(1),
+  title: z.string().min(1),
+  subtitle: z.string().min(1),
+  eraRangeLabel: z.string().min(1),
+  badgeSeal: z.string().min(1),
+  trialIds: z.array(z.string().min(1)).min(1),
+});
+export type TrialChapter = z.infer<typeof TrialChapterSchema>;
+
+export const ChallengeLevelRecordSchema = z.object({
+  trialId: z.string().min(1),
+  cleared: z.boolean().default(false),
+  bestStars: z.number().int().min(0).max(3).default(0),
+  unlockedStarIds: z.array(z.string()).default([]),
+  bestEndingTitle: z.string().optional(),
+  attempts: z.number().int().min(0).default(0),
+  clearedAt: z.string().optional(),
+});
+export type ChallengeLevelRecord = z.infer<typeof ChallengeLevelRecordSchema>;
+
+export const ChallengeProgressDataSchema = z.object({
+  version: z.literal(1).default(1),
+  unlockedTrialIds: z.array(z.string()).default([]),
+  records: z.record(z.string(), ChallengeLevelRecordSchema).default({}),
+});
+export type ChallengeProgressData = z.infer<typeof ChallengeProgressDataSchema>;
+
 export const PendingSituationSchema = z.object({
   situationId: z.string().min(1),
   dueMonthIndex: z.number().int(),
@@ -652,7 +743,7 @@ export const LifeStateSchema = z.object({
   lastChoiceMonthIndex: z.number().int(),
   nextChoiceAfterMonthIndex: z.number().int(),
   choiceCount: z.number().int().min(0),
-  fateTargetCount: z.number().int().min(3).max(5),
+  fateTargetCount: z.number().int().min(0).max(5),
   fateCardCount: z.number().int().min(0),
   nextFateMonthOffset: z.number().int().min(0),
   alive: z.boolean(),
@@ -684,6 +775,14 @@ export const LifeStateSchema = z.object({
   people: z.array(KeyPersonSchema).default([]),
   pendingSituationQueue: z.array(PendingSituationSchema).default([]),
   arcProgress: z.record(z.string(), z.number()).default({}),
+  resolveChips: z.number().int().min(0).max(6).default(2),
+  maxResolveChips: z.number().int().min(1).max(6).default(3),
+  relicIds: z.array(z.string()).default([]),
+  relicOneShotUsed: z.array(z.string()).default([]),
+  delayedTriggeredCount: z.number().int().min(0).default(0),
+  trialId: z.string().optional(),
+  trialRewindsUsed: z.number().int().min(0).default(0),
+  trialUnlockedStarIds: z.array(z.string()).default([]),
 });
 export type LifeState = z.infer<typeof LifeStateSchema>;
 
@@ -694,6 +793,7 @@ export const ChoiceRecordSchema = z.object({
   actionId: z.string(),
   outcomeId: z.string(),
   isFateCard: z.boolean().default(false),
+  stance: ResolveStanceSchema.optional(),
 });
 export type ChoiceRecord = z.infer<typeof ChoiceRecordSchema>;
 
@@ -768,6 +868,29 @@ export const ResolutionResultSchema = z.object({
       }),
     )
     .optional(),
+  stance: ResolveStanceSchema.optional(),
+  triggeredRelics: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        seal: z.string(),
+        effectNote: z.string(),
+      }),
+    )
+    .optional(),
+  newlyEarnedRelicIds: z.array(z.string()).optional(),
+  newlyUnlockedStarIds: z.array(z.string()).optional(),
+  peopleDelta: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        role: z.string(),
+        bondDelta: z.number(),
+      }),
+    )
+    .optional(),
 });
 export type ResolutionResult = z.infer<typeof ResolutionResultSchema>;
 
@@ -775,7 +898,7 @@ export const HistoryEntrySchema = z.object({
   monthIndex: z.number().int(),
   month: z.string(),
   age: z.number(),
-  kind: z.enum(["fate", "choice", "delayed", "world"]),
+  kind: z.enum(["fate", "choice", "delayed", "world", "focus"]),
   title: z.string(),
   text: z.string(),
   score: z.number().default(0),
@@ -814,12 +937,14 @@ export const LifeCardSchema = z.object({
   eraPackId: z.string().optional(),
   featuredStartId: z.string().optional(),
   peopleSnapshot: z.array(KeyPersonSchema).optional(),
+  relicIds: z.array(z.string()).optional(),
+  trialId: z.string().optional(),
 });
 export type LifeCard = z.infer<typeof LifeCardSchema>;
 
 export const LifeInputSchema = z.object({
   gender: GenderSchema,
-  birthYear: z.number().int().min(1900).max(2020),
+  birthYear: z.number().int().min(1500).max(2300),
   birthMonth: z.number().int().min(1).max(12).default(6),
   birthDay: z.number().int().min(1).max(31).default(1),
   locationId: z.string().min(1),
@@ -868,6 +993,7 @@ export const LifeSessionSchema = z.object({
   lifeMode: LifeModeSchema.optional(),
   careerLevelId: z.string().optional(),
   customConfig: CustomStartConfigSchema.optional(),
+  focusRecords: z.array(FocusRecordSchema).default([]),
 });
 export type LifeSession = z.infer<typeof LifeSessionSchema>;
 
@@ -885,6 +1011,8 @@ export const ContentBundleSchema = z.object({
   chapters: z.array(ChapterSchema).default([]),
   careerLevels: z.array(CareerLevelSchema).default([]),
   eraPacks: z.array(EraPackSchema).default([]),
+  trialChapters: z.array(TrialChapterSchema).default([]),
+  eraTrials: z.array(EraTrialSchema).default([]),
 });
 export type ContentBundle = z.infer<typeof ContentBundleSchema>;
 
@@ -909,5 +1037,6 @@ export const CollectionDataSchema = z.object({
   ),
   startCards: z.array(StartCardProgressSchema),
   unlockedEndingIds: z.array(z.string()),
+  unlockedRelicIds: z.array(z.string()).default([]),
 });
 export type CollectionData = z.infer<typeof CollectionDataSchema>;

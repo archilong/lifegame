@@ -14,7 +14,9 @@ import {
   StageTransitionRuleSchema,
   ChapterSchema,
   CareerLevelSchema,
+  EraTrialSchema,
   SituationSchema,
+  TrialChapterSchema,
   WorldEventSchema,
 } from "@lifegame/schema";
 import { transitionVideoManifest } from "./generated-videos.js";
@@ -70,6 +72,8 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
   const careerLevels: unknown[] = [];
   const stageTransitionRules: unknown[] = [];
   const eraPacks: unknown[] = [];
+  const trialChapters: unknown[] = [];
+  const eraTrials: unknown[] = [];
   let contentVersion = "0.1.0-slice";
   let birthYears = [1900, 1912, 1937, 1949, 1962, 1978, 1988, 1998, 2008, 2020];
 
@@ -86,6 +90,8 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     else if (rec.kind === "outcome") outcomes.push(rec.data);
     else if (rec.kind === "ending") endings.push(rec.data);
     else if (rec.kind === "eraPack") eraPacks.push(rec.data);
+    else if (rec.kind === "trialChapter") trialChapters.push(rec.data);
+    else if (rec.kind === "eraTrial") eraTrials.push(rec.data);
     else if (rec.featuredStarts && rec.yearStart) eraPacks.push(rec);
     else if (rec.profiles) locations.push(rec);
     else if (rec.eraTags && rec.start) worldEvents.push(rec);
@@ -120,9 +126,21 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     errors,
   );
   const eraPackParsed = parseAll(eraPacks, EraPackSchema, "EraPack", errors);
+  const trialChapterParsed = parseAll(trialChapters, TrialChapterSchema, "TrialChapter", errors);
+  const eraTrialParsed = parseAll(eraTrials, EraTrialSchema, "EraTrial", errors);
   assertUniqueIds(
     eraPackParsed.map((ep) => ep.id),
     "eraPack",
+    errors,
+  );
+  assertUniqueIds(
+    trialChapterParsed.map((tc) => tc.id),
+    "trialChapter",
+    errors,
+  );
+  assertUniqueIds(
+    eraTrialParsed.map((et) => et.id),
+    "eraTrial",
     errors,
   );
 
@@ -289,6 +307,49 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     if (!intro || intro.tier !== "level_intro") errors.push(`关卡 ${lv.id} 缺少有效的 level_intro 视频`);
     if (!outro || outro.tier !== "level_outro") errors.push(`关卡 ${lv.id} 缺少有效的 level_outro 视频`);
   }
+  const trialChapterIds = new Set(trialChapterParsed.map((tc) => tc.id));
+  const eraTrialIds = new Set(eraTrialParsed.map((et) => et.id));
+  for (const tc of trialChapterParsed) {
+    if (!eraPackMap.has(tc.eraPackId)) {
+      errors.push(`TrialChapter ${tc.id} 引用了不存在的 EraPack: ${tc.eraPackId}`);
+    }
+    for (const tid of tc.trialIds) {
+      if (!eraTrialIds.has(tid)) {
+        errors.push(`TrialChapter ${tc.id} 引用了不存在的 EraTrial: ${tid}`);
+      }
+    }
+  }
+  for (const et of eraTrialParsed) {
+    if (!trialChapterIds.has(et.chapterId)) {
+      errors.push(`EraTrial ${et.id} 引用了不存在的 TrialChapter: ${et.chapterId}`);
+    }
+    const ep = eraPackMap.get(et.eraPackId);
+    if (!ep) {
+      errors.push(`EraTrial ${et.id} 引用了不存在的 EraPack: ${et.eraPackId}`);
+    } else if (!ep.featuredStarts.some((fs) => fs.id === et.featuredStartId)) {
+      errors.push(`EraTrial ${et.id} 引用了 EraPack ${et.eraPackId} 中不存在的起点: ${et.featuredStartId}`);
+    }
+    if (et.start.birthYear >= 2027) {
+      if (!et.isProjection) {
+        errors.push(`EraTrial ${et.id} 为 2027+ 未来推演，必须设置 isProjection: true`);
+      }
+      if (et.eraPackId !== "era-2027-2060") {
+        errors.push(`EraTrial ${et.id} 出生年份 >= 2027，必须绑定 era-2027-2060`);
+      }
+      if (!et.start.worldRules.projectionsEnabled) {
+        errors.push(`EraTrial ${et.id} 为未来推演，必须开启 projectionsEnabled`);
+      }
+    }
+    checkConditionsNonContradictory(et.clearConditions, `EraTrial ${et.id} clearConditions`, errors);
+    assertUniqueIds(
+      et.starTargets.map((st) => st.id),
+      `EraTrial ${et.id} starTarget`,
+      errors,
+    );
+    for (const st of et.starTargets) {
+      checkConditionsNonContradictory(st.conditions, `EraTrial ${et.id}/${st.id}`, errors);
+    }
+  }
   if (!endParsed.some((e) => e.conditions.length === 0 && e.priority <= 0)) {
     errors.push("缺少无条件兜底结局（priority <= 0 且 conditions 为空）");
   }
@@ -310,6 +371,8 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
     chapters: chParsed,
     careerLevels: levelParsed,
     eraPacks: eraPackParsed,
+    trialChapters: trialChapterParsed,
+    eraTrials: eraTrialParsed,
   };
   const parsedBundle = ContentBundleSchema.safeParse(bundle);
   if (!parsedBundle.success) {
@@ -336,6 +399,8 @@ export function compileContentFromDir(dir: string, publicAssetDir?: string): {
         achievements: allAchIds.length,
         eraPacks: eraPackParsed.length,
         eraSituations: sitParsed.filter((s) => Boolean(s.eraPackId)).length,
+        trialChapters: trialChapterParsed.length,
+        eraTrials: eraTrialParsed.length,
         startCards: locParsed.length * birthYears.length,
       },
     },

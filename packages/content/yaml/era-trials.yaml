@@ -1,0 +1,996 @@
+# ============================================================
+# v4 时代闯关（命运试炼）：3 大时代章节 × 9 大零穿帮试炼关卡
+# 严格绑定三大 EraPack（era-1900-1948 / era-1978-2026 / era-2027-2060）
+# 每关设底线通关条件 + 3 枚朱砂星印（立身印 core / 平衡印 balance / 隐藏逆风印 hidden）
+# ============================================================
+
+- kind: trialChapter
+  data:
+    id: trial_ch_republic
+    order: 1
+    eraPackId: era-1900-1948
+    title: 第一章 · 民国烽烟
+    subtitle: 在十里洋场与青砖胡同之间，守住手艺、文脉与底线
+    eraRangeLabel: 1912 — 1948
+    badgeSeal: 民
+    trialIds:
+      - trial_rep_01_shanghai
+      - trial_rep_02_beiping
+      - trial_rep_03_hardship
+
+- kind: trialChapter
+  data:
+    id: trial_ch_reform
+    order: 2
+    eraPackId: era-1978-2026
+    title: 第二章 · 岁月长河
+    subtitle: 从铁西高炉、江城改开到巴蜀茶巷与姑苏园区，在时代大浪里破局
+    eraRangeLabel: 1962 — 2026
+    badgeSeal: 潮
+    trialIds:
+      - trial_ref_01_shenyang
+      - trial_ref_02_wuhan
+      - trial_ref_03_chengdu
+      - trial_ref_04_suzhou
+
+- kind: trialChapter
+  data:
+    id: trial_ch_future
+    order: 3
+    eraPackId: era-2027-2060
+    title: 第三章 · 智纪推演
+    subtitle: 【未来推演】在算力浪潮与百岁慢城之间，回答人的不可替代性
+    eraRangeLabel: 2027+ 推演
+    badgeSeal: 智
+    trialIds:
+      - trial_fut_01_shanghai
+      - trial_fut_02_chengdu
+
+# ---------- 第一章 · 民国烽烟 ----------
+
+- kind: eraTrial
+  data:
+    id: trial_rep_01_shanghai
+    order: 1
+    chapterId: trial_ch_republic
+    eraPackId: era-1900-1948
+    featuredStartId: start_1912_shanghai
+    code: "1-1"
+    yearLabel: "1912 · 上海"
+    locationLabel: 上海
+    title: 石库门立身
+    proposition: 寒门起家十里洋场，靠算盘商道或报馆笔墨立稳脚跟。
+    introText: 1912 年秋的上海石库门，洋行与华文报馆并立。生于清贫弄堂的你，要凭真本事与流年筹谋在商埠挣出一席之地。
+    bgAsset: ./stage/shanghai-1912-bund.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 走完一生且活过 55 岁
+    clearConditions:
+      - { op: ageGte, value: 55 }
+    start:
+      birthYear: 1912
+      birthMonth: 9
+      birthDay: 1
+      gender: male
+      locationId: shanghai
+      startingAge: 0
+      familyClass: poor
+      attrs:
+        health: 60
+        knowledge: 18
+        network: 20
+        spirit: 54
+        wealth: 22
+        family: 58
+      tags: [mar:single, loc:local, era:era-1900-1948]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 石库门洋货行账房
+          education: 私塾
+          health: 68
+          alive: true
+          livingTogether: true
+          closeness: 64
+          support: 54
+          careBurden: none
+          familyClass: poor
+          educationAttitude: neutral
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 石库门持家兼缝纫
+          education: 识字不多
+          health: 70
+          alive: true
+          livingTogether: true
+          closeness: 76
+          support: 62
+          careBurden: none
+          familyClass: poor
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [务实, 韧性]
+      note: 试炼 1-1：石库门立身
+      seed: 191201
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_rep01_core
+        tier: core
+        title: 沪上立身
+        description: 走通外滩洋行商道或报馆笔墨路，并留下人生信物（至少 2 枚）
+        hint: 青年时期把握外滩洋行或报馆机遇，并善用流年筹谋
+        failureTip: 可在青年期把握外滩洋行或报馆路口，并借流年筹谋把学识或家底垫高以凝聚信物。
+        conditions:
+          - op: any
+            args:
+              - { op: flagSet, flag: rep_trade_route }
+              - { op: flagSet, flag: rep_press_circle }
+          - { op: relicCountGte, value: 2 }
+      - id: star_rep01_balance
+        tier: balance
+        title: 财情两全
+        description: 终局家底 ≥ 48 且亲情 ≥ 62
+        hint: 谋生之余别冷落家门，必要时用「走亲访友」或「藏锋守拙」护住亲情
+        failureTip: 终局家底或亲情未达标，可在中年扛家时稳住家门并用流年筹谋补齐短板。
+        conditions:
+          - { op: attrGte, attr: wealth, value: 48 }
+          - { op: attrGte, attr: family, value: 62 }
+      - id: star_rep01_hidden
+        tier: hidden
+        title: 乱世义气
+        description: 粮荒分米济邻且替旧友守住手稿樟木箱
+        hint: 黑夜里分出一瓢米，暗格里留住一箱字
+        failureTip: 战时米荒与旧友深夜托付书稿两个关键节点，选择仁义与守信即可点亮隐藏星印。
+        conditions:
+          - { op: flagSet, flag: rep_grain_mercy }
+          - { op: flagSet, flag: rep_manuscript_keeper }
+
+- kind: eraTrial
+  data:
+    id: trial_rep_02_beiping
+    order: 2
+    chapterId: trial_ch_republic
+    eraPackId: era-1900-1948
+    featuredStartId: start_1926_beiping
+    code: "1-2"
+    yearLabel: "1926 · 北平"
+    locationLabel: 北京
+    title: 烽火护文脉
+    proposition: 在胡同书铺与西南南迁之间，既立住风骨，又把旧事写给后人。
+    introText: 1926 年秋的北平西城胡同，书铺油墨犹香而烽烟渐近。你能否在乱世颠簸里守住学识、亲情与一代人的记忆？
+    bgAsset: ./stage/beiping-1926-hutong.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 走完完整一生（任意结局）
+    clearConditions: []
+    start:
+      birthYear: 1926
+      birthMonth: 9
+      birthDay: 1
+      gender: female
+      locationId: beijing
+      startingAge: 0
+      familyClass: modest
+      attrs:
+        health: 62
+        knowledge: 24
+        network: 22
+        spirit: 56
+        wealth: 36
+        family: 62
+      tags: [mar:single, loc:local, era:era-1900-1948]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 胡同老书铺掌柜
+          education: 新学中学
+          health: 68
+          alive: true
+          livingTogether: true
+          closeness: 68
+          support: 64
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 持家教子守院门
+          education: 初小
+          health: 70
+          alive: true
+          livingTogether: true
+          closeness: 78
+          support: 70
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [好学沉静, 恋家]
+      note: 试炼 1-2：烽火护文脉
+      seed: 192602
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_rep02_core
+        tier: core
+        title: 书卷风骨
+        description: 终局学识 ≥ 58 且心气 ≥ 65
+        hint: 读新学或南迁求学，并搭配「灯下苦读」让学识与心气同频走高
+        failureTip: 学识或心气略低，建议早年入新式学堂、南下求学或流年多选「灯下苦读」。
+        conditions:
+          - { op: attrGte, attr: knowledge, value: 58 }
+          - { op: attrGte, attr: spirit, value: 65 }
+      - id: star_rep02_balance
+        tier: balance
+        title: 情深不散
+        description: 与母亲或伴侣羁绊达到 62 以上，且终局亲情 ≥ 65
+        hint: 乱世最怕亲情离散，流年「走亲访友」与守望家门能让羁绊始终滚烫
+        failureTip: 可在姻缘、中年扛家等处优先照顾亲友，并借助「走亲访友」大幅提升亲友羁绊。
+        conditions:
+          - op: any
+            args:
+              - { op: personBondGte, personId: mother, value: 62 }
+              - { op: personBondGte, personId: partner, value: 62 }
+          - { op: attrGte, attr: family, value: 65 }
+      - id: star_rep02_hidden
+        tier: hidden
+        title: 百年传薪
+        description: 晚年亲笔写下家族回忆录，并凝聚「铅字校对章」或「手稿樟木箱」
+        hint: 别让亲历的沧桑随风散去，灯下摊开稿纸吧
+        failureTip: 晚年「灯下口述百年旧事」选择亲笔写下回忆录，并保住民国文脉信物。
+        conditions:
+          - { op: flagSet, flag: rep_memoir_done }
+          - op: any
+            args:
+              - { op: hasRelic, relicId: relic_press_type }
+              - { op: hasRelic, relicId: relic_manuscript_box }
+
+- kind: eraTrial
+  data:
+    id: trial_rep_03_hardship
+    order: 3
+    chapterId: trial_ch_republic
+    eraPackId: era-1900-1948
+    featuredStartId: start_1912_shanghai
+    code: "1-3"
+    yearLabel: "1912 · 上海"
+    locationLabel: 上海
+    title: 乱世守信人
+    proposition: 逆风寒门开局，在最坏的年景里既活过花甲，又绝不失底线。
+    introText: 同样是 1912 年上海，这一局的起点更加寒薄、时运偏紧。唯有善用「藏锋守拙」「咬牙押注」与人生信物，方能逆风突围。
+    bgAsset: ./stage/era-street-evening.jpg
+    difficulty: hardship
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 逆风活过 65 岁并走完一生
+    clearConditions:
+      - { op: ageGte, value: 65 }
+    start:
+      birthYear: 1912
+      birthMonth: 11
+      birthDay: 5
+      gender: male
+      locationId: shanghai
+      startingAge: 0
+      familyClass: poor
+      attrs:
+        health: 54
+        knowledge: 14
+        network: 16
+        spirit: 50
+        wealth: 18
+        family: 52
+      tags: [mar:single, loc:local, era:era-1900-1948]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 码头零工与旧书摊
+          education: 不识字
+          health: 58
+          alive: true
+          livingTogether: true
+          closeness: 60
+          support: 48
+          careBurden: care
+          familyClass: poor
+          educationAttitude: neutral
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 缝补浆洗贴补家用
+          education: 不识字
+          health: 60
+          alive: true
+          livingTogether: true
+          closeness: 76
+          support: 56
+          careBurden: none
+          familyClass: poor
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [坚韧, 守信]
+      note: 试炼 1-3：逆风乱世守信人
+      seed: 191299
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: hardship
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_rep03_core
+        tier: core
+        title: 逆风长寿
+        description: 在逆风开局下活过 75 岁并走完一生
+        hint: 适时用流年「调养蓄势」与「老式保温杯」护住健康底盘
+        failureTip: 逆风局损耗较大，中年后记得多用「调养蓄势」补健康并留筹码应对关键危机。
+        conditions:
+          - { op: ageGte, value: 75 }
+      - id: star_rep03_balance
+        tier: balance
+        title: 义薄云天
+        description: 终局人脉 ≥ 52 且心气 ≥ 60
+        hint: 靠信义结交旧友，关键路口敢于押注赢回尊重
+        failureTip: 人脉或心气不足，可通过报馆/分米/藏箱与流年「走亲访友」叠加人情与心气。
+        conditions:
+          - { op: attrGte, attr: network, value: 52 }
+          - { op: attrGte, attr: spirit, value: 60 }
+      - id: star_rep03_hidden
+        tier: hidden
+        title: 同舟共守
+        description: 牵手患难知音成婚，并凝聚「手稿樟木箱」或「压箱银元」
+        hint: 谢绝红帖牵起知音之手，同时在乱世里守住一件传世物件
+        failureTip: 姻缘关选择患难知音（rep_soulmate_married），并在乱世守住手稿箱或实业招牌。
+        conditions:
+          - { op: flagSet, flag: rep_soulmate_married }
+          - op: any
+            args:
+              - { op: hasRelic, relicId: relic_manuscript_box }
+              - { op: hasRelic, relicId: relic_silver_dollar }
+
+# ---------- 第二章 · 岁月长河 ----------
+
+- kind: eraTrial
+  data:
+    id: trial_ref_01_shenyang
+    order: 4
+    chapterId: trial_ch_reform
+    eraPackId: era-1978-2026
+    featuredStartId: start_1962_shenyang
+    code: "2-1"
+    yearLabel: "1962 · 沈阳"
+    locationLabel: 沈阳
+    title: 铁西突围
+    proposition: 历经重工荣光与九十年代转型阵痛，扛住家门并站稳新路。
+    introText: 1962 年深秋生于沈阳铁西工人村。从高炉白雾到市场转型的骤寒，你能否把一身硬手艺变成一家人的压舱石？
+    bgAsset: ./stage/shenyang-1962-factory.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 走完一生且活过 60 岁
+    clearConditions:
+      - { op: ageGte, value: 60 }
+    start:
+      birthYear: 1962
+      birthMonth: 10
+      birthDay: 1
+      gender: male
+      locationId: shenyang
+      startingAge: 0
+      familyClass: modest
+      attrs:
+        health: 66
+        knowledge: 18
+        network: 22
+        spirit: 56
+        wealth: 34
+        family: 64
+      tags: [mar:single, loc:local, era:era-1978-2026]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 铁西重工车间车工
+          education: 技校
+          health: 70
+          alive: true
+          livingTogether: true
+          closeness: 68
+          support: 64
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 厂区托儿所照应
+          education: 初中
+          health: 72
+          alive: true
+          livingTogether: true
+          closeness: 78
+          support: 68
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [手巧踏实]
+      note: 试炼 2-1：铁西突围
+      seed: 196201
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_ref01_core
+        tier: core
+        title: 重工硬骨
+        description: 凝聚「车间油污工作证」或「泛黄借书证」，且终局家底 ≥ 46
+        hint: 早年练实手艺或抓紧高考窗口，九十年代风浪前先攒好家底
+        failureTip: 可在流年筹谋中多安排「攒钱谋生」，并在工厂/求学节点拿到核心信物。
+        conditions:
+          - op: any
+            args:
+              - { op: hasRelic, relicId: relic_workshop_badge }
+              - { op: hasRelic, relicId: relic_library_card }
+          - { op: attrGte, attr: wealth, value: 46 }
+      - id: star_ref01_balance
+        tier: balance
+        title: 暖炉家门
+        description: 终局亲情 ≥ 62 且人脉 ≥ 48
+        hint: 时代越冷，街坊与家人的温度越值钱
+        failureTip: 终局亲情或人脉偏低，善用「走亲访友」并兼顾父母照护与师徒情分。
+        conditions:
+          - { op: attrGte, attr: family, value: 62 }
+          - { op: attrGte, attr: network, value: 48 }
+      - id: star_ref01_hidden
+        tier: hidden
+        title: 脊梁不弯
+        description: 终局心气 ≥ 65 且累计凝聚至少 4 枚人生信物
+        hint: 走过半世纪风雪，让行囊里装满属于你自己的印记
+        failureTip: 保持高心气并均衡积累多维度经历（如信物、押注大成或羁绊），集齐 4 枚信物即可点亮。
+        conditions:
+          - { op: attrGte, attr: spirit, value: 65 }
+          - { op: relicCountGte, value: 4 }
+
+- kind: eraTrial
+  data:
+    id: trial_ref_02_wuhan
+    order: 5
+    chapterId: trial_ch_reform
+    eraPackId: era-1978-2026
+    featuredStartId: start_1978_wuhan
+    code: "2-2"
+    yearLabel: "1978 · 武汉"
+    locationLabel: 武汉
+    title: 江城弄潮
+    proposition: 改开元年红砖大院寒门起步，在远行闯荡与守望家门间作答。
+    introText: 1978 年秋的武汉老厂大院，汽笛与新风同时吹过江面。这一生是凭读书跃升、南下闯荡，还是守着江城两头兼顾？
+    bgAsset: ./stage/wuhan-1978-courtyard.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 走完完整一生（任意结局）
+    clearConditions: []
+    start:
+      birthYear: 1978
+      birthMonth: 9
+      birthDay: 1
+      gender: male
+      locationId: wuhan
+      startingAge: 0
+      familyClass: poor
+      attrs:
+        health: 64
+        knowledge: 20
+        network: 18
+        spirit: 56
+        wealth: 24
+        family: 62
+      tags: [mar:single, loc:local, era:era-1978-2026]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 武钢老厂技工
+          education: 初中
+          health: 70
+          alive: true
+          livingTogether: true
+          closeness: 66
+          support: 60
+          careBurden: none
+          familyClass: poor
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 棉纺车间女工
+          education: 初中
+          health: 72
+          alive: true
+          livingTogether: true
+          closeness: 78
+          support: 66
+          careBurden: none
+          familyClass: poor
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [好学沉静, 要强]
+      note: 试炼 2-2：江城弄潮
+      seed: 197801
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_ref02_core
+        tier: core
+        title: 跃出大院
+        description: 终局学识 ≥ 62 或家底 ≥ 58
+        hint: 趁改开与世纪之交的风口，把读书或谋生做到足够扎实
+        failureTip: 关键风口处可开启「咬牙押注」放大收益，搭配流年「灯下苦读」或「攒钱谋生」。
+        conditions:
+          - op: any
+            args:
+              - { op: attrGte, attr: knowledge, value: 62 }
+              - { op: attrGte, attr: wealth, value: 58 }
+      - id: star_ref02_balance
+        tier: balance
+        title: 莫忘归灯
+        description: 终局亲情 ≥ 62 且与母亲或父亲羁绊 ≥ 60
+        hint: 无论走多远，大院里的那盏煤炉灯始终等着你回音
+        failureTip: 家庭风波时别一味冷处理，流年多选一次「走亲访友」即可大幅拉高亲情与父母羁绊。
+        conditions:
+          - { op: attrGte, attr: family, value: 62 }
+          - op: any
+            args:
+              - { op: personBondGte, personId: mother, value: 60 }
+              - { op: personBondGte, personId: father, value: 60 }
+      - id: star_ref02_hidden
+        tier: hidden
+        title: 岁月回响
+        description: 亲历至少 1 次跨越多年的延迟「岁月回响」，且活过 78 岁
+        hint: 早年埋下的善意、苦工或求学伏笔，总会在多年后敲响你的门
+        failureTip: 保持晚年健康活过 78 岁（可用「调养蓄势」与保温杯），并触发至少一条延迟回响。
+        conditions:
+          - { op: delayedTriggeredGte, value: 1 }
+          - { op: ageGte, value: 78 }
+
+- kind: eraTrial
+  data:
+    id: trial_ref_03_chengdu
+    order: 6
+    chapterId: trial_ch_reform
+    eraPackId: era-1978-2026
+    featuredStartId: start_1988_chengdu
+    code: "2-3"
+    yearLabel: "1988 · 成都"
+    locationLabel: 成都
+    title: 巴蜀烟火与远方
+    proposition: 在松弛安逸的茶巷与西部崛起浪潮间，活出心气与体面。
+    introText: 1988 年秋的成都梧桐街巷，盖碗茶香和高新大道同时铺展。这一生既不愿被焦虑吞没，也不甘荒废时代机缘。
+    bgAsset: ./stage/chengdu-1988-teahouse.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 走完完整一生（任意结局）
+    clearConditions: []
+    start:
+      birthYear: 1988
+      birthMonth: 9
+      birthDay: 1
+      gender: female
+      locationId: chengdu
+      startingAge: 0
+      familyClass: modest
+      attrs:
+        health: 66
+        knowledge: 22
+        network: 24
+        spirit: 60
+        wealth: 38
+        family: 64
+      tags: [mar:single, loc:local, era:era-1978-2026]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 老街坊小本掌柜
+          education: 高中
+          health: 72
+          alive: true
+          livingTogether: true
+          closeness: 70
+          support: 66
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 茶馆街坊操持家业
+          education: 高中
+          health: 74
+          alive: true
+          livingTogether: true
+          closeness: 78
+          support: 70
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+      personality: [热忱活络]
+      note: 试炼 2-3：巴蜀烟火与远方
+      seed: 198801
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_ref03_core
+        tier: core
+        title: 巴蜀底气
+        description: 终局心气 ≥ 65 且健康 ≥ 32
+        hint: 既不躺平也不透支，真正把成都人的松弛活成底气
+        failureTip: 注意中晚年健康管理，适时「调养蓄势」并使用「藏锋守拙」避开重创。
+        conditions:
+          - { op: attrGte, attr: spirit, value: 65 }
+          - { op: attrGte, attr: health, value: 32 }
+      - id: star_ref03_balance
+        tier: balance
+        title: 烟火丰足
+        description: 终局家底 ≥ 52 且人脉 ≥ 54
+        hint: 街坊人情与商机本就相通，攒住口碑也攒住家底
+        failureTip: 家底或人脉尚未达标，可通过流年「攒钱谋生」「走亲访友」及商贸/人情信物补足。
+        conditions:
+          - { op: attrGte, attr: wealth, value: 52 }
+          - { op: attrGte, attr: network, value: 54 }
+      - id: star_ref03_hidden
+        tier: hidden
+        title: 自成气象
+        description: 终局「个人积累」或「原生家底」进入五类归因前二，且凝聚至少 3 枚人生信物
+        hint: 不只被时代大潮推着走，靠自己攒下的筹码与信物主导一生
+        failureTip: 尽量将核心属性抬高至 65+ 触发积累复利，并收集至少 3 枚信物。
+        conditions:
+          - { op: topAttributionIn, categories: [accumulation, family, region] }
+          - { op: relicCountGte, value: 3 }
+
+- kind: eraTrial
+  data:
+    id: trial_ref_04_suzhou
+    order: 7
+    chapterId: trial_ch_reform
+    eraPackId: era-1978-2026
+    featuredStartId: start_1998_suzhou
+    code: "2-4"
+    yearLabel: "1998 · 苏州"
+    locationLabel: 苏州
+    title: 千禧跨栏
+    proposition: 逆风难度下穿越学历、工业园与房价浪潮，不被内卷掏空六维底盘。
+    introText: 1998 年秋生于姑苏水巷外。这一局是千禧一代的高压试炼：既要在长三角竞争里站稳脚跟，又要守住健康与亲情不留短板。
+    bgAsset: ./stage/suzhou-1998-canal.jpg
+    difficulty: hardship
+    rewindLimit: 2
+    isProjection: false
+    clearLabel: 活过 65 岁并走完一生
+    clearConditions:
+      - { op: ageGte, value: 65 }
+    start:
+      birthYear: 1998
+      birthMonth: 9
+      birthDay: 1
+      gender: female
+      locationId: suzhou
+      startingAge: 0
+      familyClass: modest
+      attrs:
+        health: 60
+        knowledge: 22
+        network: 20
+        spirit: 54
+        wealth: 30
+        family: 58
+      tags: [mar:single, loc:local, era:era-1978-2026]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 乡镇厂技工
+          education: 高中
+          health: 66
+          alive: true
+          livingTogether: true
+          closeness: 64
+          support: 60
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 丝织工坊操作员
+          education: 初中
+          health: 68
+          alive: true
+          livingTogether: true
+          closeness: 76
+          support: 64
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: oppose
+      personality: [好学沉静, 不服输]
+      note: 试炼 2-4：千禧跨栏（逆风）
+      seed: 199899
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: hardship
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_ref04_core
+        tier: core
+        title: 园区立脚
+        description: 终局学识 ≥ 62 且家底 ≥ 48
+        hint: 借长三角教育与工业园红利，关键节点敢于押注拿高收益
+        failureTip: 学识或家底不足，可在求学与园区跃升路口使用「咬牙押注」并配合流年筹谋。
+        conditions:
+          - { op: attrGte, attr: knowledge, value: 62 }
+          - { op: attrGte, attr: wealth, value: 48 }
+      - id: star_ref04_balance
+        tier: balance
+        title: 不卷崩盘
+        description: 终局健康 ≥ 28 且亲情 ≥ 58
+        hint: 沪苏通勤与高强度加班之间，记得给自己和家人留喘息空间
+        failureTip: 健康或亲情被透支，高耗健康节点可切「藏锋守拙」，并在流年安排「调养蓄势」。
+        conditions:
+          - { op: attrGte, attr: health, value: 28 }
+          - { op: attrGte, attr: family, value: 58 }
+      - id: star_ref04_hidden
+        tier: hidden
+        title: 六边形突围
+        description: 终局六维底色无短板（全部 ≥ 28）且至少凝聚 3 枚信物
+        hint: 真正的高手不是单科拉满，而是穿越半生依然每一项都站得住
+        failureTip: 检查六维中最低的一项，利用最后两次流年筹谋把短板补过 28 即可解锁！
+        conditions:
+          - { op: allAttrsGte, value: 28 }
+          - { op: relicCountGte, value: 3 }
+
+# ---------- 第三章 · 智纪推演（2027+ 未来推演） ----------
+
+- kind: eraTrial
+  data:
+    id: trial_fut_01_shanghai
+    order: 8
+    chapterId: trial_ch_future
+    eraPackId: era-2027-2060
+    featuredStartId: start_2027_shanghai
+    code: "3-1"
+    yearLabel: "2027 · 上海（推演）"
+    locationLabel: 上海
+    title: 算力浪潮中的不可替代
+    proposition: 【未来推演】穿越岗位自动化重构潮，并在百岁中场成功重启人生第二曲线。
+    introText: 2027 年秋的上海滨江社区（未来推演）。智能代理重塑了八成常规岗位，你将如何驾驭算力杠杆并保持人类判断力？
+    bgAsset: ./stage/future-2027-shanghai.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: true
+    clearLabel: 走完未来推演一生（任意结局）
+    clearConditions: []
+    start:
+      birthYear: 2027
+      birthMonth: 9
+      birthDay: 1
+      gender: male
+      locationId: shanghai
+      startingAge: 0
+      familyClass: middle
+      attrs:
+        health: 68
+        knowledge: 28
+        network: 24
+        spirit: 58
+        wealth: 44
+        family: 60
+      tags: [mar:single, loc:local, era:era-2027-2060]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 滨江算力运维工程师
+          education: 硕士
+          health: 76
+          alive: true
+          livingTogether: true
+          closeness: 68
+          support: 72
+          careBurden: none
+          familyClass: middle
+          educationAttitude: support
+          migrationAttitude: support
+        - relation: 母亲
+          job: 智慧社区教育协调员
+          education: 本科
+          health: 78
+          alive: true
+          livingTogether: true
+          closeness: 78
+          support: 74
+          careBurden: none
+          familyClass: middle
+          educationAttitude: support
+          migrationAttitude: neutral
+      personality: [好学沉静, 跨域]
+      note: 试炼 3-1：算力浪潮中的不可替代（未来推演）
+      seed: 202701
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_fut01_core
+        tier: core
+        title: 驾驭智能体
+        description: 转型人机编排师或创办独立工作室，并凝聚「算力协作密钥」
+        hint: 面对部门自动化重构潮，选择转型编排或单飞创业
+        failureTip: 在「部门被智能体接管」路口把握编排师或独立工作室路线，即可同步凝聚「算力协作密钥」。
+        conditions:
+          - op: any
+            args:
+              - { op: flagSet, flag: ft_ai_orchestrator }
+              - { op: flagSet, flag: ft_solo_studio }
+          - { op: hasRelic, relicId: relic_compute_key }
+      - id: star_fut01_balance
+        tier: balance
+        title: 第二曲线
+        description: 在百岁人生的中场节点勇敢重启新事业（ft_second_curve）
+        hint: 五十岁在百岁时代才刚过半，敢不敢清零重返课堂？
+        failureTip: 在「百岁人生的中场重启」选择重返课堂开启第二曲线即可点亮。
+        conditions:
+          - { op: flagSet, flag: ft_second_curve }
+      - id: star_fut01_hidden
+        tier: hidden
+        title: 智纪完满
+        description: 终局学识 ≥ 68、家底 ≥ 52，且留下记忆档案馆或手写告别长信
+        hint: 既有驾驭算力的底气，也为有限的生命留下庄重回响
+        failureTip: 终局前注意兼顾学识 ≥ 68 与家底 ≥ 52，并在晚年数字遗产节点留下正式告别。
+        conditions:
+          - { op: attrGte, attr: knowledge, value: 68 }
+          - { op: attrGte, attr: wealth, value: 52 }
+          - op: any
+            args:
+              - { op: flagSet, flag: ft_memory_beacon }
+              - { op: flagSet, flag: ft_handwritten_farewell }
+
+- kind: eraTrial
+  data:
+    id: trial_fut_02_chengdu
+    order: 9
+    chapterId: trial_ch_future
+    eraPackId: era-2027-2060
+    featuredStartId: start_2027_chengdu
+    code: "3-2"
+    yearLabel: "2027 · 成都（推演）"
+    locationLabel: 成都
+    title: 百岁慢城守望者
+    proposition: 【未来推演】在算法高速迭代的时代，守住活人的温度、长寿与真实告别。
+    introText: 2027 年秋的成都绿道社区（未来推演）。当一切皆可远程与复制，你选择用一辈子证明：面对面的温度最不可替代。
+    bgAsset: ./stage/future-2027-chengdu.jpg
+    difficulty: standard
+    rewindLimit: 2
+    isProjection: true
+    clearLabel: 活过 78 岁并走完未来推演一生
+    clearConditions:
+      - { op: ageGte, value: 78 }
+    start:
+      birthYear: 2027
+      birthMonth: 9
+      birthDay: 1
+      gender: female
+      locationId: chengdu
+      startingAge: 0
+      familyClass: modest
+      attrs:
+        health: 70
+        knowledge: 24
+        network: 24
+        spirit: 62
+        wealth: 36
+        family: 66
+      tags: [mar:single, loc:local, era:era-2027-2060]
+      flags: []
+      members:
+        - relation: 父亲
+          job: 远程架构顾问
+          education: 本科
+          health: 78
+          alive: true
+          livingTogether: true
+          closeness: 72
+          support: 68
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+        - relation: 母亲
+          job: 社区康养与手作主理
+          education: 大专
+          health: 80
+          alive: true
+          livingTogether: true
+          closeness: 82
+          support: 74
+          careBurden: none
+          familyClass: modest
+          educationAttitude: support
+          migrationAttitude: neutral
+      personality: [恋家, 细腻]
+      note: 试炼 3-2：百岁慢城守望者（未来推演）
+      seed: 202702
+      worldRules:
+        historyMode: on
+        projectionsEnabled: true
+        eventDensity: standard
+        luckBias: standard
+        resultTransparency: qualitative
+        videoQuality: standard
+        audio: on
+    starTargets:
+      - id: star_fut02_core
+        tier: core
+        title: 百岁温情
+        description: 活过 85 岁且终局亲情 ≥ 72
+        hint: 在绿道慢城养好身子骨，把耐心留给最亲近的人
+        failureTip: 善用流年「调养蓄势」延长健康寿命，并在择城与照护节点优先选择陪伴家人。
+        conditions:
+          - { op: ageGte, value: 85 }
+          - { op: attrGte, attr: family, value: 72 }
+      - id: star_fut02_balance
+        tier: balance
+        title: 活人温度
+        description: 终局心气 ≥ 70 且母亲或伴侣羁绊 ≥ 68
+        hint: 机器能代劳体力，却替代不了你握在手里的温度
+        failureTip: 照护老人与择城时选温暖陪伴，配合「走亲访友」把母亲或伴侣羁绊推高至 68 以上。
+        conditions:
+          - { op: attrGte, attr: spirit, value: 70 }
+          - op: any
+            args:
+              - { op: personBondGte, personId: mother, value: 68 }
+              - { op: personBondGte, personId: partner, value: 68 }
+      - id: star_fut02_hidden
+        tier: hidden
+        title: 亲笔句点
+        description: 扎根绿道社区主理空间，凝聚「绿道盖碗茶杯」并亲手写下告别长信
+        hint: 拒绝被完美复制，亲手在纸上为这一生画下滚烫的句点
+        failureTip: 青年选绿道社区主理人（ft_local_host），晚年婉拒数字分身、亲手写下三封长信（ft_handwritten_farewell）。
+        conditions:
+          - { op: flagSet, flag: ft_local_host }
+          - { op: hasRelic, relicId: relic_teacup_greenway }
+          - { op: flagSet, flag: ft_handwritten_farewell }

@@ -1,5 +1,5 @@
-import type { Condition, LifeState } from "@lifegame/schema";
-import { FAMILY_CLASS_LABELS, ATTR_LABELS } from "@lifegame/schema";
+import type { AttributionCategory, Condition, LifeState } from "@lifegame/schema";
+import { ATTR_KEYS, FAMILY_CLASS_LABELS, ATTR_LABELS } from "@lifegame/schema";
 import { computeAge } from "./time.js";
 import { tagLabel } from "./tags.js";
 
@@ -69,6 +69,22 @@ export function evaluateCondition(cond: Condition, state: LifeState): boolean {
     }
     case "eraPackIs":
       return state.eraPackId === cond.value;
+    case "hasRelic":
+      return (state.relicIds ?? []).includes(cond.relicId);
+    case "relicCountGte":
+      return (state.relicIds ?? []).length >= cond.value;
+    case "allAttrsGte":
+      return ATTR_KEYS.every((k) => (state.attrs[k] ?? 0) >= cond.value);
+    case "delayedTriggeredGte":
+      return (state.delayedTriggeredCount ?? 0) >= cond.value;
+    case "topAttributionIn": {
+      const totals = state.attributionTotals;
+      const ranked = (["era", "region", "family", "accumulation", "luck"] as AttributionCategory[])
+        .map((cat) => ({ cat, val: Math.abs(totals[cat] ?? 0) }))
+        .sort((a, b) => b.val - a.val);
+      const topTwo = ranked.slice(0, 2).map((x) => x.cat);
+      return cond.categories.some((c) => topTwo.includes(c));
+    }
   }
 }
 export function evaluateAll(conditions: Condition[] | undefined, state: LifeState): boolean {
@@ -117,6 +133,16 @@ export function explainCondition(cond: Condition, state: LifeState): string {
       return `需要亲友处于「${cond.status}」状态`;
     case "eraPackIs":
       return "仅限对应时代切片";
+    case "hasRelic":
+      return "需要拥有特定人生信物";
+    case "relicCountGte":
+      return `需要至少凝聚 ${cond.value} 枚人生信物`;
+    case "allAttrsGte":
+      return `需要六维底色全部 ≥ ${cond.value}`;
+    case "delayedTriggeredGte":
+      return `需要触发至少 ${cond.value} 次岁月回响`;
+    case "topAttributionIn":
+      return "需要指定归因进入人生前二主导权重";
     case "not":
       return "不满足排除条件";
     case "any":

@@ -1,14 +1,20 @@
 import type { AttrKey, Effects, LifeState } from "@lifegame/schema";
 import { ATTR_KEYS } from "@lifegame/schema";
 import { applyTagChanges } from "./tags.js";
-import { applyPersonUpdates } from "./people.js";
+import { applyPersonUpdates, type PersonBondDelta } from "./people.js";
 export function clampAttr(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 export function applyDirectEffects(
   state: LifeState,
   effects: Effects,
-): { delta: Partial<Record<AttrKey, number>>; newTags: string[]; newFlags: string[] } {
+  options: { protectPeopleNegative?: boolean } = {},
+): {
+  delta: Partial<Record<AttrKey, number>>;
+  newTags: string[];
+  newFlags: string[];
+  peopleDelta: PersonBondDelta[];
+} {
   const delta: Partial<Record<AttrKey, number>> = {};
   for (const key of ATTR_KEYS) {
     const raw = effects.add[key] ?? 0;
@@ -31,8 +37,9 @@ export function applyDirectEffects(
     }
   }
   state.flags = Array.from(flagSet).sort();
-  if (effects.updatePeople && effects.updatePeople.length > 0) {
-    applyPersonUpdates(state, effects.updatePeople);
-  }
-  return { delta, newTags: tagResult.added, newFlags };
+  const peopleDelta =
+    effects.updatePeople && effects.updatePeople.length > 0
+      ? applyPersonUpdates(state, effects.updatePeople, options.protectPeopleNegative)
+      : [];
+  return { delta, newTags: tagResult.added, newFlags, peopleDelta };
 }

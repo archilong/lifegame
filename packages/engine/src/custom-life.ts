@@ -17,6 +17,13 @@ export interface CreateCustomOptions {
   lifeMode?: "custom" | "career";
   careerLevelId?: string;
   eraPackId?: string;
+  featuredStartId?: string;
+  trialId?: string;
+}
+
+function extractEraPackFromTags(tags: string[]): string | undefined {
+  const found = tags.find((t) => t.startsWith("era:"));
+  return found ? found.slice(4) : undefined;
 }
 
 const CUSTOM_SETTLEMENT_MODS = {
@@ -128,9 +135,7 @@ export function createCustomLife(
 ): LifeSession {
   const config = structuredClone(rawConfig);
   const baseLocationId = config.customLocation?.baseLocationId ?? config.locationId;
-  const resolvedEraPackId =
-    opts.eraPackId ??
-    (config.tags.includes("era:era-1978-2026") ? "era-1978-2026" : undefined);
+  const resolvedEraPackId = opts.eraPackId ?? extractEraPackFromTags(config.tags);
   const session = createLife(
     content,
     {
@@ -140,12 +145,14 @@ export function createCustomLife(
       birthDay: config.birthDay,
       locationId: baseLocationId,
       eraPackId: resolvedEraPackId,
+      featuredStartId: opts.featuredStartId,
     },
     config.seed,
   );
   session.lifeMode = opts.lifeMode ?? "custom";
   session.careerLevelId = opts.careerLevelId;
   session.customConfig = config;
+  if (opts.trialId) session.state.trialId = opts.trialId;
 
   const st = session.state;
   st.baseLocationId = baseLocationId;
@@ -381,7 +388,7 @@ export function decodeFateCode(raw: string): DecodedFateCode | null {
       locationId: cfg.customLocation?.baseLocationId ?? cfg.locationId,
       gender: cfg.gender,
       seed: cfg.seed,
-      eraPackId: cfg.tags.includes("era:era-1978-2026") ? "era-1978-2026" : undefined,
+      eraPackId: extractEraPackFromTags(cfg.tags),
       customConfig: cfg,
     };
   }
