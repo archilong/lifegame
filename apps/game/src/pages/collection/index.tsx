@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import Taro from "@tarojs/taro";
-import type { CollectionData } from "@lifegame/schema";
+import type { ChallengeProgressData, CollectionData } from "@lifegame/schema";
+import { content, getAllRelics, getTrialProgress } from "../../services/game-service";
 import { loadCollection } from "../../services/storage";
 import { platformStorage } from "../../services/platform-storage";
 import { playSfx } from "../../services/sfx-service";
 
 type SavedRunItem = CollectionData["records"][number];
 type CityFilter = "all" | "wuhan" | "suzhou" | "shenyang" | "chengdu" | "shanghai" | "beijing";
-type ViewMode = "archive" | "compare" | "badges";
+type ViewMode = "archive" | "compare" | "relics" | "badges";
 
 const CITY_TABS: Array<{ key: CityFilter; label: string; startId?: string }> = [
   { key: "all", label: "全部" },
@@ -41,7 +42,11 @@ function getAttrPercent(run: SavedRunItem, category: string): number {
   return found ? found.percent : 20;
 }
 
-function computeEraBadges(runs: SavedRunItem[]): EraBadgeItem[] {
+function computeEraBadges(
+  runs: SavedRunItem[],
+  trialProgress: ChallengeProgressData | null,
+  unlockedRelicCount: number,
+): EraBadgeItem[] {
   const uniqueCities = new Set(runs.map((r) => r.record.initialInput.locationId));
   const eraKinds = new Set(
     runs.map((r) => {
@@ -51,13 +56,17 @@ function computeEraBadges(runs: SavedRunItem[]): EraBadgeItem[] {
       return "reform";
     }),
   );
-  const hasRepublic = eraKinds.has("republic");
-  const hasReform = eraKinds.has("reform");
-  const hasFuture = eraKinds.has("future");
-  const hasSelfLead = runs.some((r) => {
-    const top = r.card.portrait?.topAttributions?.[0];
-    return top?.category === "accumulation" || top?.category === "family";
-  });
+  const clearedTrials = trialProgress
+    ? Object.values(trialProgress.records).filter((r) => r.cleared).length
+    : 0;
+  const totalTrialStars = trialProgress
+    ? Object.values(trialProgress.records).reduce((s, r) => s + r.bestStars, 0)
+    : 0;
+  const anyFullStarChapter = trialProgress
+    ? content.trialChapters.some((ch) =>
+        ch.trialIds.every((tid) => (trialProgress.records[tid]?.bestStars ?? 0) >= 3),
+      )
+    : false;
 
   return [
     {
@@ -67,6 +76,38 @@ function computeEraBadges(runs: SavedRunItem[]): EraBadgeItem[] {
       desc: "完整走完第一段时代人生并收入档案",
       unlocked: runs.length >= 1,
       progressText: `${Math.min(runs.length, 1)}/1`,
+    },
+    {
+      id: "trial_first_clear",
+      seal: "试",
+      title: "试炼初捷",
+      desc: "在「时代闯关 · 命运试炼」中通关任意一关",
+      unlocked: clearedTrials >= 1,
+      progressText: `${Math.min(clearedTrials, 1)}/1 关`,
+    },
+    {
+      id: "trial_chapter_master",
+      seal: "印",
+      title: "一章满星",
+      desc: "在任意一个时代试炼章节中点亮全部朱砂星印",
+      unlocked: anyFullStarChapter,
+      progressText: anyFullStarChapter ? "已点亮" : `★ ${totalTrialStars}/27`,
+    },
+    {
+      id: "trial_all_clear",
+      seal: "破",
+      title: "全卷破局",
+      desc: "通关全部 9 大时代试炼关卡",
+      unlocked: clearedTrials >= content.eraTrials.length,
+      progressText: `${clearedTrials}/${content.eraTrials.length} 关`,
+    },
+    {
+      id: "relic_collector",
+      seal: "物",
+      title: "岁月行囊",
+      desc: "累计收集至少 6 枚不同的人生信物",
+      unlocked: unlockedRelicCount >= 6,
+      progressText: `${Math.min(unlockedRelicCount, 6)}/6 枚`,
     },
     {
       id: "dual_cities",
@@ -85,50 +126,19 @@ function computeEraBadges(runs: SavedRunItem[]): EraBadgeItem[] {
       progressText: `${Math.min(eraKinds.size, 2)}/2 卷`,
     },
     {
-      id: "era_republic",
-      seal: "民",
-      title: "民国风骨",
-      desc: "走完一段 1900–1948 民国卷人生",
-      unlocked: hasRepublic,
-      progressText: hasRepublic ? "已点亮" : "未点亮",
-    },
-    {
-      id: "era_reform",
-      seal: "潮",
-      title: "改开潮声",
-      desc: "走完一段 1962–1998 岁月长卷人生",
-      unlocked: hasReform,
-      progressText: hasReform ? "已点亮" : "未点亮",
-    },
-    {
       id: "era_future",
       seal: "智",
       title: "智纪行者",
       desc: "走完一段 2027+ 未来推演卷人生",
-      unlocked: hasFuture,
-      progressText: hasFuture ? "已点亮" : "未点亮",
-    },
-    {
-      id: "five_lives",
-      seal: "卷",
-      title: "岁月长卷",
-      desc: "累计收录五段不同轨迹的人生档案",
-      unlocked: runs.length >= 5,
-      progressText: `${Math.min(runs.length, 5)}/5 段`,
-    },
-    {
-      id: "steady_anchor",
-      seal: "守",
-      title: "守望归宿",
-      desc: "在任意人生中以个人积累或亲情家底为主导归因",
-      unlocked: hasSelfLead,
-      progressText: hasSelfLead ? "已点亮" : "未点亮",
+      unlocked: eraKinds.has("future"),
+      progressText: eraKinds.has("future") ? "已点亮" : "未点亮",
     },
   ];
 }
 
 export default function CollectionPage() {
   const [data, setData] = useState<CollectionData | null>(null);
+  const [trialProgress, setTrialProgress] = useState<ChallengeProgressData | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("archive");
   const [cityFilter, setCityFilter] = useState<CityFilter>("all");
   const [leftId, setLeftId] = useState<string>("");
@@ -137,6 +147,7 @@ export default function CollectionPage() {
   useEffect(() => {
     const col = loadCollection(platformStorage);
     setData(col);
+    setTrialProgress(getTrialProgress(platformStorage));
     if (col.records.length >= 2) {
       const first = col.records[0]!;
       const diffCity = col.records.find(
@@ -150,17 +161,22 @@ export default function CollectionPage() {
   }, []);
 
   const allRuns = data?.records ?? [];
+  const unlockedRelics = useMemo(() => new Set(data?.unlockedRelicIds ?? []), [data]);
+  const allRelics = useMemo(() => getAllRelics(), []);
+
   const filteredRuns = useMemo(() => {
     if (cityFilter === "all") return allRuns;
     return allRuns.filter((r) => r.record.initialInput.locationId === cityFilter);
   }, [allRuns, cityFilter]);
 
-  const badges = useMemo(() => computeEraBadges(allRuns), [allRuns]);
+  const badges = useMemo(
+    () => computeEraBadges(allRuns, trialProgress, unlockedRelics.size),
+    [allRuns, trialProgress, unlockedRelics.size],
+  );
   const unlockedBadgeCount = badges.filter((b) => b.unlocked).length;
 
   const leftRun = allRuns.find((r) => r.id === leftId) ?? allRuns[0] ?? null;
   const rightRun = allRuns.find((r) => r.id === rightId) ?? allRuns[1] ?? null;
-
   const activeTabMeta = CITY_TABS.find((t) => t.key === cityFilter);
 
   return (
@@ -180,13 +196,15 @@ export default function CollectionPage() {
             </button>
             <div className="setup-header__title">岁月图鉴</div>
             <div style={{ fontSize: 13, color: "#d5ab63" }}>
-              {viewMode === "badges"
-                ? `印记 ${unlockedBadgeCount}/${badges.length}`
-                : `共 ${allRuns.length} 段人生`}
+              {viewMode === "relics"
+                ? `信物 ${unlockedRelics.size}/${allRelics.length}`
+                : viewMode === "badges"
+                  ? `印记 ${unlockedBadgeCount}/${badges.length}`
+                  : `共 ${allRuns.length} 段人生`}
             </div>
           </div>
 
-          <div className="pair-switcher pair-switcher--3">
+          <div className="pair-switcher pair-switcher--4">
             <button
               type="button"
               className={`pair-tab ${viewMode === "archive" ? "pair-tab--active" : ""}`}
@@ -195,7 +213,7 @@ export default function CollectionPage() {
                 setViewMode("archive");
               }}
             >
-              人生档案库
+              档案库
             </button>
             <button
               type="button"
@@ -206,6 +224,16 @@ export default function CollectionPage() {
               }}
             >
               双卷对照
+            </button>
+            <button
+              type="button"
+              className={`pair-tab ${viewMode === "relics" ? "pair-tab--active" : ""}`}
+              onClick={() => {
+                playSfx("tap");
+                setViewMode("relics");
+              }}
+            >
+              信物图鉴
             </button>
             <button
               type="button"
@@ -243,7 +271,7 @@ export default function CollectionPage() {
                     <div className="person-row">
                       <div className="person-row__note">
                         {cityFilter === "all"
-                          ? "你还没有走完第一段人生，推开一扇年代之门开始记录吧。"
+                          ? "你还没有走完第一段人生，推开一扇年代之门或开启时代试炼吧。"
                           : `尚未体验 ${activeTabMeta?.label ?? ""} 的时代人生档案。`}
                       </div>
                       <button
@@ -267,17 +295,52 @@ export default function CollectionPage() {
                           <span className="person-bond-pill">{r.card.locationName}</span>
                         </div>
                         <div style={{ fontSize: 12, color: "#7a6a5a" }}>
-                          {r.card.birthDate} — {r.card.deathDate} · 共 {r.card.choiceCount} 次抉择
+                          {r.card.birthDate} — {r.card.deathDate} · 共 {r.card.choiceCount} 幕
+                          {(r.card.relicIds?.length ?? 0) > 0
+                            ? ` · 凝聚 ${r.card.relicIds!.length} 枚信物`
+                            : ""}
                         </div>
                         <div className="person-row__note">{r.card.epitaph}</div>
                       </div>
                     ))
                   )}
                 </>
+              ) : viewMode === "relics" ? (
+                <>
+                  <div className="person-row__note" style={{ marginBottom: 4 }}>
+                    16 枚跨时代「人生信物」：单局达成条件自动凝聚，在后续抉择中真实改写天平势能与结算收益。
+                  </div>
+                  <div className="badge-grid">
+                    {allRelics.map((relic) => {
+                      const got = unlockedRelics.has(relic.id);
+                      return (
+                        <div
+                          key={relic.id}
+                          className={`era-badge-card ${got ? "era-badge-card--unlocked" : ""}`}
+                        >
+                          <div className="era-badge-card__top">
+                            <div className="era-badge-seal">{relic.seal}</div>
+                            <span className="era-badge-progress">
+                              {got
+                                ? relic.rarity === "legend"
+                                  ? "传世"
+                                  : "已收录"
+                                : "未凝聚"}
+                            </span>
+                          </div>
+                          <div className="era-badge-title">{relic.name}</div>
+                          <div className="era-badge-desc">
+                            {got ? relic.effectSummary : `线索：${relic.unlockHint}`}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
               ) : viewMode === "badges" ? (
                 <>
                   <div className="person-row__note" style={{ marginBottom: 4 }}>
-                    克制记录你在不同时代卷与城池间走过的脚印，不打断局内沉浸体验。
+                    记录你在时代试炼、跨城对照与信物行囊中留下的岁月印记。
                   </div>
                   <div className="badge-grid">
                     {badges.map((b) => (

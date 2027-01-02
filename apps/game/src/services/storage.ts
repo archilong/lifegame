@@ -1,5 +1,12 @@
-import { CollectionDataSchema, LifeSessionSchema, type LifeMode } from "@lifegame/schema";
+import {
+  ChallengeProgressDataSchema,
+  CollectionDataSchema,
+  LifeSessionSchema,
+  type ChallengeProgressData,
+  type LifeMode,
+} from "@lifegame/schema";
 import type { CollectionData as Collection, LifeSession as Session } from "@lifegame/schema";
+import type { TrialSettlement } from "@lifegame/engine";
 export interface StorageAdapter {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -66,6 +73,8 @@ export function recordFinishedLife(storage: StorageAdapter, session: Session): C
     card,
   });
   if (!col.unlockedEndingIds.includes(card.endingId)) col.unlockedEndingIds.push(card.endingId);
+  const earnedRelics = session.state.relicIds ?? card.relicIds ?? [];
+  col.unlockedRelicIds = Array.from(new Set([...(col.unlockedRelicIds ?? []), ...earnedRelics]));
   const scIndex = col.startCards.findIndex(
     (s) => s.birthYear === birthYear && s.locationId === locationId,
   );
@@ -207,4 +216,66 @@ export function saveCampaignProgress(storage: StorageAdapter, progress: Campaign
 
 export function normalizeLifeMode(value?: string): LifeMode {
   return value === "career" ? "career" : "custom";
+}
+
+const TRIAL_PROGRESS_KEY = "lifegame:v4:trial-progress:v1";
+
+export function initialTrialProgress(defaultUnlockedIds: string[]): ChallengeProgressData {
+  return {
+    version: 1,
+    unlockedTrialIds: Array.from(new Set(defaultUnlockedIds)),
+    records: {},
+  };
+}
+
+export function loadTrialProgress(
+  storage: StorageAdapter,
+  defaultUnlockedIds: string[],
+): ChallengeProgressData {
+  try {
+    const raw = storage.getItem(TRIAL_PROGRESS_KEY);
+    if (!raw) return initialTrialProgress(defaultUnlockedIds);
+    const parsed = ChallengeProgressDataSchema.parse(JSON.parse(raw));
+    parsed.unlockedTrialIds = Array.from(
+      new Set([...defaultUnlockedIds, ...parsed.unlockedTrialIds]),
+    );
+    return parsed;
+  } catch {
+    return initialTrialProgress(defaultUnlockedIds);
+  }
+}
+
+export function saveTrialProgress(storage: StorageAdapter, data: ChallengeProgressData): void {
+  storage.setItem(TRIAL_PROGRESS_KEY, JSON.stringify(data));
+}
+
+export function recordTrialSettlement(
+  storage: StorageAdapter,
+  settlement: TrialSettlement,
+  defaultUnlockedIds: string[],
+  endingTitle?: string,
+): ChallengeProgressData {
+  const progress = loadTrialProgress(storage, defaultUnlockedIds);
+  const prev = progress.records[settlement.trialId];
+  const clearedNow = Boolean(prev?.cleared) || settlement.cleared;
+  const mergedStars = Array.from(
+    new Set([...(prev?.unlockedStarIds ?? []), ...settlement.unlockedStarIds]),
+  );
+  progress.records[settlement.trialId] = {
+    trialId: settlement.trialId,
+    cleared: clearedNow,
+    bestStars: Math.max(prev?.bestStars ?? 0, settlement.starsEarned, mergedStars.length),
+    unlockedStarIds: mergedStars,
+    bestEndingTitle: endingTitle ?? prev?.bestEndingTitle,
+    attempts: (prev?.attempts ?? 0) + 1,
+    clearedAt:
+      prev?.clearedAt ?? (settlement.cleared ? new Date().toISOString() : undefined),
+  };
+  if (clearedNow && settlement.nextTrialId) {
+    if (!progress.unlockedTrialIds.includes(settlement.nextTrialId)) {
+      progress.unlockedTrialIds.push(settlement.nextTrialId);
+    }
+  }
+  saveTrialProgress(storage, progress);
+  return progress;
 }

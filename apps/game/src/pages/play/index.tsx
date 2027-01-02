@@ -1,21 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Taro from "@tarojs/taro";
 import type {
+  AttrKey,
   KeyPerson,
+  LifeFocusId,
   LifeSession,
+  OutcomeTier,
   ResolutionResult,
+  ResolveStance,
   StageBeat,
   StageVisual,
 } from "@lifegame/schema";
+import { ATTR_KEYS, ATTR_LABELS } from "@lifegame/schema";
 import { StageViewport } from "../../components/StageViewport";
-import { ArchiveJournalModal } from "../../components/ArchiveJournalModal";
+import { ArchiveJournalModal, type JournalTabKey } from "../../components/ArchiveJournalModal";
 import {
   chooseAndAdvance,
+  commitLifeFocus,
   content,
   findChoiceIndexByMonth,
   getChoices,
+  getEraForecast,
+  getRelicById,
+  getTrialProgress,
+  getTrialSnapshot,
+  LIFE_FOCUS_OPTIONS,
   proceedNextChoice,
   rewindLifeToChoice,
+  shouldOfferLifeFocus,
 } from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession, saveSession } from "../../services/storage";
@@ -33,7 +45,24 @@ import {
   stopNarration,
 } from "../../services/narration-service";
 
-type StagePhase = "opening" | "situation" | "choosing" | "result";
+type StagePhase = "opening" | "situation" | "choosing" | "result" | "focus";
+
+const ATTR_SHORT: Record<AttrKey, string> = {
+  health: "健",
+  knowledge: "学",
+  network: "脉",
+  spirit: "气",
+  wealth: "财",
+  family: "亲",
+};
+
+const TIER_META: Record<OutcomeTier, { label: string; cls: string }> = {
+  triumph: { label: "破局大成", cls: "tier-badge--triumph" },
+  smooth: { label: "顺水行舟", cls: "tier-badge--smooth" },
+  scraping: { label: "勉力过关", cls: "tier-badge--scraping" },
+  costly: { label: "代价沉重", cls: "tier-badge--costly" },
+  twist: { label: "世事难料", cls: "tier-badge--twist" },
+};
 
 function seasonOfMonth(monthStr: string): string {
   const m = Number(monthStr.split("-")[1] ?? "6");
@@ -165,6 +194,7 @@ export default function PlayPage() {
   const [beats, setBeats] = useState<StageBeat[]>([]);
   const [beatIdx, setBeatIdx] = useState(0);
   const [typedLen, setTypedLen] = useState(0);
+  const [stance, setStance] = useState<ResolveStance>("steady");
   const [autoPlay, setAutoPlay] = useState(false);
   const [fastSpeed, setFastSpeed] = useState(false);
   const [muted, setMuted] = useState(isAudioMuted());
@@ -172,10 +202,27 @@ export default function PlayPage() {
   const [narrationOn, setNarrationOn] = useState(isNarrationEnabled());
   const [speaking, setSpeaking] = useState(false);
   const [lastResult, setLastResult] = useState<ResolutionResult | null>(null);
+  const [recentDelta, setRecentDelta] = useState<Partial<Record<AttrKey, number>>>({});
   const [activeStampIdx, setActiveStampIdx] = useState<number | null>(null);
+  const [activeRelicTip, setActiveRelicTip] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<{ kind: "relic" | "star" | "focus"; text: string } | null>(
+    null,
+  );
   const [showJournal, setShowJournal] = useState(false);
+  const [journalTab, setJournalTab] = useState<JournalTabKey | undefined>(undefined);
   const [showMenu, setShowMenu] = useState(false);
   const pendingEndedRef = useRef(false);
+  const pendingFocusRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const pushToast = useCallback((kind: "relic" | "star" | "focus", text: string) => {
+    setToastMsg({ kind, text });
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2800);
+  }, []);
 
   // 初始化会话并准备开篇动画或恢复当前处境
   useEffect(() => {
@@ -213,6 +260,11 @@ export default function PlayPage() {
     }
 
     if (!s.currentSituation) {
+      if (shouldOfferLifeFocus(s)) {
+        setSession({ ...s });
+        setPhase("focus");
+        return;
+      }
       const out = proceedNextChoice(platformStorage, s);
       if (out.ended) {
         Taro.redirectTo({ url: "/pages/lifecard/index" });
@@ -226,10 +278,10 @@ export default function PlayPage() {
     setTypedLen(0);
   }, []);
 
-  // 卸载页面时清理旁白语音
   useEffect(() => {
     return () => {
       stopNarration();
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -249,9 +301,9 @@ export default function PlayPage() {
     setBgmTheme(theme);
   }, [session, bgmOn, currentBeat?.visual?.emotion, session?.currentSituation?.sceneKey]);
 
-  // 旁白语音解说：每进入一句新节拍自动播报；进入抉择/打开浮层时优雅停止
+  // 旁白语音解说
   useEffect(() => {
-    if (phase === "choosing" || !currentBeat || showJournal || showMenu) {
+    if (phase === "choosing" || phase === "focus" || !currentBeat || showJournal || showMenu) {
       stopNarration();
       setSpeaking(false);
       return;
@@ -275,14 +327,14 @@ export default function PlayPage() {
     };
   }, [phase, currentBeat, narrationOn, fastSpeed, showJournal, showMenu]);
 
-  // 打字机逐字浮现效果
+  // 打字机逐字浮现
   useEffect(() => {
-    if (phase === "choosing" || !currentBeat) return;
+    if (phase === "choosing" || phase === "focus" || !currentBeat) return;
     if (typedLen === 0 && currentBeat.sfx) {
       playSfx(currentBeat.sfx);
     }
     if (typedLen >= fullText.length) return;
-    const stepMs = fastSpeed ? 15 : 30;
+    const stepMs = fastSpeed ? 14 : 28;
     const timer = window.setTimeout(() => {
       setTypedLen((prev) => Math.min(fullText.length, prev + 1));
     }, stepMs);
@@ -300,6 +352,7 @@ export default function PlayPage() {
     setSession({ ...s });
     setLastResult(null);
     setActiveStampIdx(null);
+    setStance("steady");
     setPhase("situation");
     setBeats(buildSituationBeats(s));
     setBeatIdx(0);
@@ -307,11 +360,11 @@ export default function PlayPage() {
   }, []);
 
   const handleAdvanceBeat = useCallback(() => {
-    if (!session || phase === "choosing" || showJournal || showMenu) return;
+    if (!session || phase === "choosing" || phase === "focus" || showJournal || showMenu) return;
     unlockAudio();
     setActiveStampIdx(null);
+    setActiveRelicTip(null);
 
-    // AVG 黄金两段手感：正在打字时点击立即补全整句
     if (!isTypingDone) {
       setTypedLen(fullText.length);
       return;
@@ -319,7 +372,6 @@ export default function PlayPage() {
 
     stopNarration();
 
-    // 若还有下一句节拍
     if (beatIdx + 1 < beats.length) {
       playSfx("paper");
       setBeatIdx((i) => i + 1);
@@ -327,19 +379,25 @@ export default function PlayPage() {
       return;
     }
 
-    // 当前阶段最后一个节拍播完，无缝切换下一态
     if (phase === "opening") {
       advanceNextSituation(session);
       return;
     }
     if (phase === "situation") {
       playSfx("tap");
+      setStance("steady");
       setPhase("choosing");
       return;
     }
     if (phase === "result") {
       if (pendingEndedRef.current || session.state.ended) {
         Taro.redirectTo({ url: "/pages/lifecard/index" });
+        return;
+      }
+      if (pendingFocusRef.current && shouldOfferLifeFocus(session)) {
+        pendingFocusRef.current = false;
+        playSfx("paper");
+        setPhase("focus");
         return;
       }
       advanceNextSituation(session);
@@ -356,9 +414,18 @@ export default function PlayPage() {
     advanceNextSituation,
   ]);
 
-  // 自动连播（剧集模式）或 autoAdvance 节拍自动推进（等待旁白读完后顺滑切句）
+  // 自动连播（剧集模式）
   useEffect(() => {
-    if (phase === "choosing" || !currentBeat || !isTypingDone || showJournal || showMenu) return;
+    if (
+      phase === "choosing" ||
+      phase === "focus" ||
+      !currentBeat ||
+      !isTypingDone ||
+      showJournal ||
+      showMenu
+    ) {
+      return;
+    }
     if (!autoPlay && !currentBeat.autoAdvance) return;
     if (narrationOn && speaking) return;
     const waitMs = narrationOn
@@ -367,7 +434,7 @@ export default function PlayPage() {
         ? Math.max(900, currentBeat.durationMs - fullText.length * 20)
         : fastSpeed
           ? 1100
-          : 1850;
+          : 1800;
     const timer = window.setTimeout(() => {
       handleAdvanceBeat();
     }, waitMs);
@@ -388,26 +455,125 @@ export default function PlayPage() {
 
   const choices = useMemo(() => {
     if (!session || phase !== "choosing") return [];
-    return getChoices(session);
+    return getChoices(session, stance);
+  }, [session, phase, stance]);
+
+  const forecastItems = useMemo(() => {
+    if (!session || phase !== "focus") return [];
+    return getEraForecast(session);
   }, [session, phase]);
 
-  const handleChoose = (actionId: string) => {
-    if (!session) return;
-    unlockAudio();
-    stopNarration();
-    playSfx("stamp");
-    const { result, ended } = chooseAndAdvance(platformStorage, session, actionId);
-    getSessionHolder().__lifegameSession = session;
-    pendingEndedRef.current = ended;
-    setSession({ ...session });
-    setLastResult(result);
-    setActiveStampIdx(null);
-    const resBeats = buildResultBeats(session, result);
-    setPhase("result");
-    setBeats(resBeats);
-    setBeatIdx(0);
-    setTypedLen(0);
-  };
+  const handleChoose = useCallback(
+    (actionId: string) => {
+      if (!session) return;
+      unlockAudio();
+      stopNarration();
+      const effectiveStance: ResolveStance =
+        stance === "all_in" && (session.state.resolveChips ?? 0) < 1 ? "steady" : stance;
+      const { result, ended, offerFocus } = chooseAndAdvance(
+        platformStorage,
+        session,
+        actionId,
+        effectiveStance,
+      );
+      getSessionHolder().__lifegameSession = session;
+      pendingEndedRef.current = ended;
+      pendingFocusRef.current = offerFocus;
+
+      if (result.outcomeTier === "triumph") playSfx("triumph");
+      else if (result.outcomeTier === "costly") playSfx("costly");
+      else playSfx("stamp");
+
+      if (result.newlyUnlockedStarIds && result.newlyUnlockedStarIds.length > 0) {
+        const snap = getTrialSnapshot(session);
+        const st = snap?.trial.starTargets.find((t) => t.id === result.newlyUnlockedStarIds![0]);
+        playSfx("star");
+        pushToast("star", `★ 点亮星印：${st?.title ?? "时代破局"}`);
+      } else if (result.newlyEarnedRelicIds && result.newlyEarnedRelicIds.length > 0) {
+        const relic = getRelicById(result.newlyEarnedRelicIds[0]!);
+        playSfx("relic");
+        pushToast("relic", `✦ 凝聚人生信物：${relic?.name ?? "岁月遗珍"}`);
+      }
+
+      setSession({ ...session });
+      setLastResult(result);
+      setRecentDelta(result.finalDelta as Partial<Record<AttrKey, number>>);
+      setActiveStampIdx(null);
+      setActiveRelicTip(null);
+      setStance("steady");
+      const resBeats = buildResultBeats(session, result);
+      setPhase("result");
+      setBeats(resBeats);
+      setBeatIdx(0);
+      setTypedLen(0);
+    },
+    [session, stance, pushToast],
+  );
+
+  const handleSelectFocus = useCallback(
+    (focusId: LifeFocusId) => {
+      if (!session) return;
+      unlockAudio();
+      playSfx("focus");
+      const outcome = commitLifeFocus(platformStorage, session, focusId);
+      getSessionHolder().__lifegameSession = session;
+      setRecentDelta(outcome.delta);
+      if (outcome.newlyUnlockedStarIds.length > 0) {
+        const snap = getTrialSnapshot(session);
+        const st = snap?.trial.starTargets.find((t) => t.id === outcome.newlyUnlockedStarIds[0]);
+        playSfx("star");
+        pushToast("star", `★ 点亮星印：${st?.title ?? "时代破局"}`);
+      } else if (outcome.newlyEarnedRelicIds.length > 0) {
+        const relic = getRelicById(outcome.newlyEarnedRelicIds[0]!);
+        playSfx("relic");
+        pushToast("relic", `✦ 凝聚人生信物：${relic?.name ?? "岁月遗珍"}`);
+      } else {
+        pushToast(
+          "focus",
+          `${outcome.title}${outcome.chipsGained > 0 ? " · 破局筹码 +1" : ""}`,
+        );
+      }
+      advanceNextSituation(session);
+    },
+    [session, pushToast, advanceNextSituation],
+  );
+
+  // 桌面端快捷键：Space/Enter 推进对话，1-4 选抉择/流年筹谋，Q/W/E 切换姿态
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (showJournal || showMenu || !session) return;
+      if (e.key === " " || e.key === "Enter") {
+        if (phase === "opening" || phase === "situation" || phase === "result") {
+          e.preventDefault();
+          handleAdvanceBeat();
+        }
+        return;
+      }
+      if (phase === "choosing") {
+        if (e.key === "q" || e.key === "Q") {
+          setStance("hedge");
+          playSfx("tap");
+        } else if (e.key === "w" || e.key === "W") {
+          setStance("steady");
+          playSfx("tap");
+        } else if (e.key === "e" || e.key === "E") {
+          if ((session.state.resolveChips ?? 0) > 0) {
+            setStance("all_in");
+            playSfx("gamble");
+          }
+        } else if (["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const opt = choices[idx];
+          if (opt && opt.available) handleChoose(opt.action.id);
+        }
+      } else if (phase === "focus" && ["1", "2", "3", "4"].includes(e.key)) {
+        const opt = LIFE_FOCUS_OPTIONS[Number(e.key) - 1];
+        if (opt) handleSelectFocus(opt.id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showJournal, showMenu, session, phase, choices, handleAdvanceBeat, handleChoose, handleSelectFocus]);
 
   if (!session) return null;
 
@@ -424,6 +590,38 @@ export default function PlayPage() {
     content.locations.find((l) => l.id === session.state.locationId)?.name ??
     session.state.locationId;
   const stamps = phase === "result" ? lastResult?.topStamps ?? [] : [];
+  const resolveChips = session.state.resolveChips ?? 2;
+  const maxResolveChips = session.state.maxResolveChips ?? 3;
+  const relicIds = session.state.relicIds ?? [];
+  const trialSnap = getTrialSnapshot(session);
+  const activeWorldEvent =
+    session.state.activeEventIds.length > 0
+      ? content.worldEvents.find(
+          (w) => w.id === session.state.activeEventIds[session.state.activeEventIds.length - 1],
+        )
+      : null;
+
+  // 试炼回溯剩余次数判定
+  const trialProgress = session.state.trialId ? getTrialProgress(platformStorage) : null;
+  const trialClearedEver = Boolean(
+    session.state.trialId && trialProgress?.records[session.state.trialId]?.cleared,
+  );
+  const trialRewindLimit = trialSnap?.trial.rewindLimit ?? 2;
+  const trialRewindsUsed = session.state.trialRewindsUsed ?? 0;
+  const canRewindNow =
+    !session.state.trialId || trialClearedEver || trialRewindsUsed < trialRewindLimit;
+  const rewindRemainingText = session.state.trialId
+    ? trialClearedEver
+      ? "本关已通关 · 时光回溯不限次"
+      : `本局时光回溯剩余 ${Math.max(0, trialRewindLimit - trialRewindsUsed)} / ${trialRewindLimit} 次`
+    : undefined;
+
+  const deltaEntries =
+    phase === "result" && lastResult
+      ? ATTR_KEYS.map((k) => ({ key: k, val: lastResult.finalDelta[k] ?? 0 })).filter(
+          (x) => x.val !== 0,
+        )
+      : [];
 
   return (
     <div className="stage-shell">
@@ -431,27 +629,44 @@ export default function PlayPage() {
         {/* 满屏竖幅视觉舞台 */}
         <StageViewport
           visual={currentVisual}
-          dimmed={phase === "choosing"}
+          dimmed={phase === "choosing" || phase === "focus"}
           actor={stageActor}
           actorLabelFallback={currentBeat?.speaker}
         />
 
         {/* 顶部透明浮层 HUD */}
         <div className="play-hud">
-          <button
-            type="button"
-            className="hud-pill"
-            onClick={() => {
-              playSfx("paper");
-              setShowJournal(true);
-            }}
-          >
-            档案
-          </button>
+          <div className="hud-left">
+            <button
+              type="button"
+              className="hud-pill"
+              onClick={() => {
+                playSfx("paper");
+                setJournalTab(undefined);
+                setShowJournal(true);
+              }}
+            >
+              档案
+            </button>
+            {trialSnap && (
+              <button
+                type="button"
+                className="hud-pill hud-pill--trial"
+                onClick={() => {
+                  playSfx("tap");
+                  setJournalTab("trial");
+                  setShowJournal(true);
+                }}
+              >
+                ★ {trialSnap.starsEarned}/3
+              </button>
+            )}
+          </div>
 
           <div className="hud-center">
-            {yearNum}·{seasonOfMonth(session.state.currentMonth)} · {session.state.age}岁 ·{" "}
-            {cityLabel}
+            {trialSnap
+              ? `${yearNum}·${seasonOfMonth(session.state.currentMonth)} · ${session.state.age}岁`
+              : `${yearNum}·${seasonOfMonth(session.state.currentMonth)} · ${session.state.age}岁 · ${cityLabel}`}
           </div>
 
           <div className="hud-right">
@@ -478,8 +693,124 @@ export default function PlayPage() {
           </div>
         </div>
 
+        {/* v4 紧凑生命脉搏条 + 破局筹码 + 信物栏 + 时代风向电报 */}
+        <div className="vitality-strip">
+          <div className="vitality-attrs">
+            {ATTR_KEYS.map((key) => {
+              const val = Math.round(session.state.attrs[key] ?? 50);
+              const d = recentDelta[key] ?? 0;
+              const low = key === "health" && val <= 30;
+              return (
+                <div
+                  key={key}
+                  className={`vital-cell ${low ? "vital-cell--warn" : ""}`}
+                  title={`${ATTR_LABELS[key]} ${val}`}
+                >
+                  <div className="vital-cell__top">
+                    <span className="vital-cell__label">{ATTR_SHORT[key]}</span>
+                    <span className="vital-cell__val">{val}</span>
+                    {d !== 0 && (
+                      <span className={`vital-cell__delta ${d > 0 ? "is-pos" : "is-neg"}`}>
+                        {d > 0 ? `+${d}` : d}
+                      </span>
+                    )}
+                  </div>
+                  <div className="vital-cell__bar">
+                    <div
+                      className={`vital-cell__fill vital-cell__fill--${key}`}
+                      style={{ width: `${Math.max(4, Math.min(100, val))}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="vitality-meta-row">
+            <div className="chips-indicator" title="破局筹码：用于抉择时开启「咬牙押注」">
+              <span className="chips-indicator__label">筹码</span>
+              {Array.from({ length: maxResolveChips }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`chip-gem ${i < resolveChips ? "chip-gem--lit" : ""}`}
+                >
+                  ◆
+                </span>
+              ))}
+            </div>
+
+            {relicIds.length > 0 ? (
+              <div className="relic-mini-strip">
+                {relicIds.slice(0, 5).map((rid) => {
+                  const r = getRelicById(rid);
+                  if (!r) return null;
+                  return (
+                    <button
+                      key={rid}
+                      type="button"
+                      className="relic-mini-seal"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playSfx("tap");
+                        setActiveRelicTip((prev) => (prev === rid ? null : rid));
+                      }}
+                    >
+                      {r.seal}
+                    </button>
+                  );
+                })}
+                {relicIds.length > 5 && (
+                  <button
+                    type="button"
+                    className="relic-mini-seal relic-mini-seal--more"
+                    onClick={() => {
+                      setJournalTab("relics");
+                      setShowJournal(true);
+                    }}
+                  >
+                    +{relicIds.length - 5}
+                  </button>
+                )}
+              </div>
+            ) : activeWorldEvent ? (
+              <div className="era-wind-pill">
+                风向 · {activeWorldEvent.name}
+              </div>
+            ) : (
+              <div className="era-wind-pill">行囊待启</div>
+            )}
+          </div>
+
+          {activeRelicTip && (() => {
+            const relic = getRelicById(activeRelicTip);
+            if (!relic) return null;
+            return (
+              <div
+                className="relic-quick-tip"
+                onClick={() => setActiveRelicTip(null)}
+              >
+                <strong>{relic.name}：</strong>
+                {relic.effectSummary}
+              </div>
+            );
+          })()}
+
+          {activeWorldEvent && relicIds.length > 0 && (
+            <div className="era-ticker-bar">
+              <span>📻 时代风向：{activeWorldEvent.name}</span>
+            </div>
+          )}
+        </div>
+
+        {/* 非阻塞金边落章横幅（新信物 / 新星印 / 筹谋反馈） */}
+        {toastMsg && (
+          <div className={`stage-toast stage-toast--${toastMsg.kind}`}>
+            {toastMsg.text}
+          </div>
+        )}
+
         {/* 底部对话/旁白解说窗（opening / situation / result） */}
-        {phase !== "choosing" && currentBeat && (
+        {phase !== "choosing" && phase !== "focus" && currentBeat && (
           <div className="dialogue-dock" onClick={handleAdvanceBeat}>
             <div className="dialogue-top-row">
               <div className="speaker-wrap">
@@ -489,6 +820,11 @@ export default function PlayPage() {
                       ? "岁月落笔"
                       : session.currentSituation?.title ?? "时代开篇")}
                 </div>
+                {phase === "result" && lastResult?.outcomeTier && (
+                  <span className={`tier-badge ${TIER_META[lastResult.outcomeTier].cls}`}>
+                    {TIER_META[lastResult.outcomeTier].label}
+                  </span>
+                )}
                 {narrationOn && speaking && (
                   <span className="voice-badge">
                     <span className="voice-bars">
@@ -500,14 +836,51 @@ export default function PlayPage() {
                   </span>
                 )}
               </div>
-              <span style={{ fontSize: 13, color: "rgba(246,239,227,0.65)" }}>
+              <span style={{ fontSize: 12.5, color: "rgba(246,239,227,0.65)" }}>
                 {phase === "opening"
                   ? "入场开篇"
                   : phase === "result"
-                    ? "岁月落章"
+                    ? lastResult?.stance === "all_in"
+                      ? "破釜落章"
+                      : lastResult?.stance === "hedge"
+                        ? "藏锋落章"
+                        : "岁月落章"
                     : `${beatIdx + 1} / ${beats.length}`}
               </span>
             </div>
+
+            {/* 结果态浮动数值/羁绊变动胶囊 */}
+            {phase === "result" && (deltaEntries.length > 0 || (lastResult?.peopleDelta?.length ?? 0) > 0) && (
+              <div className="delta-pills-row">
+                {deltaEntries.map((item) => (
+                  <span
+                    key={item.key}
+                    className={`delta-pill ${item.val > 0 ? "delta-pill--pos" : "delta-pill--neg"}`}
+                  >
+                    {ATTR_LABELS[item.key]} {item.val > 0 ? `+${item.val}` : item.val}
+                  </span>
+                ))}
+                {(lastResult?.peopleDelta ?? []).map((pd) => (
+                  <span
+                    key={pd.id}
+                    className={`delta-pill ${pd.bondDelta > 0 ? "delta-pill--bond" : "delta-pill--neg"}`}
+                  >
+                    {pd.role}羁绊 {pd.bondDelta > 0 ? `+${pd.bondDelta}` : pd.bondDelta}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* 结果态触发的信物高光 */}
+            {phase === "result" && lastResult?.triggeredRelics && lastResult.triggeredRelics.length > 0 && (
+              <div className="relic-trigger-strip">
+                {lastResult.triggeredRelics.slice(0, 2).map((tr, i) => (
+                  <span key={`${tr.id}-${i}`} className="relic-trigger-pill">
+                    <b>{tr.seal}</b> {tr.effectNote}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {stamps.length > 0 && (
               <div className="stamps-row" onClick={(e) => e.stopPropagation()}>
@@ -547,7 +920,7 @@ export default function PlayPage() {
             <div className="dialogue-footer">
               <span>
                 {stamps.length > 0
-                  ? "点击印章查看命运因果"
+                  ? "点击印章可看因果 · 轻点任意处继续"
                   : narrationOn
                     ? "旁白解说已开启 · 轻点任意处继续"
                     : "轻点任意处继续"}
@@ -557,20 +930,64 @@ export default function PlayPage() {
           </div>
         )}
 
-        {/* 原地平滑切换：竖屏单列大热区抉择区 */}
+        {/* v4 命运天平抉择区：姿态切换条 + 动态胜算徽标 */}
         {phase === "choosing" && session.currentSituation && (
-          <div className="choice-dock">
+          <div className={`choice-dock ${stance === "all_in" ? "choice-dock--allin" : ""}`}>
             <div className="choice-anchor">
               <span>▍{session.currentSituation.title}</span>
-              <span style={{ fontSize: 13, color: "rgba(246,239,227,0.72)" }}>请做出抉择</span>
+              <span style={{ fontSize: 12.5, color: "rgba(246,239,227,0.72)" }}>
+                先定姿态 · 再落子
+              </span>
             </div>
+
+            {/* 三态抉择姿态条 */}
+            <div className="stance-bar">
+              <button
+                type="button"
+                className={`stance-btn ${stance === "hedge" ? "stance-btn--hedge" : ""}`}
+                onClick={() => {
+                  playSfx("tap");
+                  setStance("hedge");
+                }}
+              >
+                <span className="stance-btn__title">藏锋守拙</span>
+                <span className="stance-btn__sub">减损40%·护亲情</span>
+              </button>
+              <button
+                type="button"
+                className={`stance-btn ${stance === "steady" ? "stance-btn--steady" : ""}`}
+                onClick={() => {
+                  playSfx("tap");
+                  setStance("steady");
+                }}
+              >
+                <span className="stance-btn__title">顺势而为</span>
+                <span className="stance-btn__sub">标准态势</span>
+              </button>
+              <button
+                type="button"
+                disabled={resolveChips < 1}
+                className={`stance-btn ${stance === "all_in" ? "stance-btn--allin" : ""}`}
+                onClick={() => {
+                  if (resolveChips < 1) return;
+                  playSfx("gamble");
+                  setStance("all_in");
+                }}
+              >
+                <span className="stance-btn__title">🔥 咬牙押注</span>
+                <span className="stance-btn__sub">
+                  {resolveChips > 0 ? `耗1筹码·收益+35%` : "筹码耗尽(调养恢复)"}
+                </span>
+              </button>
+            </div>
+
             <div className="choice-grid">
               {choices.map((opt) => (
                 <button
                   key={opt.action.id}
                   type="button"
                   disabled={!opt.available}
-                  className={`choice-card ${opt.unlockBadge && opt.available ? "choice-card--unlock" : ""}`}
+                  className={`choice-card ${opt.unlockBadge && opt.available ? "choice-card--unlock" : ""} ${stance === "all_in" && opt.available ? "choice-card--gamble" : ""}`}
                   onClick={() => handleChoose(opt.action.id)}
                 >
                   <div className="choice-card__top">
@@ -581,6 +998,28 @@ export default function PlayPage() {
                     )}
                     <span>{opt.action.label}</span>
                   </div>
+
+                  {opt.available && opt.odds && (
+                    <div className="choice-meta-row">
+                      <span className={`odds-pill odds-pill--${opt.odds.tone}`}>
+                        {opt.odds.label}
+                      </span>
+                      {opt.odds.focusAttrLabels.length > 0 && (
+                        <span className="choice-attr-cue">
+                          关涉：{opt.odds.focusAttrLabels.join("·")}
+                        </span>
+                      )}
+                      {opt.odds.activeRelicNames.length > 0 && (
+                        <span className="choice-relic-cue">
+                          ✦ {opt.odds.activeRelicNames[0]}
+                        </span>
+                      )}
+                      {opt.costLabels.length > 0 && (
+                        <span className="choice-cost-cue">{opt.costLabels[0]}</span>
+                      )}
+                    </div>
+                  )}
+
                   {!opt.available && opt.unavailableReason && (
                     <div className="choice-reason">暂不可选：{opt.unavailableReason}</div>
                   )}
@@ -590,22 +1029,91 @@ export default function PlayPage() {
           </div>
         )}
 
+        {/* v4 流年筹谋幕间策略界面 */}
+        {phase === "focus" && (
+          <div className="focus-dock">
+            <div className="focus-dock__head">
+              <div>
+                <div className="focus-dock__kicker">岁序流转 · 流年筹谋</div>
+                <div className="focus-dock__title">未来数年，你打算把心力押在哪里？</div>
+              </div>
+              <span className="focus-chip-pill">
+                筹码 ◆ {resolveChips}/{maxResolveChips}
+              </span>
+            </div>
+
+            {forecastItems.length > 0 ? (
+              <div className="forecast-box">
+                <div className="forecast-box__title">📻 未来五年时代风向预告</div>
+                {forecastItems.map((f) => (
+                  <div key={f.id} className="forecast-item">
+                    <div className="forecast-item__head">
+                      <strong>
+                        {f.year} · {f.name}
+                        {f.isProjection ? "（推演）" : ""}
+                      </strong>
+                    </div>
+                    <div className="forecast-item__hint">{f.tacticalHint}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="forecast-box">
+                <div className="forecast-box__title">📜 岁月静流期</div>
+                <div className="forecast-item__hint">
+                  眼下未见剧烈大浪，正好借这段光阴补齐短板、攒足家底或养回破局筹码。
+                </div>
+              </div>
+            )}
+
+            <div className="focus-grid">
+              {LIFE_FOCUS_OPTIONS.map((opt) => {
+                const needRest =
+                  opt.id === "rest" &&
+                  (resolveChips < maxResolveChips || session.state.attrs.health < 45);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`focus-card ${needRest ? "focus-card--highlight" : ""}`}
+                    onClick={() => handleSelectFocus(opt.id)}
+                  >
+                    <div className="focus-card__top">
+                      <span className="focus-card__badge">{opt.badge}</span>
+                      <span className="focus-card__title">{opt.title}</span>
+                    </div>
+                    <div className="focus-card__sub">{opt.subtitle}</div>
+                    <div className="focus-card__effect">{opt.effectText}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* 档案手账浮层 */}
         {showJournal && (
           <ArchiveJournalModal
             session={session}
+            initialTab={journalTab}
+            canRewind={canRewindNow}
+            rewindRemainingText={rewindRemainingText}
             onClose={() => setShowJournal(false)}
             onRewindToMonth={(monthStr) => {
+              if (!canRewindNow) return;
               stopNarration();
               playSfx("chime");
               const targetIdx = findChoiceIndexByMonth(session, monthStr);
               const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
               getSessionHolder().__lifegameSession = rewound;
               pendingEndedRef.current = false;
+              pendingFocusRef.current = false;
               setShowJournal(false);
               setSession({ ...rewound });
               setLastResult(null);
+              setRecentDelta({});
               setActiveStampIdx(null);
+              setStance("steady");
               setPhase("situation");
               setBeats(buildSituationBeats(rewound));
               setBeatIdx(0);

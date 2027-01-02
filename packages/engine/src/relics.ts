@@ -36,13 +36,14 @@ export const RELIC_CATALOG: readonly RelicDef[] = [
     rarity: "common",
     flavor: "边角起毛的借阅卡，记录着无数个在台灯下咬牙翻页的深夜。",
     effectSummary: "学识抉择势能 +1.4；每次获得学识额外 +2",
-    unlockHint: "学识达到 55 或走上求学/新学之路",
+    unlockHint: "十岁后走上求学/新学之路或学识达到 55",
     relatedAttrs: ["knowledge"],
     checkUnlock: (s) =>
       s.attrs.knowledge >= 55 ||
-      s.flags.includes("academic_path") ||
-      s.flags.includes("rep_new_school") ||
-      s.flags.includes("early_reader"),
+      (s.age >= 10 &&
+        (s.flags.includes("academic_path") ||
+          s.flags.includes("rep_new_school") ||
+          s.flags.includes("early_reader"))),
   },
   {
     id: "relic_abacus",
@@ -69,11 +70,12 @@ export const RELIC_CATALOG: readonly RelicDef[] = [
     rarity: "rare",
     flavor: "细密针脚缝着家里最朴素的牵挂，风再紧，心里总留着一处热乎。",
     effectSummary: "单局一次：遭遇「代价沉重」时自动护住心气并恢复 +6 心气",
-    unlockHint: "母亲羁绊达到 62 或亲情达到 68",
+    unlockHint: "年满 14 岁且母亲羁绊达到 72 或亲情达到 70",
     relatedAttrs: ["family", "spirit"],
     checkUnlock: (s) =>
-      s.attrs.family >= 68 ||
-      (s.people ?? []).some((p) => p.id === "mother" && p.bondScore >= 62),
+      s.age >= 14 &&
+      (s.attrs.family >= 70 ||
+        (s.people ?? []).some((p) => p.id === "mother" && p.bondScore >= 72)),
   },
   {
     id: "relic_friend_card",

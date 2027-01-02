@@ -6,7 +6,7 @@ import { chromium } from "playwright-core";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, "../../apps/game/dist");
-const shotDir = path.resolve(__dirname, "../reports/screenshots-v3-portrait");
+const shotDir = path.resolve(__dirname, "../reports/screenshots-v4-portrait");
 mkdirSync(shotDir, { recursive: true });
 
 const MIME: Record<string, string> = {
@@ -39,6 +39,32 @@ const server = http.createServer((req, res) => {
   res.end(readFileSync(filePath));
 });
 
+async function advanceUntil(
+  page: import("playwright-core").Page,
+  selector: string,
+  maxClicks = 22,
+) {
+  for (let i = 0; i < maxClicks; i++) {
+    if (
+      await page
+        .locator(selector)
+        .isVisible()
+        .catch(() => false)
+    ) {
+      return true;
+    }
+    const dock = page.locator(".dialogue-dock");
+    if (await dock.isVisible().catch(() => false)) {
+      await dock.click();
+    }
+    await page.waitForTimeout(150);
+  }
+  return page
+    .locator(selector)
+    .isVisible()
+    .catch(() => false);
+}
+
 async function run() {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
   const addr = server.address();
@@ -63,66 +89,79 @@ async function run() {
 
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: path.join(shotDir, "01-portrait-home.png") });
+  await page.screenshot({ path: path.join(shotDir, "01-v4-home.png") });
 
   const homeOverflow = await page.evaluate(
     () => document.documentElement.scrollHeight > window.innerHeight + 2,
   );
 
-  // 点击「开启一段人生」进入竖版对照开局页
-  await page.getByText("开启一段人生").click();
+  // 1. 进入时代闯关地图页
+  await page.getByText("时代闯关 · 命运试炼").click();
   await page.waitForTimeout(450);
-  await page.screenshot({ path: path.join(shotDir, "02-portrait-setup.png") });
+  await page.screenshot({ path: path.join(shotDir, "02-v4-campaign.png") });
 
-  // 点击「推开这一年的门」进入入场动画与竖版主舞台
-  await page.getByText("推开这一年的门").click();
+  // 2. 点击第一关「石库门立身」打开试炼卷宗
+  await page.locator(".trial-card__title", { hasText: "石库门立身" }).click();
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: path.join(shotDir, "03-v4-trial-dossier.png") });
+
+  // 3. 接下命运进入竖屏舞台
+  await page.getByText("接下这份命运 · 开启试炼").click();
   await page.waitForTimeout(550);
-  await page.screenshot({ path: path.join(shotDir, "03-portrait-opening.png") });
 
-  // 推进开篇节拍与处境对话直至单列抉择区出现
-  for (let i = 0; i < 16; i++) {
-    const choiceVisible = await page
-      .locator(".choice-dock")
-      .isVisible()
-      .catch(() => false);
-    if (choiceVisible) break;
-    const dock = page.locator(".dialogue-dock");
-    if (await dock.isVisible().catch(() => false)) {
-      await dock.click();
-    }
-    await page.waitForTimeout(160);
-  }
+  // 推进开篇与第一幕处境，直至命运天平抉择区出现
+  const choiceOk = await advanceUntil(page, ".choice-dock", 24);
+  if (!choiceOk) throw new Error("Choice dock did not appear on trial 1-1");
+
+  // 切换为「咬牙押注」姿态，验证动态胜算与火焰发光态
+  await page.getByText("🔥 咬牙押注").click();
   await page.waitForTimeout(250);
-  await page.screenshot({ path: path.join(shotDir, "04-portrait-choices.png") });
+  await page.screenshot({ path: path.join(shotDir, "04-v4-choices-allin.png") });
 
-  // 做出第一个可用选择，查看结果态与归因印章
-  const firstEnabledChoice = page.locator(".choice-card:not([disabled])").first();
-  await firstEnabledChoice.click();
+  // 做出第 1 次押注选择，查看结果态（档位印章 + 浮动数值胶囊 + 归因印章）
+  await page.locator(".choice-card:not([disabled])").first().click();
   await page.waitForTimeout(500);
-  const dockAfter = page.locator(".dialogue-dock");
-  if (await dockAfter.isVisible().catch(() => false)) {
-    await dockAfter.click();
-    await page.waitForTimeout(200);
+  const dockAfter1 = page.locator(".dialogue-dock");
+  if (await dockAfter1.isVisible().catch(() => false)) {
+    await dockAfter1.click();
+    await page.waitForTimeout(220);
   }
-  await page.screenshot({ path: path.join(shotDir, "05-portrait-result.png") });
+  await page.screenshot({ path: path.join(shotDir, "05-v4-result-scale.png") });
 
-  // 打开左上「档案」查看竖版单页手账
+  // 继续推进并完成第 2 次抉择，触发「流年筹谋」幕间策略界面
+  const choice2Ok = await advanceUntil(page, ".choice-dock", 20);
+  if (!choice2Ok) throw new Error("Second choice dock did not appear");
+  await page.locator(".choice-card:not([disabled])").first().click();
+  await page.waitForTimeout(350);
+
+  const focusOk = await advanceUntil(page, ".focus-dock", 20);
+  if (!focusOk) throw new Error("Life focus dock did not appear after 2nd choice");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(shotDir, "06-v4-life-focus.png") });
+
+  // 选择一次「灯下苦读」流年筹谋并推进到第 3 幕
+  await page.getByText("灯下苦读").click();
+  await page.waitForTimeout(500);
+
+  // 打开手账验证试炼目标与信物行囊
   await page.getByText("档案", { exact: true }).click();
   await page.waitForTimeout(350);
-  await page.screenshot({ path: path.join(shotDir, "06-portrait-journal.png") });
+  await page.screenshot({ path: path.join(shotDir, "07-v4-journal.png") });
 
   await browser.close();
   server.close();
 
   console.log(
     JSON.stringify({
-      ok: pageErrors.length === 0 && !homeOverflow,
+      ok: pageErrors.length === 0 && !homeOverflow && choiceOk && focusOk,
       homeOverflow,
+      choiceOk,
+      focusOk,
       pageErrors,
       screenshotsDir: shotDir,
     }),
   );
-  if (pageErrors.length > 0 || homeOverflow) {
+  if (pageErrors.length > 0 || homeOverflow || !choiceOk || !focusOk) {
     process.exit(1);
   }
 }

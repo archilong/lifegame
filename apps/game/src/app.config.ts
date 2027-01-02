@@ -1,6 +1,7 @@
 export default defineAppConfig({
   pages: [
     "pages/index/index",
+    "pages/campaign/index",
     "pages/setup/index",
     "pages/custom/index",
     "pages/career/index",

@@ -5,17 +5,22 @@ import {
   content,
   encodeFateCode,
   findChoiceIndexByMonth,
+  getRelicById,
+  getTrialSettlementForSession,
   rewindLifeToChoice,
+  startTrialLife,
+  type TrialSettlement,
 } from "../../services/game-service";
 import { getSessionHolder, platformStorage } from "../../services/platform-storage";
 import { loadSession } from "../../services/storage";
-import { playSfx } from "../../services/sfx-service";
-import { isBgmEnabled, setBgmTheme } from "../../services/bgm-service";
+import { playSfx, unlockAudio } from "../../services/sfx-service";
+import { isBgmEnabled, resolveBgmTheme, setBgmTheme } from "../../services/bgm-service";
 import { speakNarration, stopNarration } from "../../services/narration-service";
 
 export default function LifeCardPage() {
   const [session, setSession] = useState<LifeSession | null>(null);
   const [card, setCard] = useState<LifeCard | null>(null);
+  const [trialSettlement, setTrialSettlement] = useState<TrialSettlement | null>(null);
   const [copiedMsg, setCopiedMsg] = useState("");
 
   useEffect(() => {
@@ -26,6 +31,11 @@ export default function LifeCardPage() {
     }
     setSession(s);
     setCard(s.lifeCard);
+    const settlement = getTrialSettlementForSession(platformStorage, s);
+    setTrialSettlement(settlement);
+    if (settlement?.cleared) {
+      playSfx("star");
+    }
     if (isBgmEnabled()) {
       setBgmTheme("ending");
     }
@@ -46,6 +56,8 @@ export default function LifeCardPage() {
   const contrastStart =
     ep?.featuredStarts.find((fs) => fs.id === currentStart?.contrastPartnerId) ??
     ep?.featuredStarts.find((fs) => fs.locationId !== session.initialInput.locationId);
+
+  const earnedRelicIds = session.state.relicIds ?? card.relicIds ?? [];
 
   const attrRows = portrait?.topAttributions ?? [
     { category: "era", label: "时代大势", percent: 25 },
@@ -72,14 +84,46 @@ export default function LifeCardPage() {
               ? "./stage/chengdu-1988-teahouse.jpg"
               : "./stage/wuhan-1978-courtyard.jpg";
 
+  const canRewind = trialSettlement ? trialSettlement.canRewind : true;
+
   const handleRewindTurningPoint = (monthStr: string) => {
-    if (!session) return;
+    if (!session || !canRewind) return;
     stopNarration();
     playSfx("chime");
     const targetIdx = findChoiceIndexByMonth(session, monthStr);
     const rewound = rewindLifeToChoice(platformStorage, session, targetIdx);
     getSessionHolder().__lifegameSession = rewound;
     Taro.redirectTo({ url: "/pages/play/index" });
+  };
+
+  const handleStartNextTrial = () => {
+    if (!trialSettlement?.nextTrialId) return;
+    const nextTrial = content.eraTrials.find((t) => t.id === trialSettlement.nextTrialId);
+    if (!nextTrial) return;
+    unlockAudio();
+    stopNarration();
+    playSfx("star");
+    if (isBgmEnabled()) {
+      setBgmTheme(
+        resolveBgmTheme({
+          locationId: nextTrial.start.locationId,
+          eraPackId: nextTrial.eraPackId,
+        }),
+      );
+    }
+    const nextSession = startTrialLife(platformStorage, nextTrial.id);
+    getSessionHolder().__lifegameSession = nextSession;
+    Taro.redirectTo({ url: "/pages/play/index?fresh=1" });
+  };
+
+  const handleRetryCurrentTrial = () => {
+    if (!trialSettlement) return;
+    unlockAudio();
+    stopNarration();
+    playSfx("paper");
+    const fresh = startTrialLife(platformStorage, trialSettlement.trialId);
+    getSessionHolder().__lifegameSession = fresh;
+    Taro.redirectTo({ url: "/pages/play/index?fresh=1" });
   };
 
   const handleCopyFateCode = async () => {
@@ -109,19 +153,74 @@ export default function LifeCardPage() {
                 <img className="dossier-banner__img" src={bannerImg} alt={card.locationName} />
                 <div className="dossier-banner__shade" />
                 <div className="dossier-banner__meta">
-                  <span>{card.locationName} · 时代终卷</span>
+                  <span>
+                    {trialSettlement
+                      ? `试炼 ${trialSettlement.trialCode} · ${trialSettlement.trialTitle}`
+                      : `${card.locationName} · 时代终卷`}
+                  </span>
                   <span>
                     {card.birthDate} — {card.deathDate}
                   </span>
                 </div>
               </div>
 
+              {/* v4 时代试炼三星印章结算区 */}
+              {trialSettlement && (
+                <div className="trial-settlement-box">
+                  <div className="trial-settlement-head">
+                    <span
+                      className={`seal-stamp ${trialSettlement.cleared ? "" : "seal-stamp--muted"}`}
+                    >
+                      {trialSettlement.cleared
+                        ? trialSettlement.firstClear
+                          ? "首次破局通关"
+                          : "试炼通关"
+                        : "尚未达底线"}
+                    </span>
+                    <div className="trial-stars-row trial-stars-row--lg">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className={`star-seal star-seal--lg ${i < trialSettlement.starsEarned ? "star-seal--lit" : ""}`}
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {trialSettlement.firstClear && trialSettlement.nextTrialTitle && (
+                    <div className="trial-unlock-note">
+                      ✦ 已解锁下一卷试炼：《{trialSettlement.nextTrialTitle}》
+                    </div>
+                  )}
+
+                  {trialSettlement.starResults.map(({ target, achieved }) => (
+                    <div
+                      key={target.id}
+                      className={`trial-star-detail ${achieved ? "trial-star-detail--lit" : ""}`}
+                    >
+                      <div className="trial-star-detail__top">
+                        <span>
+                          {achieved ? "★ " : "☆ "}
+                          {target.title}
+                        </span>
+                        <span>{achieved ? "已点亮" : "未点亮"}</span>
+                      </div>
+                      <div className="trial-star-detail__desc">
+                        {achieved ? target.description : `复盘建议：${target.failureTip}`}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span className="seal-stamp">
                   {portrait ? portrait.relationToneLabel : "人生终卷"}
                 </span>
                 <span style={{ fontSize: 13, color: "#5c4e43" }}>
-                  共历 {card.choiceCount} 次命运抉择
+                  共历 {card.choiceCount} 幕抉择 · {session.focusRecords?.length ?? 0} 次筹谋
                 </span>
               </div>
 
@@ -133,9 +232,30 @@ export default function LifeCardPage() {
 
               <div className="dossier-epitaph">{card.epitaph}</div>
 
+              {/* 本局凝聚的人生信物 */}
+              {earnedRelicIds.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43" }}>
+                    本局凝聚的人生信物（{earnedRelicIds.length} 枚）
+                  </div>
+                  <div className="lifecard-relics-row">
+                    {earnedRelicIds.map((rid) => {
+                      const r = getRelicById(rid);
+                      if (!r) return null;
+                      return (
+                        <div key={rid} className="lifecard-relic-chip">
+                          <span className="lifecard-relic-chip__seal">{r.seal}</span>
+                          <span>{r.name}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43" }}>
-                  一生五类命运归因权重（共历 {card.choiceCount} 次抉择）
+                  一生五类命运归因权重
                 </div>
                 {attrRows.map((row) => (
                   <div className="attr-meter" key={row.category}>
@@ -154,7 +274,7 @@ export default function LifeCardPage() {
               </div>
 
               <div style={{ fontSize: 14, fontWeight: 700, color: "#5c4e43", marginTop: 6 }}>
-                三枚命运转折（点击可回到分岔口改写人生）
+                三枚命运转折（{canRewind ? "点击可回到分岔口改写人生" : "本局回溯次数已用完"}）
               </div>
               {card.turningPoints.slice(0, 3).map((tp, idx) => (
                 <div className="turning-item" key={`${tp.month}-${idx}`}>
@@ -172,6 +292,7 @@ export default function LifeCardPage() {
                     </span>
                     <button
                       type="button"
+                      disabled={!canRewind}
                       className="rewind-pill"
                       onClick={() => handleRewindTurningPoint(tp.month)}
                     >
@@ -191,61 +312,125 @@ export default function LifeCardPage() {
             </div>
 
             <div className="dossier-footer">
-              {contrastStart && (
-                <button
-                  type="button"
-                  className="btn-dossier-primary"
-                  onClick={() => {
-                    stopNarration();
-                    playSfx("chime");
-                    Taro.redirectTo({
-                      url: `/pages/setup/index?startId=${contrastStart.id}`,
-                    });
-                  }}
-                >
-                  去看看「{contrastStart.title}」的同一代人 →
-                </button>
-              )}
+              {trialSettlement ? (
+                <>
+                  {trialSettlement.cleared && trialSettlement.nextTrialTitle ? (
+                    <button
+                      type="button"
+                      className="btn-dossier-primary"
+                      onClick={handleStartNextTrial}
+                    >
+                      开启下一关 · {trialSettlement.nextTrialTitle} →
+                    </button>
+                  ) : trialSettlement.starsEarned < 3 && canRewind && card.turningPoints[0] ? (
+                    <button
+                      type="button"
+                      className="btn-dossier-primary"
+                      onClick={() => handleRewindTurningPoint(card.turningPoints[0]!.month)}
+                    >
+                      ↺ 回溯关键分岔口冲三星
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-dossier-primary"
+                      onClick={handleRetryCurrentTrial}
+                    >
+                      重开本关试炼
+                    </button>
+                  )}
 
-              {copiedMsg && (
-                <div style={{ fontSize: 12.5, color: "#b83b2a", textAlign: "center" }}>
-                  {copiedMsg}
-                </div>
-              )}
+                  <div className="btn-dossier-row btn-dossier-row--3">
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={handleRetryCurrentTrial}
+                    >
+                      重开本关
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={() => {
+                        stopNarration();
+                        playSfx("paper");
+                        Taro.redirectTo({ url: "/pages/campaign/index" });
+                      }}
+                    >
+                      试炼地图
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={() => {
+                        stopNarration();
+                        playSfx("tap");
+                        Taro.reLaunch({ url: "/pages/index/index" });
+                      }}
+                    >
+                      回到首页
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {contrastStart && (
+                    <button
+                      type="button"
+                      className="btn-dossier-primary"
+                      onClick={() => {
+                        stopNarration();
+                        playSfx("chime");
+                        Taro.redirectTo({
+                          url: `/pages/setup/index?startId=${contrastStart.id}`,
+                        });
+                      }}
+                    >
+                      去看看「{contrastStart.title}」的同一代人 →
+                    </button>
+                  )}
 
-              <div className="btn-dossier-row btn-dossier-row--3">
-                <button
-                  type="button"
-                  className="btn-dossier-sec"
-                  onClick={() => void handleCopyFateCode()}
-                >
-                  复制命运码
-                </button>
-                <button
-                  type="button"
-                  className="btn-dossier-sec"
-                  onClick={() => {
-                    stopNarration();
-                    playSfx("paper");
-                    Taro.redirectTo({
-                      url: `/pages/setup/index${currentStart ? `?startId=${currentStart.id}` : ""}`,
-                    });
-                  }}
-                >
-                  重走此生
-                </button>
-                <button
-                  type="button"
-                  className="btn-dossier-sec"
-                  onClick={() => {
-                    stopNarration();
-                    playSfx("tap");
-                    Taro.reLaunch({ url: "/pages/index/index" });
-                  }}
-                >
-                  回到首页
-                </button>
-              </div>
+                  {copiedMsg && (
+                    <div style={{ fontSize: 12.5, color: "#b83b2a", textAlign: "center" }}>
+                      {copiedMsg}
+                    </div>
+                  )}
+
+                  <div className="btn-dossier-row btn-dossier-row--3">
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={() => void handleCopyFateCode()}
+                    >
+                      复制命运码
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={() => {
+                        stopNarration();
+                        playSfx("paper");
+                        Taro.redirectTo({
+                          url: `/pages/setup/index${currentStart ? `?startId=${currentStart.id}` : ""}`,
+                        });
+                      }}
+                    >
+                      重走此生
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-dossier-sec"
+                      onClick={() => {
+                        stopNarration();
+                        playSfx("tap");
+                        Taro.reLaunch({ url: "/pages/index/index" });
+                      }}
+                    >
+                      回到首页
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
