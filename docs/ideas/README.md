@@ -24,6 +24,7 @@
 | 2026-12-31 | [初期高标准游戏审视与设计纠偏意见](./2026-12-31-early-design-review-and-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 以高标准游戏审视当前项目偏离，确认命运对照实验、舞台式逐句演出、因果人物与分阶段路线 |
 | 2026-12-31 | [回归竖版体验、年代氛围配乐与旁白语音解说构想](./2026-12-31-portrait-bgm-narration-recalibration.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 回归 9:16 单手竖版舞台，加入年代氛围配乐与旁白语音解说并同步写入 v3.1 PRD |
 | 2026-12-31 | [v3 时代闯关（命运试炼）玩法构想](./2026-12-31-v3-challenge-campaign-mode.md) | 已确认 → [PRD](../specs/v3-product-prd.md) | 在 v3 竖屏舞台与三大 Era Pack 之上构建 3 章 9 关时代闯关、三星破局与分岔口回溯玩法，写入 v3.2 PRD |
+| 2027-01-02 | [v4 创意玩法全面革新](./2027-01-02-creative-gameplay-overhaul.md) | 已确认 → [规格](../specs/v4-creative-gameplay-spec.md) | 引入命运天平与押注姿态、流年筹谋与时代风向、16 枚人生信物构筑与 3 章 9 关时代试炼的全面玩法与交互革新 |
 
 ## 模板
 
